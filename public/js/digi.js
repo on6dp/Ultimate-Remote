@@ -2621,6 +2621,7 @@
     bmRafW = bw;
   }
   // Ascenseur à droite de la carte : la plage affichée dans toute la bande (glisser = parcourir la bande)
+  const bmLastVfo = {}; // dernière fréquence du VFO vue par chaque carte de bande (A, B), en kHz
   function bmSbSync(X, band, lo, hi) {
     const sb = $('bmSb' + X);
     if (!sb || !sb.firstElementChild) return;
@@ -2660,7 +2661,22 @@
     $('bmBandT' + X).textContent = (bandNow || '—').replace('m', ' m').replace('c m', ' cm');
     if (document.activeElement !== $('bmLo' + X)) $('bmLo' + X).value = String(lo).replace('.', ',');
     if (document.activeElement !== $('bmHi' + X)) $('bmHi' + X).value = String(hi).replace('.', ',');
-    const PAD = 6, RX = 50; // règle : x de 0 à RX (poignée de largeur sur les 6 premiers pixels)
+    // Le VFO a changé de fréquence et sort de la plage (QSY, FI du convertisseur QO-100…), ou il en est déjà sorti à
+    // l'ouverture : plage recentrée sur lui, même largeur (un déplacement à la souris, lui, ne change pas le VFO)
+    if (d && bandNow && bmBandOf(d.hz / 1000) === bandNow) {
+      const vk = d.hz / 1000, key = X || 'A', was = bmLastVfo[key];
+      bmLastVfo[key] = vk;
+      if ((was == null || Math.abs(was - vk) > 0.05) && (vk < lo || vk > hi)) return bmSetRange(bandNow, vk - (hi - lo) / 2, vk + (hi - lo) / 2);
+    }
+    const PAD = 6;
+    // graduations : pas choisi pour ~40 px entre deux étiquettes
+    const span = hi - lo, pxk = (H - 2 * PAD) / span;
+    const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => s * pxk >= 34) || 1000;
+    const tickTxt = (f) => (step < 1 ? f.toFixed(1).replace('.', ',') : String(Math.round(f)));
+    // Règle : x de 0 à RX (poignée de largeur sur les 6 premiers pixels), assez large pour la fréquence entière
+    // (432540, 1296540, 2400040…), 50 px au moins
+    c.font = 'bold 11px Verdana, "DejaVu Sans", Arial, sans-serif';
+    const RX = Math.max(50, Math.ceil(Math.max(c.measureText(tickTxt(lo)).width, c.measureText(tickTxt(hi)).width)) + 7 + 12);
     const yOf = (khz) => PAD + ((khz - lo) / (hi - lo)) * (H - 2 * PAD);
     if (X) bmLayB = [lo, hi, PAD, H]; else bmLay = [lo, hi, PAD, H];
     bmSbSync(X, bandNow, lo, hi);
@@ -2710,9 +2726,6 @@
         c.fillText((vk < lo ? '▲ ' : '▼ ') + 'VFO ' + vk.toFixed(1).replace('.', ','), RX + 4, vk < lo ? 2 : H - 2);
       }
     }
-    // graduations : pas choisi pour ~40 px entre deux étiquettes
-    const span = hi - lo, pxk = (H - 2 * PAD) / span;
-    const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => s * pxk >= 34) || 1000;
     const minor = step / (step >= 5 && step !== 20 && step !== 200 ? 5 : 2);
     c.font = 'bold 11px Verdana, "DejaVu Sans", Arial, sans-serif'; // fréquences en blanc gras
     c.textBaseline = 'middle';
@@ -2723,8 +2736,7 @@
       c.beginPath(); c.moveTo(major ? RX - 9 : RX - 5, y); c.lineTo(RX, y); c.stroke();
       if (major) {
         c.fillStyle = '#ffffff';
-        const t = step < 1 ? f.toFixed(1).replace('.', ',') : String(Math.round(f));
-        c.fillText(t.length > 5 ? t.slice(-5) : t, 7, y);
+        c.fillText(tickTxt(f), 7, y); // fréquence entière (plus de 5 chiffres coupés)
       }
     }
     // spots de la plage : les plus récents d'abord s'il n'y a pas la place pour tous
