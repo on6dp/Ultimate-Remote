@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.18** — Pages TRX SSB et FreeDV : GAIN MICRO, NIVEAU PROC et VOX sur la ligne SSB CONFIGURATION ; Profil de … sous le PTT.
 - **0.44.17** — Pages TRX SSB, CW et FreeDV : les deux cadrans VFO A et B en haut, au-dessus du PTT (et du manipulateur en CW), comme la page RTTY.
 - **0.44.16** — Page FreeDV plus compacte (Émission et Écoute sur la ligne du titre) et les deux cadrans VFO toujours affichés ; page des modes : heure UTC et secondes jamais coupées à gauche de RETOUR.
 - **0.44.15** — Page des modes : Niveau, ALC max et « page Station » (administrateurs) dans leur propre case, avant l'état et l'heure — plus de texte qui se chevauche à gauche de RETOUR.

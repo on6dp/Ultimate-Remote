@@ -2902,10 +2902,12 @@ body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height
 /* Page SSB : plus de boutons B = A −1…+10 (la fréquence se règle à la molette sur les écrans des VFO) */
 .vfb.mir .vfb-off { display: none; }
 /* Page SSB : réglages micro du TRX sur la ligne SSB CONFIGURATION (à droite de TRX EQ), Profil de … tout à droite */
-.vx .ssb-mic.vx-mic { display: inline-flex; flex: 0 1 auto; min-width: 0; margin: 0 0 0 10px; padding: 0 0 0 12px; border: 0; border-left: 1px solid var(--v2-border); border-radius: 0; background: none; }
+.vx .ssb-mic.vx-mic { display: inline-flex; flex: 0 1 auto; min-width: 0; margin: 0 0 0 8px; padding: 0 0 0 10px; border: 0; border-left: 1px solid var(--v2-border); border-radius: 0; background: none; }
 .vx .ssb-mic.vx-mic[hidden] { display: none; }
-.vx .ssb-mic.vx-mic .ssb-mic-b { flex-wrap: nowrap; gap: 6px 14px; }
-.vx .ssb-mic.vx-mic .ctl input[type='range'] { width: 110px; flex: 0 1 110px; min-width: 60px; }
+.vx .ssb-mic.vx-mic .ssb-mic-b { flex-wrap: nowrap; gap: 6px 10px; }
+.vx .ssb-mic.vx-mic .ctl input[type='range'] { width: 72px; flex: 0 1 72px; min-width: 56px; }
+/* « Profil de … » sous le PTT et sa note (pages TRX SSB et FreeDV, 0.44.18) */
+.vx-pttcol .vx-prof.vx-prof-ptt { display: block; margin: 8px auto 0; }
 .vx .ssb-mic.vx-mic .ssb-mic-b > .btn { min-width: 64px; padding: 4px 10px; }
 .vx-compact .vx-mic ~ .vx-prof, .vx .vx-mic + #vxProf { margin-left: auto; }
 /* Page SSB : plus de note « Réception A, émission B » (RX / TX sont sur les écrans des VFO) */
@@ -4086,3 +4088,15 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .lg-mlist.lg-awl { max-height: min(70vh, 620px); overflow-y: auto; min-width: 290px; scrollbar-width: thin; }
 .lg-awl button[aria-checked='true'] { color: #ffe600; background: rgba(255, 230, 0, .1); }
 .lg-awl button[aria-checked='true']::before { content: '✓ '; }
+/* Bouton de langue 🌐 (i18n.js) : à gauche de « Suivre l'opérateur », dans toutes les pages */
+.rs-langw { position: relative; display: inline-flex; align-items: center; margin-right: 8px; vertical-align: middle; }
+.rs-langw[hidden] { display: none; }
+.rs-langb { font: 800 11px/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: .6px; color: #fff; border: 1px solid #fff; border-radius: 6px; background: #0d1622; padding: 0 10px; min-height: 24px; cursor: pointer; white-space: nowrap; }
+.rs-langb:hover { background: #1f2f45; }
+.tb-r2l .rs-langb { height: 32px; font-size: 12px; border-radius: 8px; border-width: 1.5px; }
+.rs-langm { position: absolute; top: calc(100% + 4px); left: 0; z-index: 3000; display: grid; min-width: 180px; padding: 4px; background: #0d1622; border: 1px solid #5d6c80; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+.rs-langm[hidden] { display: none; }
+.rs-langm button { display: flex; gap: 10px; align-items: center; text-align: left; font: 700 13px/1.2 system-ui, "Segoe UI", Arial, sans-serif; color: #fff; background: transparent; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+.rs-langm button b { min-width: 26px; color: #ffe600; font-weight: 900; }
+.rs-langm button:hover { background: #1f2f45; }
+.rs-langm button[aria-checked='true'] { background: rgba(255, 230, 0, .14); }

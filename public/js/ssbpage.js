@@ -1115,10 +1115,11 @@
       drawListenBtn();
     }
     // Réglages micro du TRX (GAIN MICRO, PROC, MIC EQ, NIVEAU PROC, VOX) sur la ligne SSB CONFIGURATION, à droite de TRX EQ ;
-    // « Profil de … » tout à droite : tous les réglages sur une seule ligne
-    { const t = $('vxTrxBtn'), m = $('ssMic'), pr = $('vxProf');
+    // « Profil de … » sous le PTT (0.44.18) : GAIN MICRO, NIVEAU PROC et VOX tiennent sur la ligne SSB CONFIGURATION
+    { const t = $('vxTrxBtn'), m = $('ssMic'), pr = $('vxProf'), col = document.querySelector('.vx-pttcol');
       if (t && m && m.previousElementSibling !== t) { t.after(m); m.classList.add('vx-mic'); }
-      if (pr && m && m.nextElementSibling !== pr) m.after(pr); }
+      if (pr && col && pr.parentElement !== col) { col.appendChild(pr); pr.classList.add('vx-prof-ptt'); }
+      else if (pr && !col && m && m.nextElementSibling !== pr) m.after(pr); }
   }
   function pttReason() {
     const st = api.state();
