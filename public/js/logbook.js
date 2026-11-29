@@ -134,7 +134,7 @@
       <label class="lg-txf" title="Filtre du carnet : ne montrer que les QSO faits sous cet indicatif (TX call) ; Import/Export ▾ → « Vue affichée » les exporte ensuite. Ce n’est pas l’indicatif d’émission (TX CALL de la ligne des onglets)">Filtre log <select id="lgTxf" aria-label="Filtrer le carnet par TX call"><option value="">Tous</option></select></label>
       <span class="lg-count" id="lgCount"></span>
       <button class="btn lg-fclr" type="button" id="lgFclr" hidden title="Retirer tous les filtres de colonne">✕ Filtres</button>
-      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs » : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
+      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs », et au logbook du PC des Agents LoTW (« Logbook de ce PC ») : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
       <span class="lg-sp"></span>
       <div class="lg-menu">
         <button class="btn" type="button" data-m="sync" aria-haspopup="true" aria-expanded="false">Synchronisation ▾</button>
@@ -1707,7 +1707,7 @@
       // UDP
       '<div data-p="udp" class="lg-pp" hidden>' +
       '<p class="lg-note">Chaque QSO enregistré est aussi envoyé en UDP aux logbooks du PC (Swisslog, HRD Logbook, Log4OM, Logger32, DXLab, DXBase, N1MM Logger+…). ' +
-      'Les paquets partent du <b>serveur</b> : avec le serveur Windows sur le PC du club, adresse 127.0.0.1 ; depuis le VPS, il faut une adresse joignable depuis internet (redirection de port). ' +
+      'Les paquets partent du <b>serveur</b> (celui dont vous voyez le dashboard) : avec le serveur Windows sur le PC du club, adresse 127.0.0.1 ; depuis le VPS (remote.op0p.be), une adresse privée de chez vous (192.168…) <b>n’est pas joignable</b> : pour le logbook de votre PC, utilisez l’<b>Agent LoTW</b> de ce PC (Synchronisation LoTW… → cadre Agent LoTW → « Logbook de ce PC »), qui le remet en 127.0.0.1, même derrière une box ou un CGNAT. ' +
       '<b>Indicatifs</b> : TX call dont les QSO partent vers ce logbook — vide = indicatifs du club seulement ; une liste (ex. ON6DP OP0P) ; <b>*</b> = tous.</p>' +
       '<table class="lg-grid" data-g="udp"><thead><tr><th>Actif</th><th>Nom</th><th>Adresse</th><th>Port</th><th>Format</th><th title="TX call envoyés : vide = indicatifs du club ; liste ; * = tous">Indicatifs</th><th></th></tr></thead><tbody>' +
       (cfg.udp || []).map(udpRow).join('') + '</tbody></table>' +

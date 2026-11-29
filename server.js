@@ -4675,7 +4675,9 @@ function onOperator(conn, m) {
       if (!conn.user.admin) return send(conn, { t: 'notice', level: 'error', msg: 'Renvoi UDP : administrateurs seulement' });
       if (!Array.isArray(m.ids)) return;
       const dests = (logCfg.udp || []).filter((d) => d && d.enabled && d.host && d.port);
-      if (!dests.length) return send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : aucune ligne active dans l’onglet UDP (Synchronisation ▾ → ⚙ Configuration…)' });
+      // Aussi vers le logbook du PC des Agents LoTW (« Logbook de ce PC ») : le seul chemin depuis le VPS vers un PC
+      // derrière une box (Swisslog à la maison)
+      const agentHits = {};
       let n = 0;
       const errs = [];
       const name = (d) => d.label || d.host + ':' + d.port;
@@ -4684,6 +4686,7 @@ function onOperator(conn, m) {
         .sort((a, b) => (a.qso_date + a.time_on).localeCompare(b.qso_date + b.time_on));
       // Résultat de chaque envoi attendu (le système peut le refuser : pare-feu, antivirus) avant de répondre
       list.forEach((q, i) => setTimeout(() => sendUdp(q, dests, () => {}, stationCalls().indexOf(q.station_callsign) >= 0, (res) => {
+        try { for (const a of AGENTS.forward(q, (fmt) => udpPacket(q, fmt)) || []) { const k = 'Agent ' + a.name + (a.live ? '' : ' (PC éteint : en attente)'); agentHits[k] = (agentHits[k] || 0) + 1; } } catch (e) { /* agent */ }
         for (const r of res) {
           if (r.ok) per[name(r.d)]++;
           else if (errs.length < 3 && errs.indexOf(name(r.d) + ' : ' + r.err) < 0) errs.push(name(r.d) + ' : ' + r.err);
@@ -4692,8 +4695,8 @@ function onOperator(conn, m) {
         n++;
         if (n === list.length) {
           journal('log_udp_resend', { call: conn.user.call, n, err: errs.length ? errs.join(' | ').slice(0, 200) : undefined });
-          const txt = Object.entries(per).map(([k, v]) => k + ' : ' + v).join(' · ');
-          const msg = n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (envoyés à ' + txt + ')' + (errs.length ? ' — REFUSÉ PAR CE PC : ' + errs.join(' | ') + ' (pare-feu ou antivirus du serveur qui bloque node.exe ?)' : '') + '. Rien n’arrive ? Logbook ouvert, son adresse d’écoute (Swisslog : IP Address de l’instance), port, pare-feu du PC du logbook, colonne « Indicatifs ».';
+          const txt = Object.entries(per).concat(Object.entries(agentHits)).map(([k, v]) => k + ' : ' + v).join(' · ') || 'aucun logbook : ni ligne UDP active, ni Agent LoTW avec « Logbook de ce PC »';
+          const msg = n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (envoyés à ' + txt + ')' + (errs.length ? ' — REFUSÉ PAR CE PC : ' + errs.join(' | ') + ' (pare-feu ou antivirus du serveur qui bloque node.exe ?)' : '') + '. Rien n’arrive ? Logbook ouvert, son adresse d’écoute (Swisslog : IP Address de l’instance ; 127.0.0.1 avec l’Agent LoTW), port, pare-feu du PC du logbook, colonne « Indicatifs ». Depuis ce serveur-ci, une adresse privée (192.168…) n’est joignable que s’il est sur le même réseau : sinon, l’Agent LoTW du PC du logbook.';
           send(conn, { t: 'notice', level: errs.length ? 'warn' : 'info', msg });
           send(conn, { t: 'log_udp_done', msg, warn: !!errs.length, tag: logTag(m) }); // dans la fenêtre du carnet aussi (carnet en grand)
         }

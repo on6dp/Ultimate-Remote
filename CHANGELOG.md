@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.5** — Renvoi UDP : passe aussi par l'Agent LoTW du PC du logbook (« Logbook de ce PC »), le seul chemin depuis le VPS vers un Swisslog derrière une box ; aide : une adresse privée (192.168…) n'est pas joignable depuis le VPS.
 - **0.44.4** — Renvoi UDP : l'avis donne le vrai résultat de chaque envoi ; un envoi refusé par le PC du serveur (pare-feu, antivirus qui bloque node.exe) s'affiche « REFUSÉ PAR CE PC » avec la cause.
 - **0.44.3** — Renvoi UDP : résultat affiché dans le carnet (aussi le carnet en grand) ; aide Swisslog : instance « ONLY Log QSO requests », IP Address = adresse du PC de Swisslog quand le serveur est sur un autre PC.
 - **0.44.2** — Carnet : bouton « 📤 Renvoyer en UDP » dans la barre de sélection (administrateurs) : les QSO choisis repartent vers les logbooks de l'onglet UDP (Swisslog…), avec le nombre envoyé à chacun — pour les QSO manqués et pour essayer la liaison sans faire de QSO.
