@@ -297,7 +297,7 @@
       <span class="seg ft-txside" id="dgTxSide" title="FTDX101 en double réception : VFO d'émission (MAIN = VFO-A, SUB = VFO-B). Un double-clic sur un message choisit tout seul le VFO de la station appelée."><span class="dg-f">TX</span><button class="btn" type="button" data-side="A" aria-pressed="true">VFO-A</button><button class="btn" type="button" data-side="B" aria-pressed="false">VFO-B</button></span>
       <label class="dg-txc" id="dgTxcWrap" hidden title="TX call : indicatif sous lequel partent les émissions numériques (FT8 / FT4 / FT2, RTTY, JTTY…) — celui de la station ou le vôtre. Choisi par celui qui a la main."><span class="dg-f">TX call</span> <select id="dgTxCall"></select></label>
       <button class="btn dg-stop" type="button" id="dgStop" disabled title="Arrête l'émission automatique (Halt Tx)">■ Arrêter</button>
-      <span class="dg-tl"><span class="dg-txout" id="dgTxOut"></span><span class="dg-status" id="dgStatus"></span><span class="dg-clock" id="dgClock">--:--:--</span></span>
+      <span class="dg-txadmw" id="dgTxAdm"></span><span class="dg-tl"><span class="dg-txout" id="dgTxOut"></span><span class="dg-status" id="dgStatus"></span><span class="dg-clock" id="dgClock">--:--:--</span></span>
     </div>
     <div class="ft-wfrow"><div class="dg-wf-slot" data-slot="ftx"><div class="dg-wf">
       <div class="ft-vbar" id="ftVbarA"></div>
@@ -896,7 +896,7 @@
       info.appendChild(fol);
       // État de la BF / décodage et heure UTC : à gauche de RETOUR (une ligne de gagnée)
       const tl = panel.querySelector('.dg-ftx .dg-tl');
-      if (tl) { tl.classList.add('ctab-tl'); bar.insertBefore(tl, $('dgDetach')); }
+      if (tl) { tl.classList.add('ctab-tl'); bar.insertBefore(tl, $('dgDetach')); const adm = $('dgTxAdm'); if (adm) bar.insertBefore(adm, tl); } // réglages Niveau / ALC max juste avant, jamais par-dessus
     }
     if (logHere()) { add('log', 'lg', ''); window.RSLOG.mount(panel.lastElementChild); }
     // Carte de bande (DX cluster) : colonne à droite de la fenêtre, onglet RTTY
@@ -7573,6 +7573,10 @@
     el.textContent = rtIsAdmin && o && o.ok && !cls ? 'Émission FT' : txt;
     el.title = txt + (txt ? ' — réglage : page Station du PC du club (administrateurs), cadre « Audio du TRX » : sortie son vers le TRX et niveau d’émission' : '');
     el.className = 'dg-txout' + (cls ? ' ' + cls : '');
+    // Réglages des administrateurs (Niveau, ALC max, page Station) : dans leur propre case, avant l'état et l'heure —
+    // ils ne se réduisent jamais et ne passent plus par-dessus le texte d'état (qui, lui, se raccourcit « … »)
+    const adm = $('dgTxAdm') || el;
+    if (adm !== el) adm.textContent = '';
     if (rtIsAdmin && txt) {
       // Administrateurs : niveau BF vers le TRX et limite d'ALC, réglés d'ici (la page Station du club les applique)
       if (o && (o.ok || o.paused)) {
@@ -7589,11 +7593,11 @@
         const sel = box.querySelector('select');
         sel.addEventListener('click', (e) => e.stopPropagation());
         sel.addEventListener('change', () => { api.send({ t: 'tx_set', alcMax: Number(sel.value) }); api.say('Limite d’ALC en émission numérique : ' + (Number(sel.value) ? sel.value + ' %' : 'sans limite') + '.', '', 4000); });
-        el.appendChild(box);
+        adm.appendChild(box);
       }
       const a = document.createElement('a');
       a.href = '/station'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' · page Station';
-      el.appendChild(a);
+      adm.appendChild(a);
     }
   }
   const now = () => Date.now() + clockOff; // heure du serveur

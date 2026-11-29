@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.15** — Page des modes : Niveau, ALC max et « page Station » (administrateurs) dans leur propre case, avant l'état et l'heure — plus de texte qui se chevauche à gauche de RETOUR.
 - **0.44.14** — Carnet : bouton 🏆 DIPLÔMES ▾ (dashboard, onglet Logbooks, et fenêtre /log.html) avec la liste des diplômes comme Swisslog — DXCC, DXCC Challenge, WAE, WAC, WAZ, ITU, WPX, WAS, CANADAWARD, USA-CA, IOTA, WWFF, POTA, SOTA, BOTA, LLOTA, DME, DCI, DAI, ARLHS, locators — et le tableau par bande et par mode pour le TX call choisi.
 - **0.44.13** — Page des modes FT : bouton ⤢ dans l'en-tête du tableau DXCC — le tableau en grand au milieu de l'écran (noms des pays en entier, colonnes plus larges) ; ⤡ Réduire, Échap ou clic à côté pour le remettre.
 - **0.44.12** — Page des modes FT : tableau DXCC avec une colonne SAT (QO-100…), poignée d'élargissement bien visible (barre blanche au bord gauche), la place gagnée va à la colonne Pays. Cascade : curseurs Gain et Zéro plus longs, valeur affichée pendant le réglage.

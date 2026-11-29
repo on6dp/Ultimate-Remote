@@ -746,7 +746,13 @@ input[type='range']:disabled { opacity: .45; }
 .dg-txout.warn { color: var(--v2-accent-yellow); }
 .dg-txout.bad { color: #ff6b6b; }
 .dg-txout a { color: var(--v2-accent-cyan-bright); }
-.dg-txout { overflow: visible; }
+.dg-txout { overflow: hidden; }
+/* Niveau / ALC max / page Station (administrateurs) : case à part, avant l'état et l'heure, jamais réduite */
+.dg-txadmw { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; margin-left: auto; font-size: 11px; font-weight: 700; color: #fff; align-self: center; }
+.dg-txadmw:empty { display: none; }
+.dg-txadmw:not(:empty) + .dg-tl { margin-left: 0; flex-basis: 200px; }
+.dg-txadmw a { color: var(--v2-accent-cyan-bright); }
+#ctabs.dg-notabs > .dg-txadmw { margin-left: 0; margin-right: 10px; }
 .dg-txadm { display: inline-flex; align-items: center; gap: 4px; color: #fff; }
 .dg-txadm .dg-mini { padding: 0 6px; min-width: 20px; }
 .dg-txadm select { background: #07090d; color: #fff; border: 1px solid var(--v2-border); border-radius: 4px; font-size: 11px; font-weight: 700; color-scheme: dark; }
