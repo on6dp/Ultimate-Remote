@@ -828,7 +828,7 @@ function onDigi(m) {
 // ---------------------------------------------------------------- carnet de trafic et carnets en ligne (version « extended »)
 const LB = require('./lib/logbook.js');
 const REFDATA = require('./lib/refdata.js');
-const { Sync, SERVICES: LOG_SERVICES, udpPacket } = require('./lib/logsync.js');
+const { Sync, SERVICES: LOG_SERVICES, udpPacket, sendUdp } = require('./lib/logsync.js');
 const VERSION = (() => { try { return require('./package.json').version; } catch (e) { return '0'; } })();
 // Dernier installateur Windows publié (releases/<v>/RemoteStation-Setup-<v>.exe) : à changer quand il est reconstruit
 const WIN_INSTALLER = '0.42.42';
@@ -4668,6 +4668,36 @@ function onOperator(conn, m) {
         sendWorked(false);
       }
       return send(conn, { t: 'notice', level: refused ? 'warn' : 'info', msg: n + ' QSO supprimé' + (n > 1 ? 's' : '') + (refused ? ' ; ' + refused + ' refusé' + (refused > 1 ? 's' : '') + ' (' + why + ')' : '') });
+    }
+    case 'log_udp_resend': {
+      // QSO choisis dans le carnet renvoyés aux logbooks UDP (onglet UDP, même filtre « Indicatifs ») : logbook fermé
+      // au moment du QSO, essai de la liaison… Administrateurs (les destinations UDP sont leurs réglages)
+      if (!conn.user.admin) return send(conn, { t: 'notice', level: 'error', msg: 'Renvoi UDP : administrateurs seulement' });
+      if (!Array.isArray(m.ids)) return;
+      const dests = (logCfg.udp || []).filter((d) => d && d.enabled && d.host && d.port);
+      if (!dests.length) return send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : aucune ligne active dans l’onglet UDP (Synchronisation ▾ → ⚙ Configuration…)' });
+      let n = 0;
+      const errs = [];
+      const per = Object.fromEntries(dests.map((d) => [d.label || d.host + ':' + d.port, 0]));
+      const list = m.ids.slice(0, 500).map((id) => book.get(String(id))).filter(Boolean)
+        .sort((a, b) => (a.qso_date + a.time_on).localeCompare(b.qso_date + b.time_on));
+      list.forEach((q, i) => setTimeout(() => {
+        const club = stationCalls().indexOf(q.station_callsign) >= 0;
+        for (const d of dests) {
+          const l = String(d.calls || '').trim();
+          const want = !l ? club : l === '*' || l.toUpperCase().split(/[\s,;]+/).indexOf(String(q.station_callsign || '').toUpperCase()) >= 0;
+          if (want) per[d.label || d.host + ':' + d.port]++;
+        }
+        sendUdp(q, dests, (e) => { if (errs.length < 3) errs.push(e); }, club);
+        n++;
+        if (n === list.length) {
+          journal('log_udp_resend', { call: conn.user.call, n });
+          const txt = Object.entries(per).map(([k, v]) => k + ' : ' + v).join(' · ');
+          send(conn, { t: 'notice', level: errs.length ? 'warn' : 'info', msg: n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (' + txt + ')' + (errs.length ? ' — erreurs : ' + errs.join(' | ') : '') + '. Rien n’arrive ? Logbook ouvert, port, pare-feu du PC du logbook, colonne « Indicatifs ».' });
+        }
+      }, i * 40)); // pas tous d'un coup : le logbook les enregistre un par un
+      if (!list.length) send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : QSO introuvables' });
+      return;
     }
     case 'log_pending':
       if (LOG_SERVICES.indexOf(m.service) < 0) return;

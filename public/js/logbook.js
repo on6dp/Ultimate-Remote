@@ -134,7 +134,7 @@
       <label class="lg-txf" title="Filtre du carnet : ne montrer que les QSO faits sous cet indicatif (TX call) ; Import/Export ▾ → « Vue affichée » les exporte ensuite. Ce n’est pas l’indicatif d’émission (TX CALL de la ligne des onglets)">Filtre log <select id="lgTxf" aria-label="Filtrer le carnet par TX call"><option value="">Tous</option></select></label>
       <span class="lg-count" id="lgCount"></span>
       <button class="btn lg-fclr" type="button" id="lgFclr" hidden title="Retirer tous les filtres de colonne">✕ Filtres</button>
-      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
+      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs » : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
       <span class="lg-sp"></span>
       <div class="lg-menu">
         <button class="btn" type="button" data-m="sync" aria-haspopup="true" aria-expanded="false">Synchronisation ▾</button>
@@ -328,6 +328,10 @@
     });
     q$('#lgMselAll').addEventListener('click', () => { for (const q of items) msel.ids.add(q.id); drawMsel(); });
     q$('#lgMselX').addEventListener('click', () => { msel.ids.clear(); drawMsel(); });
+    q$('#lgMselUdp').addEventListener('click', () => {
+      const ids = Array.from(msel.ids);
+      if (ids.length) api.send({ t: 'log_udp_resend', ids });
+    });
     q$('#lgMselDel').addEventListener('click', () => {
       const ids = Array.from(msel.ids);
       if (!ids.length) return;
@@ -355,6 +359,7 @@
     q$('[data-m="sync"]').disabled = !canSync;
     q$('[data-m="sync"]').title = canSync ? (me.admin ? '' : 'Vos QSO sous ' + myLogCall() + ' vers VOS logs en ligne (vos propres identifiants)') : 'Réservé aux administrateurs et aux membres qui émettent sous leur propre indicatif';
     root.querySelectorAll('.lg-mlist [data-a="cfg"], .lg-mlist [data-a="refs"], .lg-mlist [data-a="net"]').forEach((b) => { b.hidden = !me.admin; });
+    if (q$('#lgMselUdp')) q$('#lgMselUdp').hidden = !me.admin;
     const sep = root.querySelector('.lg-mlist .lg-msep');
     if (sep) sep.hidden = !me.admin;
     const sel = f.station;
