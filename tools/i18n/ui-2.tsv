@@ -1,0 +1,218 @@
+# fr	en	nl	de	es	it
+Date UTC	UTC date	UTC-datum	UTC-Datum	Fecha UTC	Data UTC
+Heure UTC	UTC time	UTC-tijd	UTC-Zeit	Hora UTC	Ora UTC
+Maintenant	Now	Nu	Jetzt	Ahora	Adesso
+Fréquence MHz	Frequency MHz	Frequentie MHz	Frequenz MHz	Frecuencia MHz	Frequenza MHz
+RST env.	RST sent	RST verz.	RST ges.	RST env.	RST inv.
+RST reçu	RST rcvd	RST ontv.	RST empf.	RST recibido	RST ricevuto
+Ma référence (activation)	My reference (activation)	Mijn referentie (activatie)	Meine Referenz (Aktivierung)	Mi referencia (activación)	Mio riferimento (attivazione)
+Ma réf. (activation)	My ref. (activation)	Mijn ref. (activatie)	Meine Ref. (Aktivierung)	Mi ref. (activación)	Mio rif. (attivazione)
+Puiss. W	Power W	Verm. W	Leist. W	Pot. W	Pot. W
+Remarque	Comment	Opmerking	Bemerkung	Comentario	Nota
+Enregistrer le QSO	Log the QSO	QSO opslaan	QSO speichern	Guardar el QSO	Registra il QSO
+Annuler	Cancel	Annuleren	Abbrechen	Cancelar	Annulla
+Supprimer	Delete	Verwijderen	Löschen	Eliminar	Elimina
+Modifier le QSO	Edit the QSO	QSO wijzigen	QSO bearbeiten	Modificar el QSO	Modifica il QSO
+Supprimer le QSO	Delete the QSO	QSO verwijderen	QSO löschen	Eliminar el QSO	Elimina il QSO
+Filtre log	Log filter	Logfilter	Log-Filter	Filtro del log	Filtro log
+Tous	All	Alle	Alle	Todos	Tutti
+Toutes	All	Alle	Alle	Todas	Tutte
+Tout sélectionner	Select all	Alles selecteren	Alle auswählen	Seleccionar todo	Seleziona tutto
+Renvoyer en UDP	Resend via UDP	Opnieuw via UDP	Erneut per UDP	Reenviar por UDP	Reinvia via UDP
+Supprimer la sélection	Delete the selection	Selectie verwijderen	Auswahl löschen	Eliminar la selección	Elimina la selezione
+Diplômes	Awards	Diploma's	Diplome	Diplomas	Diplomi
+Diplôme	Award	Diploma	Diplom	Diploma	Diploma
+Pays et continents	Countries and continents	Landen en continenten	Länder und Kontinente	Países y continentes	Paesi e continenti
+DXCC (pays)	DXCC (countries)	DXCC (landen)	DXCC (Länder)	DXCC (países)	DXCC (paesi)
+DXCC Challenge (bandes-pays, 160 à 6 m sans le 60 m)	DXCC Challenge (band-entities, 160 to 6 m without 60 m)	DXCC Challenge (band-landen, 160 tot 6 m zonder 60 m)	DXCC Challenge (Band-Länder, 160 bis 6 m ohne 60 m)	DXCC Challenge (bandas-países, 160 a 6 m sin 60 m)	DXCC Challenge (bande-paesi, da 160 a 6 m senza 60 m)
+Zones et préfixes	Zones and prefixes	Zones en prefixen	Zonen und Präfixe	Zonas y prefijos	Zone e prefissi
+WAZ (zones CQ)	WAZ (CQ zones)	WAZ (CQ-zones)	WAZ (CQ-Zonen)	WAZ (zonas CQ)	WAZ (zone CQ)
+ITU (zones UIT)	ITU (ITU zones)	ITU (ITU-zones)	ITU (ITU-Zonen)	ITU (zonas UIT)	ITU (zone ITU)
+WPX (préfixes)	WPX (prefixes)	WPX (prefixen)	WPX (Präfixe)	WPX (prefijos)	WPX (prefissi)
+Régions	Regions	Regio's	Regionen	Regiones	Regioni
+WAS (États US)	WAS (US states)	WAS (VS-staten)	WAS (US-Bundesstaaten)	WAS (estados de EE. UU.)	WAS (stati USA)
+CANADAWARD (provinces et territoires VE)	CANADAWARD (VE provinces and territories)	CANADAWARD (VE-provincies en territoria)	CANADAWARD (VE-Provinzen und Territorien)	CANADAWARD (provincias y territorios VE)	CANADAWARD (province e territori VE)
+USA-CA (comtés US)	USA-CA (US counties)	USA-CA (VS-county's)	USA-CA (US-Counties)	USA-CA (condados de EE. UU.)	USA-CA (contee USA)
+Références « on the air »	"On the air" references	"On the air"-referenties	„On the air“-Referenzen	Referencias «on the air»	Riferimenti «on the air»
+IOTA (îles)	IOTA (islands)	IOTA (eilanden)	IOTA (Inseln)	IOTA (islas)	IOTA (isole)
+WWFF (flore et faune)	WWFF (flora and fauna)	WWFF (flora en fauna)	WWFF (Flora und Fauna)	WWFF (flora y fauna)	WWFF (flora e fauna)
+POTA (parcs)	POTA (parks)	POTA (parken)	POTA (Parks)	POTA (parques)	POTA (parchi)
+SOTA (sommets)	SOTA (summits)	SOTA (toppen)	SOTA (Gipfel)	SOTA (cumbres)	SOTA (vette)
+BOTA (bunkers)	BOTA (bunkers)	BOTA (bunkers)	BOTA (Bunker)	BOTA (búnkeres)	BOTA (bunker)
+LLOTA (lacs)	LLOTA (lakes)	LLOTA (meren)	LLOTA (Seen)	LLOTA (lagos)	LLOTA (laghi)
+DME (communes espagnoles)	DME (Spanish municipalities)	DME (Spaanse gemeenten)	DME (spanische Gemeinden)	DME (municipios españoles)	DME (comuni spagnoli)
+DCI (châteaux italiens)	DCI (Italian castles)	DCI (Italiaanse kastelen)	DCI (italienische Burgen)	DCI (castillos italianos)	DCI (castelli italiani)
+DAI (abbayes italiennes)	DAI (Italian abbeys)	DAI (Italiaanse abdijen)	DAI (italienische Abteien)	DAI (abadías italianas)	DAI (abbazie italiane)
+ARLHS (phares)	ARLHS (lighthouses)	ARLHS (vuurtorens)	ARLHS (Leuchttürme)	ARLHS (faros)	ARLHS (fari)
+Locators (carrés de 4 caractères)	Locators (4-character squares)	Locators (vakken van 4 tekens)	Locator (4-stellige Felder)	Locators (cuadrículas de 4 caracteres)	Locator (quadrati di 4 caratteri)
+Synchronisation	Synchronisation	Synchronisatie	Synchronisation	Sincronización	Sincronizzazione
+Synchronisation LoTW	LoTW synchronisation	LoTW-synchronisatie	LoTW-Synchronisation	Sincronización LoTW	Sincronizzazione LoTW
+Synchronisation eQSL	eQSL synchronisation	eQSL-synchronisatie	eQSL-Synchronisation	Sincronización eQSL	Sincronizzazione eQSL
+Synchronisation ClubLog	ClubLog synchronisation	ClubLog-synchronisatie	ClubLog-Synchronisation	Sincronización ClubLog	Sincronizzazione ClubLog
+Synchronisation QRZ	QRZ synchronisation	QRZ-synchronisatie	QRZ-Synchronisation	Sincronización QRZ	Sincronizzazione QRZ
+Configuration	Configuration	Configuratie	Konfiguration	Configuración	Configurazione
+Synchronisation Listes	Lists synchronisation	Lijsten synchroniseren	Listen-Synchronisation	Sincronización de listas	Sincronizzazione elenchi
+Réseau	Network	Netwerk	Netzwerk	Red	Rete
+Mes QSO (.adi)	My QSOs (.adi)	Mijn QSO's (.adi)	Meine QSOs (.adi)	Mis QSO (.adi)	I miei QSO (.adi)
+Vue affichée (.adi)	Displayed view (.adi)	Getoonde weergave (.adi)	Angezeigte Ansicht (.adi)	Vista mostrada (.adi)	Vista mostrata (.adi)
+Vue affichée (Cabrillo)	Displayed view (Cabrillo)	Getoonde weergave (Cabrillo)	Angezeigte Ansicht (Cabrillo)	Vista mostrada (Cabrillo)	Vista mostrata (Cabrillo)
+Importer .ADI	Import .ADI	.ADI importeren	.ADI importieren	Importar .ADI	Importa .ADI
+Env.	Sent	Verz.	Ges.	Env.	Inv.
+Préfixe	Prefix	Prefix	Präfix	Prefijo	Prefisso
+Réf.	Ref.	Ref.	Ref.	Ref.	Rif.
+Les modes numériques sont ouverts dans une	The digital modes are open in a	De digitale modi staan open in een	Die digitalen Betriebsarten sind geöffnet in einem	Los modos digitales están abiertos en una	I modi digitali sono aperti in una
+fenêtre séparée	separate window	apart venster	eigenen Fenster	ventana aparte	finestra separata
+Ramener ici	Bring back here	Hierheen terughalen	Hierher zurückholen	Traer aquí	Riporta qui
+Activer BF TRX	Enable TRX audio	TRX-audio inschakelen	TRX-Audio einschalten	Activar audio del TRX	Attiva audio TRX
+Stéréo	Stereo	Stereo	Stereo	Estéreo	Stereo
+A gauche · B droite	A left · B right	A links · B rechts	A links · B rechts	A izquierda · B derecha	A sinistra · B destra
+Cliquez pour entendre la BF du TRX.	Click to hear the TRX audio.	Klik om de audio van de TRX te horen.	Klicken, um das TRX-Audio zu hören.	Haga clic para oír el audio del TRX.	Cliccate per sentire l'audio del TRX.
+Relancer la carte son	Restart the sound card	Geluidskaart herstarten	Soundkarte neu starten	Reiniciar la tarjeta de sonido	Riavvia la scheda audio
+Fréq. notch	Notch freq.	Notch-freq.	Notch-Freq.	Frec. notch	Freq. notch
+Accord (tuner)	Tuning (tuner)	Afstemming (tuner)	Abstimmung (Tuner)	Sintonía (acoplador)	Accordo (tuner)
+Connectez-vous	Log in	Meld u aan	Anmelden	Inicie sesión	Accedete
+SSB configuration	SSB configuration	SSB-configuratie	SSB-Konfiguration	Configuración SSB	Configurazione SSB
+Configuration micro	Microphone setup	Microfoonconfiguratie	Mikrofon-Konfiguration	Configuración del micro	Configurazione microfono
+Entrée	Input	Ingang	Eingang	Entrada	Ingresso
+Niveau micro	Mic level	Microniveau	Mikropegel	Nivel del micro	Livello microfono
+Puissance	Power	Vermogen	Leistung	Potencia	Potenza
+Connectez-vous avec votre indicatif et le mot de passe reçu du club.	Log in with your callsign and the password you received from the club.	Meld u aan met uw roepnaam en het wachtwoord van de club.	Melden Sie sich mit Ihrem Rufzeichen und dem Passwort des Clubs an.	Inicie sesión con su indicativo y la contraseña recibida del club.	Accedete con il vostro nominativo e la password ricevuta dal club.
+Mot de passe	Password	Wachtwoord	Passwort	Contraseña	Password
+Se connecter	Log in	Aanmelden	Anmelden	Iniciar sesión	Accedi
+Message aux connectés	Message to connected users	Bericht aan aangemelde gebruikers	Nachricht an angemeldete Benutzer	Mensaje a los conectados	Messaggio ai connessi
+Chercher : indicatif, préfixe (ON, DL, W…), adresse	Search: callsign, prefix (ON, DL, W…), address	Zoeken: roepnaam, prefix (ON, DL, W…), adres	Suchen: Rufzeichen, Präfix (ON, DL, W…), Adresse	Buscar: indicativo, prefijo (ON, DL, W…), dirección	Cerca: nominativo, prefisso (ON, DL, W…), indirizzo
+indicatif	callsign	roepnaam	Rufzeichen	indicativo	nominativo
+prénom	first name	voornaam	Vorname	nombre	nome
+ville	town	plaats	Ort	ciudad	città
+Texte en haut	Text at the top	Tekst bovenaan	Text oben	Texto arriba	Testo in alto
+Texte au centre	Text in the centre	Tekst in het midden	Text in der Mitte	Texto en el centro	Testo al centro
+Texte en bas	Text at the bottom	Tekst onderaan	Text unten	Texto abajo	Testo in basso
+Texte à gauche (vertical)	Text on the left (vertical)	Tekst links (verticaal)	Text links (senkrecht)	Texto a la izquierda (vertical)	Testo a sinistra (verticale)
+Texte à droite (vertical)	Text on the right (vertical)	Tekst rechts (verticaal)	Text rechts (senkrecht)	Texto a la derecha (vertical)	Testo a destra (verticale)
+réf. DME	DME ref.	DME-ref.	DME-Ref.	ref. DME	rif. DME
+réf. DAI	DAI ref.	DAI-ref.	DAI-Ref.	ref. DAI	rif. DAI
+Rechercher (indicatif, nom, opérateur)	Search (callsign, name, operator)	Zoeken (roepnaam, naam, operator)	Suchen (Rufzeichen, Name, Operator)	Buscar (indicativo, nombre, operador)	Cerca (nominativo, nome, operatore)
+Personne n'a la main	Nobody has control	Niemand heeft de bediening	Niemand hat die Steuerung	Nadie tiene el control	Nessuno ha il controllo
+connecté	connected	verbonden	verbunden	conectado	connesso
+TRX connecté	TRX connected	TRX verbonden	TRX verbunden	TRX conectado	TRX connesso
+Loc.	Loc.	Loc.	Loc.	Loc.	Loc.
+La station n'envoie pas de son en ce moment.	The station is not sending audio right now.	Het station stuurt op dit moment geen audio.	Die Station sendet gerade kein Audio.	La estación no envía sonido en este momento.	La stazione non invia audio in questo momento.
+Prenez la main pour émettre	Take control to transmit	Neem de bediening over om te zenden	Übernehmen Sie die Steuerung zum Senden	Tome el control para transmitir	Prendete il controllo per trasmettere
+Maintenir (ou barre d'espace)	Hold (or space bar)	Ingedrukt houden (of spatiebalk)	Halten (oder Leertaste)	Mantener (o barra espaciadora)	Tenere premuto (o barra spaziatrice)
+FT modes et contests	FT modes and contests	FT-modi en contests	FT-Betriebsarten und Contests	Modos FT y concursos	Modi FT e contest
+Retour	Back	Terug	Zurück	Volver	Indietro
+Modes numériques	Digital modes	Digitale modi	Digitale Betriebsarten	Modos digitales	Modi digitali
+modes numériques	digital modes	digitale modi	digitale Betriebsarten	modos digitales	modi digitali
+Remettre le VFO B sur cette fréquence WSPR	Put VFO B back on this WSPR frequency	VFO B terug op deze WSPR-frequentie	VFO B zurück auf diese WSPR-Frequenz	Volver a poner el VFO B en esta frecuencia WSPR	Riporta il VFO B su questa frequenza WSPR
+Remettre le VFO B sur cette fréquence	Put VFO B back on this frequency	VFO B terug op deze frequentie	VFO B zurück auf diese Frequenz	Volver a poner el VFO B en esta frecuencia	Riporta il VFO B su questa frequenza
+RTTY et contests	RTTY and contests	RTTY en contests	RTTY und Contests	RTTY y concursos	RTTY e contest
+CW et contests	CW and contests	CW en contests	CW und Contests	CW y concursos	CW e contest
+état inconnu : ni chrony ni timedatectl sur le serveur	unknown state: neither chrony nor timedatectl on the server	onbekende status: geen chrony of timedatectl op de server	Zustand unbekannt: weder chrony noch timedatectl auf dem Server	estado desconocido: ni chrony ni timedatectl en el servidor	stato sconosciuto: né chrony né timedatectl sul server
+en attente de décodages FT8 / FT4	waiting for FT8 / FT4 decodes	wachten op FT8 / FT4-decoderingen	warte auf FT8- / FT4-Dekodierungen	esperando decodificaciones FT8 / FT4	in attesa di decodifiche FT8 / FT4
+fluide	smooth	vloeiend	flüssig	fluido	fluido
+Remote Station · phonie et contests	Remote Station · phone and contests	Remote Station · fonie en contests	Remote Station · Sprechfunk und Contests	Remote Station · fonía y concursos	Remote Station · fonia e contest
+Remote Station · phonie numérique HF	Remote Station · HF digital voice	Remote Station · digitale HF-fonie	Remote Station · digitaler HF-Sprechfunk	Remote Station · fonía digital HF	Remote Station · fonia digitale HF
+Micro	Mic	Micro	Mikro	Micro	Microfono
+Écouter le TRX	Listen to the TRX	Naar de TRX luisteren	TRX anhören	Escuchar el TRX	Ascolta il TRX
+Volume TRX	TRX volume	TRX-volume	TRX-Lautstärke	Volumen del TRX	Volume TRX
+Micro du TRX	TRX microphone	Microfoon van de TRX	TRX-Mikrofon	Micro del TRX	Microfono del TRX
+Gain micro	Mic gain	Microversterking	Mikroverstärkung	Ganancia del micro	Guadagno microfono
+Niveau proc	Proc level	Proc-niveau	Proc-Pegel	Nivel proc	Livello proc
+Profil de	Profile of	Profiel van	Profil von	Perfil de	Profilo di
+Catégorie	Category	Categorie	Kategorie	Categoría	Categoria
+forte (HIGH)	high (HIGH)	hoog (HIGH)	hoch (HIGH)	alta (HIGH)	alta (HIGH)
+faible (LOW)	low (LOW)	laag (LOW)	niedrig (LOW)	baja (LOW)	bassa (LOW)
+Assisté	Assisted	Geassisteerd	Assistiert	Asistido	Assistito
+Score estimé	Estimated score	Geschatte score	Geschätzte Punktzahl	Puntuación estimada	Punteggio stimato
+Évolution	Progress	Verloop	Verlauf	Evolución	Andamento
+par heure UTC	per UTC hour	per UTC-uur	pro UTC-Stunde	por hora UTC	per ora UTC
+Heure	Hour	Uur	Stunde	Hora	Ora
+Cumul	Total	Totaal	Summe	Acumulado	Cumulativo
+Indicatifs probables	Likely callsigns	Waarschijnlijke roepnamen	Wahrscheinliche Rufzeichen	Indicativos probables	Nominativi probabili
+Depuis	Since	Sinds	Seit	Desde	Da
+Mémoires vocales	Voice memories	Spraakgeheugens	Sprachspeicher	Memorias de voz	Memorie vocali
+Ctrl+F1 à Ctrl+F12	Ctrl+F1 to Ctrl+F12	Ctrl+F1 tot Ctrl+F12	Strg+F1 bis Strg+F12	Ctrl+F1 a Ctrl+F12	da Ctrl+F1 a Ctrl+F12
+Échap : arrêt	Esc: stop	Esc: stoppen	Esc: Stopp	Esc: parar	Esc: stop
+Config. Macros	Macro setup	Macro's instellen	Makros einrichten	Config. macros	Config. macro
+Ma voix	My voice	Mijn stem	Meine Stimme	Mi voz	La mia voce
+vide	empty	leeg	leer	vacía	vuota
+Langue	Language	Taal	Sprache	Idioma	Lingua
+Voix	Voice	Stem	Stimme	Voz	Voce
+Espacement des lettres	Letter spacing	Letterafstand	Buchstabenabstand	Espaciado de letras	Spaziatura delle lettere
+Prononciations	Pronunciations	Uitspraak	Aussprache	Pronunciaciones	Pronunce
+Tout cocher	Tick all	Alles aanvinken	Alle ankreuzen	Marcar todo	Seleziona tutto
+Messages par défaut	Default messages	Standaardberichten	Standardnachrichten	Mensajes por defecto	Messaggi predefiniti
+Générer	Generate	Genereren	Erzeugen	Generar	Genera
+Vos mémoires	Your memories	Uw geheugens	Ihre Speicher	Sus memorias	Le vostre memorie
+votre propre voix	your own voice	uw eigen stem	Ihre eigene Stimme	su propia voz	la vostra voce
+Mes QSO SSB (.adi)	My SSB QSOs (.adi)	Mijn SSB-QSO's (.adi)	Meine SSB-QSOs (.adi)	Mis QSO SSB (.adi)	I miei QSO SSB (.adi)
+Propagation	Propagation	Propagatie	Ausbreitung	Propagación	Propagazione
+Source	Source	Bron	Quelle	Fuente	Fonte
+(N0NBH, données NOAA)	(N0NBH, NOAA data)	(N0NBH, NOAA-gegevens)	(N0NBH, NOAA-Daten)	(N0NBH, datos NOAA)	(N0NBH, dati NOAA)
+Bandes HF	HF bands	HF-banden	KW-Bänder	Bandas HF	Bande HF
+Jour	Day	Dag	Tag	Día	Giorno
+Nuit	Night	Nacht	Nacht	Noche	Notte
+Liaison : par la page d'origine	Link: through the opening page	Verbinding: via de oorspronkelijke pagina	Verbindung: über die Ursprungsseite	Enlace: por la página de origen	Collegamento: tramite la pagina d'origine
+Liaison : par le dashboard	Link: through the dashboard	Verbinding: via het dashboard	Verbindung: über das Dashboard	Enlace: por el dashboard	Collegamento: tramite la dashboard
+Émission : aucune	Transmission: none	Uitzending: geen	Senden: keines	Emisión: ninguna	Trasmissione: nessuna
+Manipulateur	Keyer	Seinsleutel	Morsetaste	Manipulador	Manipolatore
+Iambique B	Iambic B	Iambisch B	Iambisch B	Yámbico B	Iambico B
+Iambique A	Iambic A	Iambisch A	Iambisch A	Yámbico A	Iambico A
+Pioche	Straight key	Rechte seinsleutel	Handtaste	Manipulador vertical	Tasto verticale
+Écoute locale	Local monitor	Lokaal meeluisteren	Lokales Mithören	Escucha local	Ascolto locale
+Ton	Tone	Toon	Ton	Tono	Tono
+Vol.	Vol.	Vol.	Lautst.	Vol.	Vol.
+Entrées	Inputs	Ingangen	Eingänge	Entradas	Ingressi
+Clé par	Key via	Seinsleutel via	Taste über	Manipulador por	Tasto tramite
+Macros	Macros	Macro's	Makros	Macros	Macro
+F1 à F12 · clic droit ou ✎ : modifier	F1 to F12 · right click or ✎: edit	F1 tot F12 · rechtsklik of ✎: wijzigen	F1 bis F12 · Rechtsklick oder ✎: bearbeiten	F1 a F12 · clic derecho o ✎: editar	da F1 a F12 · clic destro o ✎: modificare
+Éditer	Edit	Bewerken	Bearbeiten	Editar	Modifica
+Correspondant	Contact	Tegenstation	Gegenstation	Corresponsal	Corrispondente
+Tapez le texte CW, Entrée = émission (manipulateur du TRX)	Type the CW text, Enter = transmit (TRX keyer)	Typ de CW-tekst, Enter = zenden (seinsleutel van de TRX)	CW-Text eingeben, Eingabe = senden (Keyer des TRX)	Escriba el texto CW, Intro = transmitir (manipulador del TRX)	Scrivete il testo CW, Invio = trasmettere (manipolatore del TRX)
+Vitesse (clé et macros)	Speed (key and macros)	Snelheid (seinsleutel en macro's)	Geschwindigkeit (Taste und Makros)	Velocidad (manipulador y macros)	Velocità (tasto e macro)
+Type de clé	Key type	Type seinsleutel	Tastenart	Tipo de manipulador	Tipo di tasto
+Écart	Offset	Afwijking	Abweichung	Desviación	Scarto
+Voix décodée	Decoded voice	Gedecodeerde stem	Dekodierte Stimme	Voz decodificada	Voce decodificata
+Signal du TRX	TRX signal	TRX-signaal	TRX-Signal	Señal del TRX	Segnale del TRX
+Fréquences	Frequencies	Frequenties	Frequenzen	Frecuencias	Frequenze
+Stations entendues	Stations heard	Gehoorde stations	Gehörte Stationen	Estaciones oídas	Stazioni ascoltate
+clic = dans la fiche du QSO	click = into the QSO form	klik = in het QSO-formulier	Klick = ins QSO-Formular	clic = en la ficha del QSO	clic = nella scheda del QSO
+Mes QSO FreeDV (.adi)	My FreeDV QSOs (.adi)	Mijn FreeDV-QSO's (.adi)	Meine FreeDV-QSOs (.adi)	Mis QSO FreeDV (.adi)	I miei QSO FreeDV (.adi)
+Aucun QSO en FreeDV dans le carnet.	No FreeDV QSO in the logbook.	Geen FreeDV-QSO in het logboek.	Kein FreeDV-QSO im Logbuch.	Ningún QSO FreeDV en el libro.	Nessun QSO FreeDV nel registro.
+carnet de trafic	logbook	logboek	Logbuch	libro de guardia	registro di stazione
+Carnet	Logbook	Logboek	Logbuch	Libro	Registro
+Tous (colonnes par mode)	All (columns per mode)	Alle (kolommen per modus)	Alle (Spalten pro Betriebsart)	Todos (columnas por modo)	Tutti (colonne per modo)
+Phonie	Phone	Fonie	Sprechfunk	Fonía	Fonia
+Tri	Sort	Sorteren	Sortierung	Orden	Ordine
+Référence	Reference	Referentie	Referenz	Referencia	Riferimento
+Nombre de bandes	Number of bands	Aantal banden	Anzahl Bänder	Número de bandas	Numero di bande
+Lignes	Rows	Regels	Zeilen	Filas	Righe
+Contactées	Worked	Gewerkt	Gearbeitet	Contactadas	Collegate
+Pas encore confirmées	Not yet confirmed	Nog niet bevestigd	Noch nicht bestätigt	Aún no confirmadas	Non ancora confermate
+Jamais contactées	Never worked	Nooit gewerkt	Nie gearbeitet	Nunca contactadas	Mai collegate
+confirmé (LoTW / QSL)	confirmed (LoTW / QSL)	bevestigd (LoTW / QSL)	bestätigt (LoTW / QSL)	confirmado (LoTW / QSL)	confermato (LoTW / QSL)
+contacté (worked)	worked	gewerkt	gearbeitet	contactado	collegato
+pas encore · clic sur une case : ces QSO dans le carnet	not yet · click a cell: these QSOs in the logbook	nog niet · klik op een vak: deze QSO's in het logboek	noch nicht · Klick auf ein Feld: diese QSOs im Logbuch	aún no · clic en una casilla: esos QSO en el libro	non ancora · clic su una casella: questi QSO nel registro
+Chercher (nom, référence)	Search (name, reference)	Zoeken (naam, referentie)	Suchen (Name, Referenz)	Buscar (nombre, referencia)	Cerca (nome, riferimento)
+Chercher	Search	Zoeken	Suchen	Buscar	Cerca
+Contacté	Worked	Gewerkt	Gearbeitet	Contactado	Collegato
+Confirmé	Confirmed	Bevestigd	Bestätigt	Confirmado	Confermato
+Total	Total	Totaal	Gesamt	Total	Totale
+Numériques	Digital	Digitaal	Digital	Digitales	Digitali
+Spots	Spots	Spots	Spots	Spots	Spot
+Pas encore de QSO RTTY hors contest.	No RTTY QSO outside contests yet.	Nog geen RTTY-QSO buiten contests.	Noch kein RTTY-QSO außerhalb von Contests.	Aún no hay QSO RTTY fuera de concurso.	Ancora nessun QSO RTTY fuori contest.
+hors contest	outside contests	buiten contests	außerhalb von Contests	fuera de concurso	fuori contest
+Aucun spot SSB sur cette plage	No SSB spot in this range	Geen SSB-spot in dit bereik	Kein SSB-Spot in diesem Bereich	Ningún spot SSB en este rango	Nessuno spot SSB in questa gamma
+Aucun spot CW sur cette plage	No CW spot in this range	Geen CW-spot in dit bereik	Kein CW-Spot in diesem Bereich	Ningún spot CW en este rango	Nessuno spot CW in questa gamma
+Carte de bande	Band map	Bandkaart	Bandkarte	Mapa de banda	Mappa di banda
+Carte de bande du VFO B	VFO B band map	Bandkaart van VFO B	Bandkarte VFO B	Mapa de banda del VFO B	Mappa di banda del VFO B
+Carte de bande du VFO A	VFO A band map	Bandkaart van VFO A	Bandkarte VFO A	Mapa de banda del VFO A	Mappa di banda del VFO A
+Clé dans la page « TRX CW »	Key in the "TRX CW" page	Seinsleutel in de pagina "TRX CW"	Taste auf der Seite „TRX CW“	Manipulador en la página «TRX CW»	Tasto nella pagina «TRX CW»
+Signal	Signal	Signaal	Signal	Señal	Segnale
+Nuit	Night	Nacht	Nacht	Noche	Notte
+Soleil UTC	Sun UTC	Zon UTC	Sonne UTC	Sol UTC	Sole UTC
+Vent	Wind	Wind	Wind	Viento	Vento
+Bruit	Noise	Ruis	Rauschen	Ruido	Rumore
+Taches	Spots	Vlekken	Flecken	Manchas	Macchie
+Aurore	Aurora	Poollicht	Polarlicht	Aurora	Aurora
+Station en ligne	Station online	Station online	Station online	Estación en línea	Stazione in linea

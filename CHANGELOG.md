@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.19** — Bouton 🌐 de langue (à gauche de SUIVRE L'OPÉRATEUR) : interface en français, anglais, néerlandais, allemand, espagnol ou italien — 1re étape, boutons et libellés. Pages TRX SSB et FreeDV : ÉCOUTER LE TRX et Volume TRX dans l'en-tête, Profil à la place de VOX.
 - **0.44.18** — Pages TRX SSB et FreeDV : GAIN MICRO, NIVEAU PROC et VOX sur la ligne SSB CONFIGURATION ; Profil de … sous le PTT.
 - **0.44.17** — Pages TRX SSB, CW et FreeDV : les deux cadrans VFO A et B en haut, au-dessus du PTT (et du manipulateur en CW), comme la page RTTY.
 - **0.44.16** — Page FreeDV plus compacte (Émission et Écoute sur la ligne du titre) et les deux cadrans VFO toujours affichés ; page des modes : heure UTC et secondes jamais coupées à gauche de RETOUR.

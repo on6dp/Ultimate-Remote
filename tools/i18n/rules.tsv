@@ -1,0 +1,37 @@
+# regex (sur le texte français, sans les symboles autour)	en	nl	de	es	it
+^(\d+) essais$	$1 tries	$1 pogingen	$1 Versuche	$1 intentos	$1 tentativi
+^(\d+) QSO au carnet$	$1 QSOs in the logbook	$1 QSO's in het logboek	$1 QSOs im Logbuch	$1 QSO en el libro	$1 QSO nel registro
+^(\d+) QSO sélectionnés?$	$1 QSO selected	$1 QSO geselecteerd	$1 QSO ausgewählt	$1 QSO seleccionados	$1 QSO selezionati
+^(\d+) pays · (\d+) conf$	$1 countries · $2 conf	$1 landen · $2 bev	$1 Länder · $2 best	$1 países · $2 conf	$1 paesi · $2 conf
+^(.*) · (\d+) utilisateurs?$	$1 · $2 users	$1 · $2 gebruikers	$1 · $2 Benutzer	$1 · $2 usuarios	$1 · $2 utenti
+^(\S+) \(station\)$	$1 (station)	$1 (station)	$1 (Station)	$1 (estación)	$1 (stazione)
+^(\S+) \(en service\)$	$1 (in use)	$1 (in gebruik)	$1 (in Betrieb)	$1 (en uso)	$1 (in uso)
+^(\S+) \(club\)$	$1 (club)	$1 (club)	$1 (Club)	$1 (club)	$1 (club)
+^Votre limite : (.*)$	Your limit: $1	Uw limiet: $1	Ihr Limit: $1	Su límite: $1	Il vostro limite: $1
+^Tuner mis en service \((.*)\)$	Tuner switched on ($1)	Tuner ingeschakeld ($1)	Tuner eingeschaltet ($1)	Acoplador activado ($1)	Tuner attivato ($1)
+^(\d+) décodés? · (\d+) en tout$	$1 decoded · $2 in total	$1 gedecodeerd · $2 in totaal	$1 dekodiert · $2 insgesamt	$1 decodificados · $2 en total	$1 decodificati · $2 in totale
+^(\d+) en tout$	$1 in total	$1 in totaal	$1 insgesamt	$1 en total	$1 in totale
+^hors contest · (\d+) QSO$	outside contests · $1 QSO	buiten contests · $1 QSO	außerhalb von Contests · $1 QSO	fuera de concurso · $1 QSO	fuori contest · $1 QSO
+^hors contest · (\d+) QSO · aujourd[’']hui (\d+)$	outside contests · $1 QSO · today $2	buiten contests · $1 QSO · vandaag $2	außerhalb von Contests · $1 QSO · heute $2	fuera de concurso · $1 QSO · hoy $2	fuori contest · $1 QSO · oggi $2
+^(\d+) QSO · aujourd[’']hui (\d+)$	$1 QSO · today $2	$1 QSO · vandaag $2	$1 QSO · heute $2	$1 QSO · hoy $2	$1 QSO · oggi $2
+^TRX mis en (\S+) pour (?:la |le )?(\S+)$	TRX set to $1 for $2	TRX op $1 gezet voor $2	TRX auf $1 für $2 gestellt	TRX puesto en $1 para $2	TRX messo in $1 per $2
+^RTTY : le TRX va sur (.*)$	RTTY: the TRX goes to $1	RTTY: de TRX gaat naar $1	RTTY: der TRX geht auf $1	RTTY: el TRX va a $1	RTTY: il TRX va su $1
+^(\d+) dans la dernière heure$	$1 in the last hour	$1 in het laatste uur	$1 in der letzten Stunde	$1 en la última hora	$1 nell'ultima ora
+^Aller-retour : (.*)$	Round trip: $1	Heen en terug: $1	Hin und zurück: $1	Ida y vuelta: $1	Andata e ritorno: $1
+^Réserve de lecture au club : (.*)$	Playback buffer at the club: $1	Afspeelbuffer bij de club: $1	Wiedergabepuffer im Club: $1	Reserva de lectura en el club: $1	Riserva di lettura al club: $1
+^(\d+) spots? · toute la bande · cluster : déconnecté$	$1 spots · whole band · cluster: disconnected	$1 spots · hele band · cluster: niet verbonden	$1 Spots · ganzes Band · Cluster: getrennt	$1 spots · toda la banda · cluster: desconectado	$1 spot · tutta la banda · cluster: disconnesso
+^(\d+) spots? · toute la bande · cluster : connecté$	$1 spots · whole band · cluster: connected	$1 spots · hele band · cluster: verbonden	$1 Spots · ganzes Band · Cluster: verbunden	$1 spots · toda la banda · cluster: conectado	$1 spot · tutta la banda · cluster: connesso
+^à l[’']heure · précision ± (.*) \(aucune incidence sur le décodage\)$	on time · accuracy ± $1 (no effect on decoding)	op tijd · nauwkeurigheid ± $1 (geen invloed op het decoderen)	pünktlich · Genauigkeit ± $1 (kein Einfluss auf die Dekodierung)	en hora · precisión ± $1 (sin efecto en la decodificación)	in orario · precisione ± $1 (nessun effetto sulla decodifica)
+^DUAL RX : réception sur les deux VFO\. Émission sur le VFO ([AB])$	DUAL RX: receiving on both VFOs. Transmitting on VFO $1	DUAL RX: ontvangst op beide VFO's. Zenden op VFO $1	DUAL RX: Empfang auf beiden VFOs. Senden auf VFO $1	DUAL RX: recepción en ambos VFO. Emisión en el VFO $1	DUAL RX: ricezione su entrambi i VFO. Trasmissione sul VFO $1
+^Réception et émission sur le VFO ([AB])$	Receiving and transmitting on VFO $1	Ontvangen en zenden op VFO $1	Empfang und Senden auf VFO $1	Recepción y emisión en el VFO $1	Ricezione e trasmissione sul VFO $1
+^Station en ligne \((.*)\)$	Station online ($1)	Station online ($1)	Station online ($1)	Estación en línea ($1)	Stazione in linea ($1)
+^(\d+) min$	$1 min	$1 min	$1 Min.	$1 min	$1 min
+^(\d+) pays$	$1 countries	$1 landen	$1 Länder	$1 países	$1 paesi
+^Main : (\S+)$	Control: $1	Bediening: $1	Steuerung: $1	Control: $1	Controllo: $1
+^Main : (\S+) · sur (.*)$	Control: $1 · on $2	Bediening: $1 · op $2	Steuerung: $1 · auf $2	Control: $1 · en $2	Controllo: $1 · su $2
+^Prochaine période dans (.*)$	Next period in $1	Volgende periode over $1	Nächste Periode in $1	Próximo periodo en $1	Prossimo periodo tra $1
+^Iambique ([AB]) · (\d+) mots/min · Ctrl G / D · entraînement$	Iambic $1 · $2 wpm · left / right Ctrl · training	Iambisch $1 · $2 wpm · Ctrl L / R · oefenen	Iambisch $1 · $2 WpM · Strg L / R · Übung	Yámbico $1 · $2 ppm · Ctrl Izq / Der · práctica	Iambico $1 · $2 ppm · Ctrl S / D · esercizio
+^Iambique ([AB]) · (\d+) mots/min · Ctrl G / D$	Iambic $1 · $2 wpm · left / right Ctrl	Iambisch $1 · $2 wpm · Ctrl L / R	Iambisch $1 · $2 WpM · Strg L / R	Yámbico $1 · $2 ppm · Ctrl Izq / Der	Iambico $1 · $2 ppm · Ctrl S / D
+^décodeur (\S+) s · serveur bloqué (\S+) s · trou audio (\S+) s · charge (\S+) / (\d+) cœurs$	decoder $1 s · server stalled $2 s · audio gap $3 s · load $4 / $5 cores	decoder $1 s · server geblokkeerd $2 s · audiogat $3 s · belasting $4 / $5 kernen	Decoder $1 s · Server blockiert $2 s · Audiolücke $3 s · Last $4 / $5 Kerne	decodificador $1 s · servidor bloqueado $2 s · hueco de audio $3 s · carga $4 / $5 núcleos	decodificatore $1 s · server bloccato $2 s · buco audio $3 s · carico $4 / $5 core
+^serveur bloqué : jamais · trou audio station : aucun · carnet (\d+) QSO \((.*)\)$	server stalled: never · station audio gap: none · logbook $1 QSO ($2)	server geblokkeerd: nooit · audiogat station: geen · logboek $1 QSO ($2)	Server blockiert: nie · Audiolücke Station: keine · Logbuch $1 QSO ($2)	servidor bloqueado: nunca · hueco de audio de la estación: ninguno · libro $1 QSO ($2)	server bloccato: mai · buco audio stazione: nessuno · registro $1 QSO ($2)
+^Données de propagation indisponibles \((.*)\)$	Propagation data unavailable ($1)	Propagatiegegevens niet beschikbaar ($1)	Ausbreitungsdaten nicht verfügbar ($1)	Datos de propagación no disponibles ($1)	Dati di propagazione non disponibili ($1)

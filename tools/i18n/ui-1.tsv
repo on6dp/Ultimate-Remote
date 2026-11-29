@@ -1,0 +1,228 @@
+# fr	en	nl	de	es	it
+Serveur	Server	Server	Server	Servidor	Server
+Station	Station	Station	Station	Estación	Stazione
+Local	Local	Lokaal	Lokal	Local	Locale
+Liège	Liège	Luik	Lüttich	Lieja	Liegi
+Lundi	Monday	Maandag	Montag	Lunes	Lunedì
+Mardi	Tuesday	Dinsdag	Dienstag	Martes	Martedì
+Mercredi	Wednesday	Woensdag	Mittwoch	Miércoles	Mercoledì
+Jeudi	Thursday	Donderdag	Donnerstag	Jueves	Giovedì
+Vendredi	Friday	Vrijdag	Freitag	Viernes	Venerdì
+Samedi	Saturday	Zaterdag	Samstag	Sábado	Sabato
+Dimanche	Sunday	Zondag	Sonntag	Domingo	Domenica
+Personne n'a la main.	Nobody has control.	Niemand heeft de bediening.	Niemand hat die Steuerung.	Nadie tiene el control.	Nessuno ha il controllo.
+Demander la main	Request control	Bediening aanvragen	Steuerung anfordern	Solicitar el control	Richiedi il controllo
+Prendre la main	Take control	Bediening overnemen	Steuerung übernehmen	Tomar el control	Prendi il controllo
+Prendre la main ici	Take control here	Hier de bediening overnemen	Steuerung hier übernehmen	Tomar el control aquí	Prendi il controllo qui
+Libérer la main	Release control	Bediening vrijgeven	Steuerung freigeben	Liberar el control	Rilascia il controllo
+Vous pilotez la station.	You are operating the station.	U bedient het station.	Sie steuern die Station.	Usted controla la estación.	State controllando la stazione.
+prend la main	takes control	neemt de bediening over	übernimmt die Steuerung	toma el control	prende il controllo
+Aucun message.	No messages.	Geen berichten.	Keine Nachrichten.	Ningún mensaje.	Nessun messaggio.
+Envoyer	Send	Verzenden	Senden	Enviar	Invia
+Déconnexion	Log out	Afmelden	Abmelden	Desconectar	Disconnetti
+Mise à jour	Update	Update	Aktualisierung	Actualización	Aggiornamento
+Installer maintenant	Install now	Nu installeren	Jetzt installieren	Instalar ahora	Installa ora
+Plus tard	Later	Later	Später	Más tarde	Più tardi
+Suivre	Follow	Volg	Folge	Seguir	Segui
+l'opérateur	the operator	de operator	dem Operator	al operador	l'operatore
+Suivre l'opérateur	Follow the operator	Volg de operator	Dem Operator folgen	Seguir al operador	Segui l'operatore
+adaptée à l'écran	fits the screen	past op het scherm	an den Bildschirm angepasst	ajustada a la pantalla	adattata allo schermo
+portable : tout voir	laptop: see everything	laptop: alles zien	Laptop: alles sehen	portátil: ver todo	portatile: vedere tutto
+taille d'origine	original size	oorspronkelijke grootte	Originalgröße	tamaño original	dimensione originale
+Fenêtre	Window	Venster	Fenster	Ventana	Finestra
+Installer	Install	Installeren	Installieren	Instalar	Installa
+Antenne	Antenna	Antenne	Antenne	Antena	Antenna
+Filtres	Filters	Filters	Filter	Filtros	Filtri
+Bandes	Bands	Banden	Bänder	Bandas	Bande
+Bande	Band	Band	Band	Banda	Banda
+Mode auto	Auto mode	Automatische modus	Auto-Modus	Modo automático	Modo automatico
+Changement de bande	Band change	Bandwissel	Bandwechsel	Cambio de banda	Cambio di banda
+TUNE obligatoire	TUNE required	TUNE verplicht	TUNE erforderlich	TUNE obligatorio	TUNE obbligatorio
+, puis vérifiez le	, then check the	, controleer daarna de	, dann prüfen Sie das	, luego compruebe el	, poi controllate lo
+(en bas à gauche) avant d'émettre	(bottom left) before transmitting	(linksonder) voor u zendt	(unten links) vor dem Senden	(abajo a la izquierda) antes de transmitir	(in basso a sinistra) prima di trasmettere
+Activités	Activity	Activiteit	Aktivität	Actividad	Attività
+Modes	Modes	Modi	Betriebsarten	Modos	Modi
+Synchro	Sync	Synchro	Synchro	Sincro	Sincro
+Nom	Name	Naam	Name	Nombre	Nome
+Aucune activité pour l'instant.	No activity yet.	Nog geen activiteit.	Noch keine Aktivität.	Ninguna actividad por ahora.	Nessuna attività per ora.
+Période	Period	Periode	Periode	Periodo	Periodo
+Activité	Activity	Activiteit	Aktivität	Actividad	Attività
+Normale	Normal	Normaal	Normal	Normal	Normale
+Guet	Watch	Uitkijk	Wache	Vigilancia	Ascolto
+Paramètres Logbook	Logbook settings	Logboekinstellingen	Logbuch-Einstellungen	Ajustes del logbook	Impostazioni logbook
+MANUEL : me demander avant d'enregistrer	MANUAL: ask me before logging	HANDMATIG: vragen voor het loggen	MANUELL: vor dem Speichern fragen	MANUAL: preguntarme antes de guardar	MANUALE: chiedimi prima di registrare
+AUTOMATIQUE : RR73 reçu ou 73 envoyé	AUTOMATIC: RR73 received or 73 sent	AUTOMATISCH: RR73 ontvangen of 73 verzonden	AUTOMATISCH: RR73 empfangen oder 73 gesendet	AUTOMÁTICO: RR73 recibido o 73 enviado	AUTOMATICO: RR73 ricevuto o 73 inviato
+Après un QSO	After a QSO	Na een QSO	Nach einem QSO	Tras un QSO	Dopo un QSO
+CQ : répondre au suivant, sinon relancer CQ	CQ: answer the next, otherwise call CQ again	CQ: de volgende beantwoorden, anders opnieuw CQ	CQ: dem Nächsten antworten, sonst erneut CQ	CQ: responder al siguiente, si no, volver a llamar CQ	CQ: rispondere al successivo, altrimenti rilanciare CQ
+Toujours CQ : après chaque QSO (même un appel), suivant sinon CQ	Always CQ: after every QSO (even an answer), next or else CQ	Altijd CQ: na elke QSO (ook een antwoord), volgende anders CQ	Immer CQ: nach jedem QSO (auch einer Antwort), Nächster sonst CQ	Siempre CQ: tras cada QSO (incluso una respuesta), siguiente o CQ	Sempre CQ: dopo ogni QSO (anche una risposta), successivo altrimenti CQ
+CQ : répondre au 1er, puis arrêter	CQ: answer the 1st, then stop	CQ: de eerste beantwoorden, dan stoppen	CQ: dem Ersten antworten, dann stoppen	CQ: responder al 1.º y parar	CQ: rispondere al 1°, poi fermarsi
+Arrêter (répondre à la main)	Stop (answer manually)	Stoppen (met de hand antwoorden)	Stoppen (von Hand antworten)	Parar (responder a mano)	Fermarsi (rispondere a mano)
+Sans réponse	No answer	Geen antwoord	Ohne Antwort	Sin respuesta	Senza risposta
+jamais	never	nooit	nie	nunca	mai
+2 à la fois	2 at a time	2 tegelijk	2 gleichzeitig	2 a la vez	2 alla volta
+Gain	Gain	Gain	Verstärkung	Ganancia	Guadagno
+Zéro	Zero	Nul	Null	Cero	Zero
+Plat	Flat	Vlak	Flach	Plano	Piatto
+Couleurs : JTDX	Colours: JTDX	Kleuren: JTDX	Farben: JTDX	Colores: JTDX	Colori: JTDX
+Couleurs : bleu	Colours: blue	Kleuren: blauw	Farben: blau	Colores: azul	Colori: blu
+Couleurs : arc-en-ciel	Colours: rainbow	Kleuren: regenboog	Farben: Regenbogen	Colores: arcoíris	Colori: arcobaleno
+Couleurs : gris	Colours: grey	Kleuren: grijs	Farben: grau	Colores: gris	Colori: grigio
+Vitesse : rapide	Speed: fast	Snelheid: snel	Geschwindigkeit: schnell	Velocidad: rápida	Velocità: rapida
+Vitesse : normale	Speed: normal	Snelheid: normaal	Geschwindigkeit: normal	Velocidad: normal	Velocità: normale
+Vitesse : lente	Speed: slow	Snelheid: traag	Geschwindigkeit: langsam	Velocidad: lenta	Velocità: lenta
+bleu	blue	blauw	blau	azul	blu
+arc-en-ciel	rainbow	regenboog	Regenbogen	arcoíris	arcobaleno
+gris	grey	grijs	grau	gris	grigio
+rapide	fast	snel	schnell	rápida	rapida
+normale	normal	normaal	normal	normal	normale
+lente	slow	traag	langsam	lenta	lenta
+Décodeurs	Decoders	Decoders	Decoder	Decodificadores	Decodificatori
+Dual décodeurs	Dual decoders	Dubbele decoders	Doppel-Decoder	Decodificadores dobles	Decodificatori doppi
+Quad décodeurs	Quad decoders	Viervoudige decoders	Vierfach-Decoder	Decodificadores cuádruples	Decodificatori quadrupli
+Barres	Bars	Balken	Balken	Barras	Barre
+Activité de bande	Band activity	Bandactiviteit	Bandaktivität	Actividad de la banda	Attività di banda
+Alertes	Alerts	Meldingen	Hinweise	Alertas	Avvisi
+Effacer	Clear	Wissen	Löschen	Borrar	Cancella
+Pays	Country	Land	Land	País	Paese
+Fréquence RX	RX frequency	RX-frequentie	RX-Frequenz	Frecuencia RX	Frequenza RX
+(en service)	(in use)	(in gebruik)	(in Betrieb)	(en uso)	(in uso)
+texte libre	free text	vrije tekst	freier Text	texto libre	testo libero
+Arrêter	Stop	Stoppen	Stopp	Parar	Ferma
+Détails QSO	QSO details	QSO-details	QSO-Details	Detalles del QSO	Dettagli QSO
+Indicatif	Callsign	Roepnaam	Rufzeichen	Indicativo	Nominativo
+Report env.	Sent report	Rapport verz.	Rapport ges.	Report env.	Rapporto inv.
+reçu	received	ontvangen	empfangen	recibido	ricevuto
+Bande 3 kHz	3 kHz band	Band 3 kHz	Band 3 kHz	Banda de 3 kHz	Banda 3 kHz
+Bande 4 kHz	4 kHz band	Band 4 kHz	Band 4 kHz	Banda de 4 kHz	Banda 4 kHz
+Inversé	Reversed	Omgekeerd	Invertiert	Invertido	Invertito
+Silencieux	Mute	Stil	Stumm	Silencio	Silenzioso
+Centre	Centre	Midden	Mitte	Centro	Centro
+Centrer	Centre	Centreren	Zentrieren	Centrar	Centra
+TX ici	TX here	TX hier	TX hier	TX aquí	TX qui
+RX ici	RX here	RX hier	RX hier	RX aquí	RX qui
+centre	centre	midden	Mitte	centro	centro
+Masquer	Hide	Verbergen	Ausblenden	Ocultar	Nascondi
+Envoyé	Sent	Verzonden	Gesendet	Enviado	Inviato
+Reçu	Received	Ontvangen	Empfangen	Recibido	Ricevuto
+Appel	Call	Oproep	Anruf	Llamada	Chiamata
+— pas de contest —	— no contest —	— geen contest —	— kein Contest —	— sin concurso —	— nessun contest —
+Autre contest (échange libre)	Other contest (free exchange)	Andere contest (vrije uitwisseling)	Anderer Contest (freier Austausch)	Otro concurso (intercambio libre)	Altro contest (scambio libero)
+Échange	Exchange	Uitwisseling	Austausch	Intercambio	Scambio
+Prénom	First name	Voornaam	Vorname	Nombre	Nome
+Zone CQ	CQ zone	CQ-zone	CQ-Zone	Zona CQ	Zona CQ
+Mon ind.	My call	Mijn call	Mein Ruf	Mi ind.	Mio nom.
+Réponse	Answer	Antwoord	Antwort	Respuesta	Risposta
+Son ind.	His call	Zijn call	Sein Ruf	Su ind.	Suo nom.
+Règlement	Rules	Reglement	Regeln	Reglamento	Regolamento
+Émettre	Transmit	Zenden	Senden	Transmitir	Trasmetti
+Émission RTTY sous	RTTY transmission as	RTTY-uitzending als	RTTY-Sendung als	Emisión RTTY como	Trasmissione RTTY come
+: texte de la fenêtre TX du VFO, puis « Émettre » (Ctrl+Entrée).	: text of the VFO TX window, then "Transmit" (Ctrl+Enter).	: tekst van het TX-venster van de VFO, dan "Zenden" (Ctrl+Enter).	: Text des TX-Fensters des VFO, dann „Senden“ (Strg+Eingabe).	: texto de la ventana TX del VFO, luego «Transmitir» (Ctrl+Intro).	: testo della finestra TX del VFO, poi «Trasmetti» (Ctrl+Invio).
+Exporter	Export	Exporteren	Exportieren	Exportar	Esporta
+Mes QSO RTTY (.adi)	My RTTY QSOs (.adi)	Mijn RTTY-QSO's (.adi)	Meine RTTY-QSOs (.adi)	Mis QSO RTTY (.adi)	I miei QSO RTTY (.adi)
+Bande WSPR	WSPR band	WSPR-band	WSPR-Band	Banda WSPR	Banda WSPR
+Qui m'a entendu	Who heard me	Wie heeft mij gehoord	Wer hat mich gehört	Quién me ha oído	Chi mi ha sentito
+Stations WSPR entendues	WSPR stations heard	Gehoorde WSPR-stations	Gehörte WSPR-Stationen	Estaciones WSPR oídas	Stazioni WSPR ascoltate
+Fréquence	Frequency	Frequentie	Frequenz	Frecuencia	Frequenza
+Dérive	Drift	Drift	Drift	Deriva	Deriva
+Puiss.	Power	Verm.	Leist.	Pot.	Pot.
+Fermer	Close	Sluiten	Schließen	Cerrar	Chiudi
+qui a entendu cet indicatif	who heard this callsign	wie deze roepnaam hoorde	wer dieses Rufzeichen hörte	quién oyó este indicativo	chi ha sentito questo nominativo
+ce que cet indicatif a entendu	what this callsign heard	wat deze roepnaam hoorde	was dieses Rufzeichen hörte	lo que oyó este indicativo	cosa ha sentito questo nominativo
+1 heure	1 hour	1 uur	1 Stunde	1 hora	1 ora
+6 heures	6 hours	6 uur	6 Stunden	6 horas	6 ore
+24 heures	24 hours	24 uur	24 Stunden	24 horas	24 ore
+7 jours	7 days	7 dagen	7 Tage	7 días	7 giorni
+toutes	all	alle	alle	todas	tutte
+Vue	View	Weergave	Ansicht	Vista	Vista
+une ligne par station	one line per station	één regel per station	eine Zeile pro Station	una línea por estación	una riga per stazione
+tous les spots	all spots	alle spots	alle Spots	todos los spots	tutti gli spot
+Actualiser	Refresh	Vernieuwen	Aktualisieren	Actualizar	Aggiorna
+toutes les 2 min	every 2 min	elke 2 min	alle 2 Min.	cada 2 min	ogni 2 min
+Données	Data	Gegevens	Daten	Datos	Dati
+(base publique des spots de WSPRnet). Carte	(public copy of the WSPRnet spots). Map	(openbare kopie van de WSPRnet-spots). Kaart	(öffentliche Kopie der WSPRnet-Spots). Karte	(copia pública de los spots de WSPRnet). Mapa	(copia pubblica degli spot WSPRnet). Mappa
+Activité JTTY	JTTY activity	JTTY-activiteit	JTTY-Aktivität	Actividad JTTY	Attività JTTY
+Fréq	Freq	Freq	Freq	Frec	Freq
+Émission JTTY sous	JTTY transmission as	JTTY-uitzending als	JTTY-Sendung als	Emisión JTTY como	Trasmissione JTTY come
+: message ci-dessus, puis « Émettre » (Entrée).	: message above, then "Transmit" (Enter).	: bericht hierboven, dan "Zenden" (Enter).	: Nachricht oben, dann „Senden“ (Eingabe).	: mensaje de arriba, luego «Transmitir» (Intro).	: messaggio qui sopra, poi «Trasmetti» (Invio).
+Filtre 50 Hz	50 Hz filter	Filter 50 Hz	Filter 50 Hz	Filtro 50 Hz	Filtro 50 Hz
+Filtre 100 Hz	100 Hz filter	Filter 100 Hz	Filter 100 Hz	Filtro 100 Hz	Filtro 100 Hz
+Filtre 200 Hz	200 Hz filter	Filter 200 Hz	Filter 200 Hz	Filtro 200 Hz	Filtro 200 Hz
+Filtre 400 Hz	400 Hz filter	Filter 400 Hz	Filter 400 Hz	Filtro 400 Hz	Filtro 400 Hz
+Tonalité	Tone	Toon	Ton	Tono	Tono
+Vitesse	Speed	Snelheid	Geschwindigkeit	Velocidad	Velocità
+mots/min	wpm	wpm	WpM	ppm	ppm
+Réception CW	CW reception	CW-ontvangst	CW-Empfang	Recepción CW	Ricezione CW
+Émission	Transmission	Uitzending	Senden	Emisión	Trasmissione
+Arrêter (Échap)	Stop (Esc)	Stoppen (Esc)	Stopp (Esc)	Parar (Esc)	Ferma (Esc)
+Report	Report	Rapport	Rapport	Report	Rapporto
+Émission CW sous	CW transmission as	CW-uitzending als	CW-Sendung als	Emisión CW como	Trasmissione CW come
+Clé → TRX	Key → TRX	Seinsleutel → TRX	Taste → TRX	Manipulador → TRX	Tasto → TRX
+Réglages	Settings	Instellingen	Einstellungen	Ajustes	Impostazioni
+Clé	Key	Seinsleutel	Taste	Manipulador	Tasto
+Palettes, iambique B	Paddles, iambic B	Paddles, iambisch B	Paddles, iambisch B	Palas, yámbico B	Palette, iambico B
+Palettes, iambique A	Paddles, iambic A	Paddles, iambisch A	Paddles, iambisch A	Palas, yámbico A	Palette, iambico A
+Pioche (clé droite)	Straight key	Rechte seinsleutel	Handtaste	Manipulador vertical	Tasto verticale
+Branchement	Connection	Aansluiting	Anschluss	Conexión	Collegamento
+Adaptateur USB (Ctrl gauche / droit)	USB adapter (left / right Ctrl)	USB-adapter (Ctrl links / rechts)	USB-Adapter (Strg links / rechts)	Adaptador USB (Ctrl izquierdo / derecho)	Adattatore USB (Ctrl sinistro / destro)
+Touches du clavier	Keyboard keys	Toetsen van het toetsenbord	Tastaturtasten	Teclas del teclado	Tasti della tastiera
+Adaptateur MIDI	MIDI adapter	MIDI-adapter	MIDI-Adapter	Adaptador MIDI	Adattatore MIDI
+Câble USB-série (DSR / CTS)	USB-serial cable (DSR / CTS)	USB-seriële kabel (DSR / CTS)	USB-Seriell-Kabel (DSR / CTS)	Cable USB-serie (DSR / CTS)	Cavo USB-seriale (DSR / CTS)
+Palettes à l'écran seulement	On-screen paddles only	Alleen paddles op het scherm	Nur Bildschirm-Paddles	Solo palas en pantalla	Solo palette a schermo
+Poids	Weight	Gewicht	Gewichtung	Peso	Peso
+Inverser point / trait	Swap dot / dash	Punt / streep omwisselen	Punkt / Strich tauschen	Invertir punto / raya	Inverti punto / linea
+Écoute	Listening	Luisteren	Mithören	Escucha	Ascolto
+Volume	Volume	Volume	Lautstärke	Volumen	Volume
+Sortie	Output	Uitgang	Ausgang	Salida	Uscita
+Haut-parleurs par défaut	Default speakers	Standaardluidsprekers	Standardlautsprecher	Altavoces predeterminados	Altoparlanti predefiniti
+Point	Dot	Punt	Punkt	Punto	Punto
+Trait	Dash	Streep	Strich	Raya	Linea
+(cliquez puis appuyez sur la touche)	(click, then press the key)	(klik en druk dan op de toets)	(klicken, dann Taste drücken)	(haga clic y pulse la tecla)	(cliccate poi premete il tasto)
+Choisir le port	Choose the port	Poort kiezen	Port wählen	Elegir el puerto	Scegli la porta
+aucun port	no port	geen poort	kein Port	ningún puerto	nessuna porta
+Image	Picture	Beeld	Bild	Imagen	Immagine
+synchro 1200 Hz	1200 Hz sync	synchro 1200 Hz	Synchron 1200 Hz	sincro 1200 Hz	sincro 1200 Hz
+Synchro SSTV	SSTV sync	SSTV-synchro	SSTV-Synchron	Sincro SSTV	Sincro SSTV
+sur le signal (code VIS, impulsions 1200 Hz) — pas sur l'heure	on the signal (VIS code, 1200 Hz pulses) — not on the clock	op het signaal (VIS-code, pulsen van 1200 Hz) — niet op de klok	auf das Signal (VIS-Code, 1200-Hz-Impulse) — nicht auf die Uhr	sobre la señal (código VIS, impulsos de 1200 Hz) — no sobre la hora	sul segnale (codice VIS, impulsi a 1200 Hz) — non sull'orario
+Départ sans VIS	Start without VIS	Starten zonder VIS	Start ohne VIS	Inicio sin VIS	Avvio senza VIS
+Démarrer	Start	Starten	Starten	Iniciar	Avvia
+Correction automatique de la pente	Automatic slant correction	Automatische scheefstandcorrectie	Automatische Neigungskorrektur	Corrección automática de la inclinación	Correzione automatica dell'inclinazione
+(horloge de la carte son de l'émetteur)	(sender's sound card clock)	(klok van de geluidskaart van de zender)	(Soundkarten-Takt des Senders)	(reloj de la tarjeta de sonido del emisor)	(clock della scheda audio del trasmettitore)
+Dernière image reçue	Last picture received	Laatst ontvangen beeld	Zuletzt empfangenes Bild	Última imagen recibida	Ultima immagine ricevuta
+Inclinaison	Slant	Scheefstand	Neigung	Inclinación	Inclinazione
+Décalage	Shift	Verschuiving	Versatz	Desplazamiento	Spostamento
+Automatique	Automatic	Automatisch	Automatisch	Automático	Automatico
+Commun à tous les membres : il faut avoir la main.	Shared by all members: you need control.	Gedeeld door alle leden: u moet de bediening hebben.	Für alle Mitglieder gemeinsam: Sie brauchen die Steuerung.	Común a todos los miembros: hay que tener el control.	Comune a tutti i membri: occorre avere il controllo.
+Réception SSTV	SSTV reception	SSTV-ontvangst	SSTV-Empfang	Recepción SSTV	Ricezione SSTV
+Analogique	Analogue	Analoog	Analog	Analógica	Analogica
+Numérique	Digital	Digitaal	Digital	Digital	Digitale
+analogique et DRM décodés en même temps	analogue and DRM decoded at the same time	analoog en DRM tegelijk gedecodeerd	analog und DRM gleichzeitig dekodiert	analógica y DRM decodificadas a la vez	analogico e DRM decodificati insieme
+Temps	Time	Tijd	Zeit	Tiempo	Tempo
+Trame	Frame	Frame	Rahmen	Trama	Trama
+en attente d'un signal DRM	waiting for a DRM signal	wachten op een DRM-signaal	warte auf ein DRM-Signal	esperando una señal DRM	in attesa di un segnale DRM
+En attente d'une image	Waiting for a picture	Wachten op een beeld	Warte auf ein Bild	Esperando una imagen	In attesa di un'immagine
+Émission SSTV	SSTV transmission	SSTV-uitzending	SSTV-Sendung	Emisión SSTV	Trasmissione SSTV
+Qualité	Quality	Kwaliteit	Qualität	Calidad	Qualità
+aucun	none	geen	keiner	ninguno	nessuno
+Images du PC	Pictures from the PC	Beelden van de pc	Bilder vom PC	Imágenes del PC	Immagini dal PC
+800 × 600 conseillé	800 × 600 recommended	800 × 600 aanbevolen	800 × 600 empfohlen	800 × 600 recomendado	800 × 600 consigliato
+Prêtes à émettre	Ready to send	Klaar om te zenden	Sendebereit	Listas para emitir	Pronte da trasmettere
+Petit	Small	Klein	Klein	Pequeño	Piccolo
+Moyen	Medium	Middel	Mittel	Mediano	Medio
+Grand	Large	Groot	Groß	Grande	Grande
+Écouter	Listen	Beluisteren	Anhören	Escuchar	Ascolta
+Émission SSTV sous	SSTV transmission as	SSTV-uitzending als	SSTV-Sendung als	Emisión SSTV como	Trasmissione SSTV come
+Heure du serveur (UTC)	Server time (UTC)	Servertijd (UTC)	Serverzeit (UTC)	Hora del servidor (UTC)	Ora del server (UTC)
+référence de tous les décodages	reference for all decoding	referentie voor alle decoderingen	Referenz für alle Dekodierungen	referencia de todas las decodificaciones	riferimento di tutte le decodifiche
+synchronisation du serveur sur l'heure mondiale	server synchronised to world time	server gesynchroniseerd op de wereldtijd	Server mit der Weltzeit synchronisiert	sincronización del servidor con la hora mundial	sincronizzazione del server sull'ora mondiale
+PC du club	Club PC	Club-pc	Club-PC	PC del club	PC del club
+écart avec le serveur	offset from the server	afwijking t.o.v. de server	Abweichung vom Server	diferencia con el servidor	scarto rispetto al server
+Mettre à l'heure	Set the clock	Klok gelijkzetten	Uhr stellen	Poner en hora	Metti in ora
+Votre PC	Your PC	Uw pc	Ihr PC	Su PC	Il vostro PC
+Liaison station → serveur	Station → server link	Verbinding station → server	Verbindung Station → Server	Enlace estación → servidor	Collegamento stazione → server
+délai mesuré et corrigé automatiquement	delay measured and corrected automatically	vertraging automatisch gemeten en gecorrigeerd	Verzögerung automatisch gemessen und korrigiert	retardo medido y corregido automáticamente	ritardo misurato e corretto automaticamente
+DT médian	Median DT	Mediaan DT	DT-Median	DT mediano	DT mediano
+derniers décodages FT8 / FT4	latest FT8 / FT4 decodes	laatste FT8 / FT4-decoderingen	letzte FT8- / FT4-Dekodierungen	últimas decodificaciones FT8 / FT4	ultime decodifiche FT8 / FT4
+Décodages (dernière période)	Decodes (last period)	Decoderingen (laatste periode)	Dekodierungen (letzte Periode)	Decodificaciones (último periodo)	Decodifiche (ultimo periodo)
+arrivée de chaque passe après le début de la période	arrival of each pass after the start of the period	aankomst van elke doorgang na het begin van de periode	Ankunft jedes Durchgangs nach Periodenbeginn	llegada de cada pasada tras el inicio del periodo	arrivo di ogni passata dopo l'inizio del periodo
+Fluidité (2 dernières min)	Smoothness (last 2 min)	Vloeiendheid (laatste 2 min)	Flüssigkeit (letzte 2 Min.)	Fluidez (últimos 2 min)	Fluidità (ultimi 2 min)
+blocages du serveur et trous dans l'audio de la station	server stalls and gaps in the station audio	haperingen van de server en gaten in de audio van het station	Server-Hänger und Lücken im Stationsaudio	bloqueos del servidor y huecos en el audio de la estación	blocchi del server e buchi nell'audio della stazione

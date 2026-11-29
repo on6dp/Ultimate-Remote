@@ -2906,8 +2906,12 @@ body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height
 .vx .ssb-mic.vx-mic[hidden] { display: none; }
 .vx .ssb-mic.vx-mic .ssb-mic-b { flex-wrap: nowrap; gap: 6px 10px; }
 .vx .ssb-mic.vx-mic .ctl input[type='range'] { width: 72px; flex: 0 1 72px; min-width: 56px; }
-/* « Profil de … » sous le PTT et sa note (pages TRX SSB et FreeDV, 0.44.18) */
-.vx-pttcol .vx-prof.vx-prof-ptt { display: block; margin: 8px auto 0; }
+/* « Profil de … » à la place de VOX (pages TRX SSB et FreeDV, 0.44.19) */
+.vx .ssb-mic-b .vx-prof.vx-prof-mic { margin: 0; flex: none; white-space: nowrap; }
+/* ÉCOUTER LE TRX et son volume dans l'en-tête, à droite de SUIVRE L'OPÉRATEUR */
+.cwp-head .ss-listenw.ss-listen-hd { margin-left: 10px; gap: 8px; }
+.ssb-body .cwp-head .ss-listenw.ss-listen-hd .ss-listen { width: auto; padding: 3px 12px; font-size: 11px; }
+.ssb-body .cwp-head .ss-listen-hd .ss-lvol input { width: 90px; flex: 0 1 90px; }
 .vx .ssb-mic.vx-mic .ssb-mic-b > .btn { min-width: 64px; padding: 4px 10px; }
 .vx-compact .vx-mic ~ .vx-prof, .vx .vx-mic + #vxProf { margin-left: auto; }
 /* Page SSB : plus de note « Réception A, émission B » (RX / TX sont sur les écrans des VFO) */
@@ -4100,3 +4104,5 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .rs-langm button b { min-width: 26px; color: #ffe600; font-weight: 900; }
 .rs-langm button:hover { background: #1f2f45; }
 .rs-langm button[aria-checked='true'] { background: rgba(255, 230, 0, .14); }
+.ssb-body .cwp-head .ss-listen-hd .ss-listen { color: #fff; border: 1px solid #fff; background: #0d1622; font-weight: 800; }
+.ssb-body .cwp-head .ss-listen-hd .ss-listen[aria-pressed='true'] { background: linear-gradient(180deg, #1f9d45, #12692c); border-color: #39ff14; }

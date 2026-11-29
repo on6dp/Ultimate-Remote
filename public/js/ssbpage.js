@@ -1102,7 +1102,9 @@
       const wrap = document.createElement('span');
       wrap.className = 'ss-listenw'; wrap.id = 'ssListenW';
       wrap.appendChild(b);
-      $('vxMonBtn').after(wrap);
+      // Dans l'en-tête, à droite de « 👁 SUIVRE L'OPÉRATEUR » (0.44.19) ; sinon à droite de MONITORING
+      const fo = $('ssFollow');
+      if (fo) { fo.after(wrap); wrap.classList.add('ss-listen-hd'); } else $('vxMonBtn').after(wrap);
       // Volume de l'écoute du TRX (celui du dashboard) — le « Volume » à côté de MONITORING est celui de votre voix
       const vl = document.createElement('label');
       vl.className = 'ss-lvol'; vl.id = 'ssLVolW';
@@ -1115,11 +1117,11 @@
       drawListenBtn();
     }
     // Réglages micro du TRX (GAIN MICRO, PROC, MIC EQ, NIVEAU PROC, VOX) sur la ligne SSB CONFIGURATION, à droite de TRX EQ ;
-    // « Profil de … » sous le PTT (0.44.18) : GAIN MICRO, NIVEAU PROC et VOX tiennent sur la ligne SSB CONFIGURATION
-    { const t = $('vxTrxBtn'), m = $('ssMic'), pr = $('vxProf'), col = document.querySelector('.vx-pttcol');
+    // « Profil de … » à la place de VOX (0.44.19, plus de bouton VOX dans cette page) : tout sur la ligne SSB CONFIGURATION
+    { const t = $('vxTrxBtn'), m = $('ssMic'), pr = $('vxProf'), mb = $('ssMicB');
       if (t && m && m.previousElementSibling !== t) { t.after(m); m.classList.add('vx-mic'); }
-      if (pr && col && pr.parentElement !== col) { col.appendChild(pr); pr.classList.add('vx-prof-ptt'); }
-      else if (pr && !col && m && m.nextElementSibling !== pr) m.after(pr); }
+      if (pr && mb && pr.parentElement !== mb) { mb.appendChild(pr); pr.classList.add('vx-prof-mic'); }
+      else if (pr && !mb && m && m.nextElementSibling !== pr) m.after(pr); }
   }
   function pttReason() {
     const st = api.state();
@@ -1391,8 +1393,9 @@
     b.hidden = !ok;
     // À droite de MONITORING ; micro pas ouvert (ligne du micro cachée) : à droite du bouton MICRO
     // Ordre : MONITORING · Volume (votre voix) · ÉCOUTER LE TRX · Volume TRX
+    // Pages TRX SSB et FreeDV (0.44.19) : dans l'en-tête, à droite de « 👁 SUIVRE L'OPÉRATEUR »
     const body = $('vxBody'), mic = $('vxOn'), monv = $('vxMonVol') && $('vxMonVol').closest('label');
-    const where = body && body.hidden ? mic : monv || $('vxMonBtn');
+    const where = $('ssFollow') || (body && body.hidden ? mic : monv || $('vxMonBtn'));
     const wrapE = $('ssListenW') || b;
     if (where && wrapE.previousElementSibling !== where) where.after(wrapE);
     b.setAttribute('aria-pressed', String(on));
@@ -1498,6 +1501,7 @@
     if (!list.length) return;
     const key = list.map((c) => c.id + c.type + c.max).join('|');
     if (key !== MIC.key) {
+      const keepPr = $('vxProf') && $('vxProf').parentElement === body ? $('vxProf') : null; // « Profil de … » (à la place de VOX) gardé
       MIC.key = key; MIC.refs = {}; body.textContent = '';
       for (const c of list) {
         if (c.type === 'level') {
@@ -1526,6 +1530,8 @@
           });
           cell.append(hd, inp); body.appendChild(cell);
           MIC.refs[c.id] = { inp, out };
+        } else if (c.id === 'vox') {
+          continue; // VOX : plus dans les pages TRX SSB et FreeDV (0.44.19 ; « Profil de … » prend sa place)
         } else {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.id = c.id; b.textContent = c.label; b.setAttribute('aria-pressed', 'false');
           b.addEventListener('click', () => { const cur = (host.txCtls().find((x) => x.id === c.id) || {}).value; const why = host.txSet(c.id, cur ? 0 : 1); if (why) toast(why, 'warn'); });
@@ -1533,6 +1539,7 @@
           MIC.refs[c.id] = { btn: b };
         }
       }
+      if (keepPr) body.appendChild(keepPr);
     }
     MIC.procByLvl = procByLvl;
     const ctl = api.iControl();

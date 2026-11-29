@@ -1,0 +1,110 @@
+# fr	en	nl	de	es	it
+Mode	Mode	Modus	Modus	Modo	Modo
+Log	Log	Log	Log	Log	Log
+Contest	Contest	Contest	Contest	Concurso	Contest
+Contests	Contests	Contests	Contests	Concursos	Contest
+Date	Date	Datum	Datum	Fecha	Data
+Distance	Distance	Afstand	Entfernung	Distancia	Distanza
+Message	Message	Bericht	Nachricht	Mensaje	Messaggio
+Sens	Direction	Richting	Richtung	Sentido	Senso
+Image :	Picture:	Beeld:	Bild:	Imagen:	Immagine:
+Points	Points	Punten	Punkte	Puntos	Punti
+Score	Score	Score	Punktzahl	Puntuación	Punteggio
+Opérateur	Operator	Operator	Operator	Operador	Operatore
+Opérateurs	Operators	Operators	Operatoren	Operadores	Operatori
+Dernier QSO	Last QSO	Laatste QSO	Letztes QSO	Último QSO	Ultimo QSO
+Utilisation	Use	Gebruik	Nutzung	Uso	Utilizzo
+Connecté	Connected	Verbonden	Verbunden	Conectado	Connesso
+Sessions	Sessions	Sessies	Sitzungen	Sesiones	Sessioni
+Jours	Days	Dagen	Tage	Días	Giorni
+Début	Start	Begin	Beginn	Inicio	Inizio
+Fin	End	Einde	Ende	Fin	Fine
+Durée	Duration	Duur	Dauer	Duración	Durata
+Afficher	Show	Tonen	Anzeigen	Mostrar	Mostra
+Retour au dashboard	Back to the dashboard	Terug naar het dashboard	Zurück zum Dashboard	Volver al dashboard	Torna alla dashboard
+Ce mois	This month	Deze maand	Dieser Monat	Este mes	Questo mese
+Mois passé	Last month	Vorige maand	Letzter Monat	Mes pasado	Mese scorso
+Cette année	This year	Dit jaar	Dieses Jahr	Este año	Quest'anno
+30 jours	30 days	30 dagen	30 Tage	30 días	30 giorni
+Par opérateur	By operator	Per operator	Pro Operator	Por operador	Per operatore
+Par indicatif	By callsign	Per roepnaam	Pro Rufzeichen	Por indicativo	Per nominativo
+Dernière fois	Last time	Laatste keer	Letztes Mal	Última vez	Ultima volta
+en émission	transmitting	aan het zenden	beim Senden	transmitiendo	in trasmissione
+QSO au carnet	QSOs in the logbook	QSO's in het logboek	QSOs im Logbuch	QSO en el libro	QSO nel registro
+Kp max	Kp max	Kp max	Kp max	Kp máx	Kp max
+Pas encore de données.	No data yet.	Nog geen gegevens.	Noch keine Daten.	Aún no hay datos.	Ancora nessun dato.
+Flux solaire (SFI)	Solar flux (SFI)	Zonneflux (SFI)	Solarer Flux (SFI)	Flujo solar (SFI)	Flusso solare (SFI)
+Indice Kp (temps réel)	Kp index (real time)	Kp-index (realtime)	Kp-Index (Echtzeit)	Índice Kp (tiempo real)	Indice Kp (tempo reale)
+Vent solaire	Solar wind	Zonnewind	Sonnenwind	Viento solar	Vento solare
+Taches solaires	Sunspots	Zonnevlekken	Sonnenflecken	Manchas solares	Macchie solari
+Activité aurorale	Auroral activity	Poollichtactiviteit	Polarlichtaktivität	Actividad auroral	Attività aurorale
+Bruit de fond	Background noise	Achtergrondruis	Grundrauschen	Ruido de fondo	Rumore di fondo
+Rayons X	X-rays	Röntgenstraling	Röntgenstrahlung	Rayos X	Raggi X
+Indice A	A index	A-index	A-Index	Índice A	Indice A
+Échelles NOAA	NOAA scales	NOAA-schalen	NOAA-Skalen	Escalas NOAA	Scale NOAA
+MUF estimée (Dourbes)	Estimated MUF (Dourbes)	Geschatte MUF (Dourbes)	Geschätzte MUF (Dourbes)	MUF estimada (Dourbes)	MUF stimata (Dourbes)
+Soleil (UTC)	Sun (UTC)	Zon (UTC)	Sonne (UTC)	Sol (UTC)	Sole (UTC)
+Agitation géomagnétique (0 à 9)	Geomagnetic activity (0 to 9)	Geomagnetische activiteit (0 tot 9)	Geomagnetische Aktivität (0 bis 9)	Agitación geomagnética (0 a 9)	Attività geomagnetica (da 0 a 9)
+Sources	Sources	Bronnen	Quellen	Fuentes	Fonti
+et météo spatiale	and space weather	en ruimteweer	und Weltraumwetter	y meteorología espacial	e meteo spaziale
+Clé : levée (entraînement)	Key: up (training)	Seinsleutel: los (oefenen)	Taste: offen (Übung)	Manipulador: levantado (práctica)	Tasto: alzato (esercizio)
+Clé : baissée (entraînement)	Key: down (training)	Seinsleutel: ingedrukt (oefenen)	Taste: gedrückt (Übung)	Manipulador: pulsado (práctica)	Tasto: abbassato (esercizio)
+Clé : levée	Key: up	Seinsleutel: los	Taste: offen	Manipulador: levantado	Tasto: alzato
+Clé : baissée	Key: down	Seinsleutel: ingedrukt	Taste: gedrückt	Manipulador: pulsado	Tasto: abbassato
+Prêt : maintenez PTT (ou la barre d'espace) et parlez.	Ready: hold PTT (or the space bar) and talk.	Klaar: houd PTT (of de spatiebalk) ingedrukt en spreek.	Bereit: PTT (oder Leertaste) halten und sprechen.	Listo: mantenga PTT (o la barra espaciadora) y hable.	Pronto: tenete premuto PTT (o la barra spaziatrice) e parlate.
+Prenez la main, puis PTT (ou barre d'espace) pour parler.	Take control, then PTT (or space bar) to talk.	Neem de bediening over, dan PTT (of spatiebalk) om te spreken.	Steuerung übernehmen, dann PTT (oder Leertaste) zum Sprechen.	Tome el control y luego PTT (o barra espaciadora) para hablar.	Prendete il controllo, poi PTT (o barra spaziatrice) per parlare.
+Monitoring	Monitoring	Meeluisteren	Mithören	Monitorización	Monitoraggio
+Haut-parleurs	Speakers	Luidsprekers	Lautsprecher	Altavoces	Altoparlanti
+Choisir	Choose	Kiezen	Wählen	Elegir	Scegli
+Fermer la fenêtre	Close the window	Venster sluiten	Fenster schließen	Cerrar la ventana	Chiudi la finestra
+Enregistrer	Save	Opslaan	Speichern	Guardar	Salva
+Oui	Yes	Ja	Ja	Sí	Sì
+Non	No	Nee	Nein	No	No
+OK	OK	OK	OK	Aceptar	OK
+Aide	Help	Help	Hilfe	Ayuda	Guida
+Dernières images reçues	Last pictures received	Laatst ontvangen beelden	Zuletzt empfangene Bilder	Últimas imágenes recibidas	Ultime immagini ricevute
+Synchronisation SSTV	SSTV sync	SSTV-synchronisatie	SSTV-Synchronisation	Sincronización SSTV	Sincronizzazione SSTV
+Activer	Enable	Inschakelen	Einschalten	Activar	Attiva
+Désactiver	Disable	Uitschakelen	Ausschalten	Desactivar	Disattiva
+Hors ligne	Offline	Offline	Offline	Fuera de línea	Non in linea
+En ligne	Online	Online	Online	En línea	In linea
+déconnecté	disconnected	niet verbonden	getrennt	desconectado	disconnesso
+Station hors ligne	Station offline	Station offline	Station offline	Estación fuera de línea	Stazione non in linea
+TRX non connecté	TRX not connected	TRX niet verbonden	TRX nicht verbunden	TRX no conectado	TRX non connesso
+Page d'origine fermée	Opening page closed	Oorspronkelijke pagina gesloten	Ursprungsseite geschlossen	Página de origen cerrada	Pagina d'origine chiusa
+Hors des bandes autorisées	Outside the authorised bands	Buiten de toegestane banden	Außerhalb der erlaubten Bänder	Fuera de las bandas autorizadas	Fuori dalle bande autorizzate
+Fréquence d'appel	Calling frequency	Aanroepfrequentie	Anruffrequenz	Frecuencia de llamada	Frequenza di chiamata
+Couleurs de la cascade	Waterfall colours	Kleuren van de waterval	Wasserfallfarben	Colores de la cascada	Colori del waterfall
+Vitesse de la cascade	Waterfall speed	Snelheid van de waterval	Wasserfall-Geschwindigkeit	Velocidad de la cascada	Velocità del waterfall
+Largeur de la cascade	Waterfall width	Breedte van de waterval	Wasserfallbreite	Anchura de la cascada	Larghezza del waterfall
+Zoom de la cascade	Waterfall zoom	Zoom van de waterval	Wasserfall-Zoom	Zoom de la cascada	Zoom del waterfall
+Filtre du décodeur	Decoder filter	Decoderfilter	Decoder-Filter	Filtro del decodificador	Filtro del decodificatore
+Liste	List	Lijst	Liste	Lista	Elenco
+Ligne	Line	Regel	Zeile	Línea	Riga
+Cascade	Waterfall	Waterval	Wasserfall	Cascada	Waterfall
+Réception	Reception	Ontvangst	Empfang	Recepción	Ricezione
+Taille	Size	Grootte	Größe	Tamaño	Dimensione
+Couleur	Colour	Kleur	Farbe	Color	Colore
+Texte	Text	Tekst	Text	Texto	Testo
+Envoi	Sending	Verzending	Senden	Envío	Invio
+en cours	in progress	bezig	läuft	en curso	in corso
+terminé	finished	klaar	fertig	terminado	terminato
+erreur	error	fout	Fehler	error	errore
+aujourd'hui	today	vandaag	heute	hoy	oggi
+hier	yesterday	gisteren	gestern	ayer	ieri
+⚠ L'utilisation de la REMOTE STATION nécessite Google CHROME ou Microsoft EDGE.	⚠ The REMOTE STATION requires Google CHROME or Microsoft EDGE.	⚠ Voor de REMOTE STATION is Google CHROME of Microsoft EDGE nodig.	⚠ Die REMOTE STATION erfordert Google CHROME oder Microsoft EDGE.	⚠ La REMOTE STATION requiere Google CHROME o Microsoft EDGE.	⚠ La REMOTE STATION richiede Google CHROME o Microsoft EDGE.
+La page Station n'envoie pas la BF : « Activer l'audio » sur le PC du club	The Station page is not sending audio: "Enable audio" on the club PC	De Station-pagina stuurt geen audio: "Audio inschakelen" op de club-pc	Die Station-Seite sendet kein Audio: „Audio einschalten“ am Club-PC	La página Station no envía audio: «Activar el audio» en el PC del club	La pagina Station non invia audio: «Attiva l'audio» sul PC del club
+périodes de 2 minutes · décodage une dizaine de secondes après la minute paire	2-minute periods · decoding about ten seconds after the even minute	periodes van 2 minuten · decodering zo'n tien seconden na de even minuut	2-Minuten-Perioden · Dekodierung etwa zehn Sekunden nach der geraden Minute	periodos de 2 minutos · decodificación unos diez segundos tras el minuto par	periodi di 2 minuti · decodifica una decina di secondi dopo il minuto pari
+4-GFSK · 31,25 bauds · 127 Hz · trames de 1,9 s, à tout moment	4-GFSK · 31.25 baud · 127 Hz · 1.9 s frames, at any time	4-GFSK · 31,25 baud · 127 Hz · frames van 1,9 s, op elk moment	4-GFSK · 31,25 Baud · 127 Hz · Rahmen von 1,9 s, jederzeit	4-GFSK · 31,25 baudios · 127 Hz · tramas de 1,9 s, en cualquier momento	4-GFSK · 31,25 baud · 127 Hz · trame da 1,9 s, in qualsiasi momento
+Décodages en retard (plus de 2 s après la fin de la période : réponse trop tardive)	Late decodes (more than 2 s after the end of the period: answer too late)	Late decoderingen (meer dan 2 s na het einde van de periode: antwoord te laat)	Verspätete Dekodierungen (mehr als 2 s nach Periodenende: Antwort zu spät)	Decodificaciones tardías (más de 2 s tras el fin del periodo: respuesta demasiado tardía)	Decodifiche in ritardo (oltre 2 s dopo la fine del periodo: risposta troppo tardiva)
+passe du décodeur lancée en retard (audio en retard ou file du décodeur)	decoder pass started late (late audio or decoder queue)	decoderdoorgang te laat gestart (audio te laat of decoderwachtrij)	Decoder-Durchgang verspätet gestartet (Audio verspätet oder Decoder-Warteschlange)	pasada del decodificador iniciada tarde (audio tardío o cola del decodificador)	passata del decodificatore avviata in ritardo (audio in ritardo o coda del decodificatore)
+Émission FT : état de la sortie son inconnu (page Station du club à recharger)	FT transmission: club audio output state unknown (reload the club Station page)	FT-uitzending: status van de audio-uitgang van de club onbekend (Station-pagina van de club herladen)	FT-Senden: Zustand des Club-Audioausgangs unbekannt (Station-Seite des Clubs neu laden)	Emisión FT: estado de la salida de audio del club desconocido (recargar la página Station del club)	Trasmissione FT: stato dell'uscita audio del club sconosciuto (ricaricare la pagina Station del club)
+Émission FT : sortie son du club en pause (cliquer sur la page Station du club)	FT transmission: club audio output paused (click on the club Station page)	FT-uitzending: audio-uitgang van de club gepauzeerd (klik op de Station-pagina van de club)	FT-Senden: Club-Audioausgang pausiert (auf die Station-Seite des Clubs klicken)	Emisión FT: salida de audio del club en pausa (haga clic en la página Station del club)	Trasmissione FT: uscita audio del club in pausa (cliccate sulla pagina Station del club)
+Émission FT impossible : pas de sortie son vers le TRX (page Station du club → Audio du TRX)	FT transmission impossible: no audio output to the TRX (club Station page → TRX audio)	FT-uitzending onmogelijk: geen audio-uitgang naar de TRX (Station-pagina van de club → TRX-audio)	FT-Senden unmöglich: kein Audioausgang zum TRX (Station-Seite des Clubs → TRX-Audio)	Emisión FT imposible: sin salida de audio hacia el TRX (página Station del club → Audio del TRX)	Trasmissione FT impossibile: nessuna uscita audio verso il TRX (pagina Station del club → Audio del TRX)
+Émission FT	FT transmission	FT-uitzending	FT-Senden	Emisión FT	Trasmissione FT
+F1 à F12	F1 to F12	F1 tot F12	F1 bis F12	F1 a F12	da F1 a F12
+Émission : votre indicatif (TX call) part dans le canal texte de FreeDV	Transmission: your callsign (TX call) goes out in the FreeDV text channel	Uitzending: uw roepnaam (TX call) gaat mee in het tekstkanaal van FreeDV	Senden: Ihr Rufzeichen (TX call) geht im FreeDV-Textkanal mit	Emisión: su indicativo (TX call) sale por el canal de texto de FreeDV	Trasmissione: il vostro nominativo (TX call) parte nel canale di testo di FreeDV
+Personne pour l'instant	Nobody yet	Nog niemand	Noch niemand	Nadie por ahora	Ancora nessuno
+Écouter le TRX	Listen to the TRX	Naar de TRX luisteren	TRX anhören	Escuchar el TRX	Ascolta il TRX
+Arrêter l'écoute	Stop listening	Stoppen met luisteren	Mithören beenden	Dejar de escuchar	Smetti di ascoltare
+page Station	Station page	Station-pagina	Station-Seite	página Station	pagina Station
