@@ -2765,7 +2765,7 @@
       c.beginPath(); c.moveTo(RX, y); c.lineTo(RX + 6, y); c.lineTo(LX - 2, ly); c.stroke();
     });
     lbls.textContent = '';
-    const bandKey = bandNow;
+    const bandKey = !X && d && qoOn && qoWin(d.hz) ? '13cm' : bandNow; // QO-100 : QSO notés en 13 cm
     list.forEach((s, i) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -6936,6 +6936,9 @@
   function curBand(side) {
     const st = api && api.state && api.state();
     const f = st && st.radio && ((side ? side === 'B' : st.radio.vfoSel === 1) ? st.radio.freqB : st.radio.freq);
+    // QO-100 (case cochée, TRX sur la FI du convertisseur) : la bande du carnet est celle de la montée, 13 cm
+    // (stations déjà contactées barrées, alertes « nouvelle bande », <BAND> des macros)
+    if (f && side !== 'B' && qoOn && qoWin(f)) return '13cm';
     const mhz = f ? f / 1e6 : 0;
     const b = BANDS_M.find((x) => mhz >= x[0] && mhz <= x[1]);
     return b ? b[2] : '';
