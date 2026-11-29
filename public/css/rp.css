@@ -847,8 +847,9 @@ select.dg-par { width: auto; min-width: 0; }
 .ctab-gap { flex: 1; }
 .ctab-detach {
   font: inherit; font-size: 11px; color: var(--v2-text-dim); background: none; border: 1px solid var(--v2-border);
-  border-radius: 5px; padding: 3px 9px; margin: 0 0 4px 8px; cursor: pointer; white-space: nowrap;
+  border-radius: 5px; padding: 3px 6px; margin: 0 0 4px 4px; cursor: pointer; white-space: nowrap;
 }
+/* ⧉ (fenêtre séparée) : sur la même ligne que TX CALL dès que la place le permet (onglets un peu resserrés, 0.44.11) */
 .ctab-detach:hover { color: var(--v2-accent-cyan-bright); border-color: var(--v2-accent-cyan-teal); }
 .dg-soon p { margin: 0 0 8px; line-height: 1.6; }
 .dg-sync { padding: 12px; display: grid; gap: 12px; }
@@ -1474,7 +1475,7 @@ button[data-ctl='dnf'], button[data-ctl='dnfB'], button[data-ctl='tuner'] { font
 .tune-panel .band-row > .tl { color: var(--v2-accent-yellow); font-weight: 700; min-width: 34px; }
 /* Onglets : Synchro, Logs et Log QSO un peu à l'écart des modes ; Suivre l'opérateur encore séparé (autre chose) */
 /* Logbooks, Log QSO et Synchro : boutons cyan, un peu à l'écart des modes */
-.ctabs .ctab[data-tab='log'] { margin-left: 28px; }
+.ctabs .ctab[data-tab='log'] { margin-left: 16px; }
 .ctabs .ctab[data-tab='log'], .ctabs .ctab[data-tab='sync'] { align-self: flex-end; margin-bottom: 2px; font-size: 10px; padding: 3px 10px; border: 1px solid var(--v2-accent-cyan); color: var(--v2-accent-cyan-bright); background: rgba(0, 212, 255, .08); border-radius: 5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; cursor: pointer; }
 .ctabs .ctab[data-tab='sync'] { margin-left: 8px; }
 .ctabs .ctab[data-tab='log']:hover, .ctabs .ctab[data-tab='sync']:hover, .ctabs .ctab-log:hover { background: rgba(0, 212, 255, .18); color: #fff; }
@@ -2657,7 +2658,7 @@ input[type='range']::-moz-range-thumb { border-color: #fff; }
   .bm-h .bm-band { font-size: 16px; }
 }
 /* « TX call » sur la ligne des onglets, après SYNCHRO */
-.ctabs .ctab-txc { margin-left: 16px; align-self: center; }
+.ctabs .ctab-txc { margin-left: 10px; align-self: center; }
 .ctabs .ctab-txc .dg-f { font-size: 13px; }
 .ctabs .ctab-txc select { font-size: 13px; padding: 3px 6px; }
 /* Réglages des cascades : Gain, Zéro (et Plat) en blanc gras ; listes Couleurs / Vitesse à bord arrondi */
