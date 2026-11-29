@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.7** — Dashboard : un seul TX CALL sur la ligne des onglets (le second, vide, qui pouvait apparaître sous les onglets est supprimé).
 - **0.44.6** — Aide : nouveau pas à pas « l'Agent LoTW — vos QSO sur LoTW et dans le logbook de votre PC (Swisslog, Log4OM…) » (section 14.4 ter), aussi dans le guide et le lisez-moi de l'installateur Windows.
 - **0.44.5** — Renvoi UDP : passe aussi par l'Agent LoTW du PC du logbook (« Logbook de ce PC »), le seul chemin depuis le VPS vers un Swisslog derrière une box ; aide : une adresse privée (192.168…) n'est pas joignable depuis le VPS.
 - **0.44.4** — Renvoi UDP : l'avis donne le vrai résultat de chaque envoi ; un envoi refusé par le PC du serveur (pare-feu, antivirus qui bloque node.exe) s'affiche « REFUSÉ PAR CE PC » avec la cause.

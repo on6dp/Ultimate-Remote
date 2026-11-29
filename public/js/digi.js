@@ -295,7 +295,7 @@
       <label class="dg-chk spotlog" title="Cochée : chaque QSO FT8 / FT4 / FT2 enregistré dans le carnet (fiche ou log automatique) est aussi spoté sur le DX cluster, sous votre indicatif d’opérateur — pas le TX CALL. Les stations décodées partent de toute façon vers PSK Reporter."><input type="checkbox" data-spotlog> Spot cluster</label>
       <button class="btn dg-dualrx" type="button" id="dgDualRx" hidden aria-pressed="false" title="DUAL RX : deux cascades, quatre colonnes et deux cartes de bande (VFO-A et VFO-B) ; clic : un seul VFO affiché (le TRX garde sa double réception). TRX en réception simple : clic = DUAL RX sur le TRX (avec la main).">DUAL RX</button>
       <span class="seg ft-txside" id="dgTxSide" title="FTDX101 en double réception : VFO d'émission (MAIN = VFO-A, SUB = VFO-B). Un double-clic sur un message choisit tout seul le VFO de la station appelée."><span class="dg-f">TX</span><button class="btn" type="button" data-side="A" aria-pressed="true">VFO-A</button><button class="btn" type="button" data-side="B" aria-pressed="false">VFO-B</button></span>
-      <label class="dg-txc" id="dgTxcWrap" title="TX call : indicatif sous lequel partent les émissions numériques (FT8 / FT4 / FT2, RTTY, JTTY…) — celui de la station ou le vôtre. Choisi par celui qui a la main."><span class="dg-f">TX call</span> <select id="dgTxCall"></select></label>
+      <label class="dg-txc" id="dgTxcWrap" hidden title="TX call : indicatif sous lequel partent les émissions numériques (FT8 / FT4 / FT2, RTTY, JTTY…) — celui de la station ou le vôtre. Choisi par celui qui a la main."><span class="dg-f">TX call</span> <select id="dgTxCall"></select></label>
       <button class="btn dg-stop" type="button" id="dgStop" disabled title="Arrête l'émission automatique (Halt Tx)">■ Arrêter</button>
       <span class="dg-tl"><span class="dg-txout" id="dgTxOut"></span><span class="dg-status" id="dgStatus"></span><span class="dg-clock" id="dgClock">--:--:--</span></span>
     </div>
@@ -1143,6 +1143,7 @@
     const dsel = !POPUP && document.getElementById('txCallSel');
     const txc = dsel ? dsel.closest('label') : $('dgTxcWrap'), syt = document.querySelector('#centerPanel .ctab[data-tab="sync"]');
     if (txc && syt && txc.previousElementSibling !== syt) { txc.classList.add('ctab-txc'); if (dsel) txc.classList.add('dash-txc'); syt.after(txc); }
+    if (dsel && $('dgTxcWrap')) $('dgTxcWrap').hidden = true; // dashboard : un seul TX CALL, le sien (celui de la page reste caché)
     if (pane === 'sync') drawSync();
     sendView();
     if (pane === 'log' && window.RSLOG) window.RSLOG.show();
