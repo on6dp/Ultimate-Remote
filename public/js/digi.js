@@ -1265,7 +1265,21 @@
     else if (one) { if (a.parentElement !== va) { va.appendChild(a); a.classList.add('in-vbar'); a.classList.remove('in-wsbar'); } else return; }
     else if (a.previousElementSibling !== va) { va.after(a); a.classList.remove('in-vbar', 'in-wsbar'); }
     else return;
+    wfShort(a.classList.contains('in-vbar'));
     if (wf.ctx) sizeCanvas();
+  }
+  /** Ligne de la bande (FT, un récepteur) : listes Couleurs / Vitesse en version courte (🎨 JTDX, ⏱ normale) pour que
+   *  bande, RX / TX, SYNCHRO, cases et réglages de la cascade tiennent sur une seule ligne ; texte complet ailleurs */
+  function wfShort(on) {
+    for (const id of ['wfPal', 'wfSpd']) {
+      const s = $(id);
+      if (!s) continue;
+      for (const o of s.options) {
+        if (!o.dataset.l) o.dataset.l = o.textContent;
+        o.textContent = on ? o.dataset.l.replace(/^Couleurs : /, '🎨 ').replace(/^Vitesse : /, '⏱ ') : o.dataset.l;
+      }
+      s.title = on ? (id === 'wfPal' ? 'Couleurs de la cascade' : 'Vitesse de défilement de la cascade (comme « Spd » de JTDX) : plus lent = signaux plus ramassés et plus d\'historique') : (id === 'wfPal' ? '' : 'Vitesse de défilement (comme « Spd » de JTDX) : plus lent = signaux plus ramassés et plus d\'historique');
+    }
   }
   // Double réception : lignes de réglages des deux cascades à la même hauteur (cascades et titres alignés)
   function eqCtl() {

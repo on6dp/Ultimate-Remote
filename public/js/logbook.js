@@ -113,11 +113,11 @@
         <label class="lg-w5">Puiss. W <input name="tx_pwr" inputmode="decimal" maxlength="5"></label>
         <label class="lg-rem">Remarque <input name="comment" maxlength="200"></label>
         <span class="lg-gap"></span>
-        ${REF_KEYS.map(([k, p, ph, free]) => refInput(k, p, ph, free)).join('')}
+        <span class="lg-refw">${REF_KEYS.map(([k, p, ph, free]) => refInput(k, p, ph, free)).join('')}</span>
       </div>
       <div class="lg-row lg-refs lg-myrefs" hidden>
         <span class="lg-refs-t" title="Références de la station pendant une activation : gardées d'un QSO à l'autre jusqu'à ce que vous les effaciez">Ma réf. (activation)</span>
-        ${REF_KEYS.map(([k, p, ph, free]) => refInput(k, p, ph, free, 1)).join('')}
+        <span class="lg-refw">${REF_KEYS.map(([k, p, ph, free]) => refInput(k, p, ph, free, 1)).join('')}</span>
       </div>
       <div class="lg-row lg-act">
         <button class="btn btn-primary" type="submit" data-a="save">Enregistrer le QSO</button>

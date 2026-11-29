@@ -1619,6 +1619,11 @@ body.bm-resizing { cursor: ew-resize; user-select: none; }
 .lg-ref input { width: 96px; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; }
 .lg-row .lg-ref { color: #ffd400; font-weight: 700; }
 .lg-row .lg-gap { width: 18px; flex: 0 0 18px; }
+/* IOTA … ARLHS : toujours ensemble sur une seule ligne ; à l'étroit, les cases se resserrent (jusqu'à 70 px) au lieu de passer à la ligne */
+.lg-row .lg-refw { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: flex-end; gap: 6px; min-width: 0; max-width: 1014px; }
+.lg-row .lg-refw > .lg-ref { flex: 1 1 96px; min-width: 70px; max-width: 96px; }
+.lg-row .lg-refw > .lg-ref input { width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .lg-row .lg-refw { flex-wrap: wrap; max-width: none; } }
 .lg-myrefs .lg-ref input { border-color: #2f8f2f; }
 .lg-myref-btn { font-size: 12px; padding: 4px 8px; }
 .lg-myref-btn[aria-pressed="true"] { background: #1f5f1f; color: #fff; font-weight: 700; }
@@ -3578,6 +3583,16 @@ table.col-fixed td, table.col-fixed th { overflow: hidden; text-overflow: ellips
 .ft-vbar:has(.in-vbar) { flex-wrap: wrap; row-gap: 4px; }
 .ft-vbar .wf-ctl.in-vbar { background: none; border: 0; padding: 0; margin-left: auto; flex-wrap: nowrap; gap: 4px 12px; }
 .ft-vbar .wf-ctl.in-vbar .ft-wfa { display: none; }
+/* … en version compacte, pour tenir sur une seule ligne dès ~1 800 px de large (curseurs plus courts, listes 🎨 / ⏱) */
+.ft-vbar:has(.in-vbar) { gap: 8px; padding-inline: 6px; }
+.ft-vbar:has(.in-vbar) .dg-split { gap: 8px; }
+.ft-vbar:has(.in-vbar) .ft-vsync { padding: 0 9px; margin-left: 2px; }
+.ft-vbar:has(.in-vbar) .dg-chk { margin-left: 2px; gap: 4px; }
+.ft-vbar:has(.in-vbar) #dgDial { padding-inline: 5px; font-size: 12.5px; }
+.ft-vbar .wf-ctl.in-vbar { gap: 4px 10px; }
+.ft-vbar .wf-ctl.in-vbar label { gap: 4px; }
+.ft-vbar .wf-ctl.in-vbar input[type='range'] { width: 56px; }
+.ft-vbar .wf-ctl.in-vbar select { min-width: 0; font-size: 12px; padding: 3px 5px; }
 /* File d'attente FT (sous les messages Tx1 à Tx7) */
 .ft-queue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 8px; margin: 4px 0; border: 1px solid #3a7bd5; border-radius: 8px; background: rgba(31, 79, 138, .18); font-size: 12px; }
 .ft-queue[hidden] { display: none; }
