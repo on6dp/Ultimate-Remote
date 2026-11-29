@@ -373,6 +373,10 @@ input[type='range']:disabled { opacity: .45; }
 .band-warn { flex: 1 1 260px; margin: 0 0 0 6px; text-align: left; color: var(--v2-accent-yellow); font-size: 12px; letter-spacing: .02em; line-height: 1.35; }
 .band-warn b { color: inherit; font-weight: 700; }
 .dg-back { min-width: 30px; padding-inline: 6px; font-size: 15px; line-height: 1; }
+/* QO-100 (FT8 · FT4) : case à côté de la liste des fréquences ; allumée = QSO notés par le satellite */
+.dg-qo { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 8px; border: 1px solid var(--line, #3a4150); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+.dg-qo[hidden] { display: none; }
+.dg-qo.on { border-color: #e0b020; color: #ffd75a; background: rgba(224, 176, 32, .12); }
 .band-warn.lock { color: var(--v2-accent-red-alt); }
 .band-warn:not([hidden]) { animation: bandWarn 1s ease-in-out 3; }
 @keyframes bandWarn { 50% { opacity: .35; } }

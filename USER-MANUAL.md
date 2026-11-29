@@ -969,6 +969,8 @@ A monitoring tab: it shows whether the clocks and the link are in step. There is
 
 QO-100 is a geostationary satellite reached on 2.4 GHz with an up-converter. The FT8 · FT4, RTTY and CW lists offer « **QO-100 · FI 2 m / 70 cm** » (IF 2 m / 70 cm): the frequency to set on the TRX **before the converter**, to uplink on 2400.040 MHz (FT8 / FT4), 2400.025 MHz (CW) or 2400.090 MHz (RTTY). Example: FT8 on **432.540 MHz** with the club's 70 cm converter. Only the IFs the connected TRX can reach are offered (FTX-1).
 
+**Logbook: QSOs logged via the satellite** (0.43.98): the **QO-100** box of the digital modes page (right of FT8 · FT4 · FT2) ticks itself when the TRX reaches a converter IF (2 m 144.500–145.000, 70 cm 432.500–433.000, 23 cm 1296.500–1297.000 MHz) and unticks when it leaves it. Ticked, every QSO logged from this page (FT8 / FT4 / FT2, RTTY, CW…) is logged with the **2400.xxx MHz uplink** (13 cm band), the **10489.xxx MHz downlink** (3 cm) and **SAT / QO-100** (propagation mode and satellite name, required by LoTW); the "QSO terminé" form shows it (e.g. 432.5415 → uplink 2400.0415 MHz). Terrestrial traffic on these frequencies: untick it. The logbook (QO-100 box of the form) does the same for a QSO entered by hand.
+
 <a id="freedv"></a>
 ### 12.10 FreeDV (HF digital voice)
 

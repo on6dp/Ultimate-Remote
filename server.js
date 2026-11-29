@@ -1164,7 +1164,7 @@ function logCtx(conn, m) {
   const st = String((m && m.station) || cfg.digiCall || calls[0] || '').toUpperCase();
   const sc = calls.indexOf(st) >= 0 ? st : calls[0];
   // Locator du QSO : celui du lieu de station TQSL de ce TX call (déjà connu de LoTW), sinon celui de la station
-  return { operator: conn.user.call, stationCallsign: sc, myGrid: myGridFor(sc) };
+  return { operator: conn.user.call, stationCallsign: sc, myGrid: myGridFor(sc), qoIf: cfg.qo100If && typeof cfg.qo100If === 'object' ? cfg.qo100If : DEFAULTS.qo100If };
 }
 function myGridFor(call) {
   try { const g = AGENTS.gridFor(call, (credFor('lotw', call) || {}).location); if (/^[A-R]{2}\d{2}([A-X]{2})?$/i.test(g)) return g.toUpperCase(); } catch (e) { /* */ }

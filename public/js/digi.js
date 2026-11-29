@@ -82,6 +82,30 @@
       .filter((x) => x[1] * 1000 <= max);
   }
   const withQo = (list, m) => list.filter((x) => !/^QO-100/.test(x[0])).concat(qoEntries(m));
+  // QSO par QO-100 (case du FT8 · FT4) : TRX sur la FI d'un convertisseur (2400,000 à 2400,500 MHz de montée) ; la case
+  // se coche toute seule quand le TRX y arrive, se décoche quand il en sort ; décochable (trafic terrestre sur ces fréquences)
+  let qoOn = false, qoIn = null;
+  function qoWin(hz) {
+    const mhz = Number(hz) / 1e6;
+    for (const k of Object.keys(qoIf)) { const b = Number(qoIf[k]); if (b > 0 && mhz >= b && mhz <= b + 0.5) return b; }
+    return 0;
+  }
+  function qoSync(hz) {
+    const inside = !!(hz && qoWin(hz));
+    if (inside !== qoIn) { qoIn = inside; qoOn = inside; }
+    const l = $('dgQoL'), c = $('dgQo');
+    if (!l || !c) return;
+    l.hidden = !(inside || qoEntries('FT8').length);
+    c.checked = qoOn;
+    l.classList.toggle('on', qoOn);
+  }
+  /** QSO enregistré depuis cette page : marqué QO-100 (le serveur note la montée 2400,xxx à la place de la FI) */
+  function qoMark(qso) {
+    const mhz = Number(qso.freq);
+    if (qoOn && (qoWin(mhz * 1e6) || (mhz >= 2400 && mhz <= 2400.5))) qso.qo100 = true;
+    return qso;
+  }
+  const qoUpTxt = (mhz) => { const b = qoWin(Number(mhz) * 1e6); return b ? (2400 + Number(mhz) - b).toFixed(4).replace('.', ',') : ''; };
   const dialList = (m) => withQo(DIAL[m], m);
   let lastRig = '';
   function refillQo() {
@@ -240,6 +264,7 @@
       </div>
       <select id="dgDial" aria-label="Fréquence d'appel"></select>
       <button class="btn dg-back" type="button" id="dgQsy" title="Revenir sur cette fréquence (VFO A, en DATA-U)" aria-label="Revenir sur cette fréquence (VFO A, en DATA-U)">↺</button>
+      <label class="dg-qo" id="dgQoL" hidden title="QSO par le satellite QO-100 : le TRX est sur la FI du convertisseur 2,4 GHz (ex. 432,540 MHz) ; le carnet note la fréquence de montée 2400,xxx MHz, la descente 10489,xxx MHz et SAT / QO-100 (LoTW). Coché tout seul quand le TRX arrive sur la FI d’un convertisseur"><input type="checkbox" id="dgQo"> QO-100</label>
       <span class="dg-split">
         <span class="dg-f rx">RX <b id="dgRxF2">1500</b> Hz</span>
         <button class="btn" type="button" id="dgTxRx" title="Émettre sur la fréquence de réception">TX ← RX</button>
@@ -5619,6 +5644,7 @@
     if (!qso.tx_pwr) delete qso.tx_pwr;
     // L'annonce « ✓ QSO sauvegardé » vient de la réponse du serveur (QSO bien écrit dans le carnet)
     ftLogPend.add(String(q.call || '').toUpperCase());
+    qoMark(qso);
     api.send({ t: 'log_add', qso, spot: !!(window.RSSPOT && RSSPOT.on()), tag: qsoForm ? 'ftqso' : undefined });
   }
   // Fiches en attente : « 2 à la fois » peut finir deux QSO dans la même émission ; la 2e fiche s'ouvre après la 1re
@@ -5634,7 +5660,7 @@
     dlg.className = 'macro-dlg qso-dlg';
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     dlg.innerHTML = '<div class="qso-b"><h3>QSO terminé</h3>' + (note ? '<p class="qso-note">' + esc(note) + '</p>' : '') + '<p><b>' + esc(q.call) + '</b>' + (q.gridsquare ? ' · ' + esc(q.gridsquare) : '') + ' · ' + esc(q.mode) + ' · ' +
-      esc(Number(q.freq).toFixed(6)) + ' MHz<br>Report envoyé ' + esc(q.rst_sent || '—') + ' · reçu ' + esc(q.rst_rcvd || '—') + ' · ' +
+      esc(Number(q.freq).toFixed(6)) + ' MHz' + (qoOn && qoUpTxt(q.freq) ? ' → <b>QO-100</b>, montée ' + esc(qoUpTxt(q.freq)) + ' MHz' : '') + '<br>Report envoyé ' + esc(q.rst_sent || '—') + ' · reçu ' + esc(q.rst_rcvd || '—') + ' · ' +
       esc(q.time_on.slice(0, 2) + ':' + q.time_on.slice(2, 4)) + '–' + esc(q.time_off.slice(0, 2) + ':' + q.time_off.slice(2, 4)) + ' UTC</p>' +
       '<div class="md-act">' + (window.RSSPOT ? RSSPOT.html() : '') + '<button class="btn" type="button" data-a="log">Enregistrer dans le carnet</button><button class="btn" type="button" data-a="no">Ne pas enregistrer</button></div></div>';
     doc.body.appendChild(dlg);
@@ -6478,6 +6504,7 @@
       if (/^\d{1,5}$/.test(qso.srx_string)) qso.srx = qso.srx_string;
     }
     for (const k of Object.keys(qso)) if (qso[k] === '') delete qso[k];
+    qoMark(qso);
     api.send({ t: 'log_add', qso, spot: !!(window.RSSPOT && RSSPOT.on()) });
     if (ct && /<CNTR>|<SERNO>/i.test(rtcExch())) cntrAfterLog(call); // n° de série suivant (une fois par correspondant)
     rtQClear();
@@ -6609,6 +6636,7 @@
       }
       for (const k of Object.keys(qso)) if (qso[k] === '') delete qso[k];
       ftLogPend.add(String(call || '').toUpperCase());
+      qoMark(qso);
       api.send({ t: 'log_add', qso, spot: !!(window.RSSPOT && RSSPOT.on()) });
       if (ctst && ctst.nr && qso.contest_id) cntrAfterLog(call); // n° de série suivant (une fois par correspondant)
       dlg.close();
@@ -7792,6 +7820,7 @@
       // Clic sur FT8 / FT4 : comme dans WSJT-X, le TRX va sur la fréquence d'appel de ce mode dans sa bande
       document.querySelectorAll('#dgModes .btn').forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.mode); dataU(b.dataset.mode); autoQsy(); }));
       $('dgQsy').addEventListener('click', qsy);
+      if ($('dgQo')) $('dgQo').addEventListener('change', (e) => { qoOn = e.target.checked; $('dgQoL').classList.toggle('on', qoOn); });
       if ($('dgQsyB')) $('dgQsyB').addEventListener('click', qsyB);
       if ($('dgDialB')) $('dgDialB').addEventListener('change', () => { store.set('dialb.' + mode, $('dgDialB').value); qsyB(); });
       // SYNCHRO dans la barre de chaque VFO, à droite de TX … Hz (fenêtre séparée) ; un nouveau clic sur SYNCHRO en haut revient au mode
@@ -8399,6 +8428,7 @@
       // Autre TRX (couverture différente) : les fréquences QO-100 proposées changent
       const R = api && api.rig && api.rig();
       if (R && R.ID !== lastRig) { lastRig = R.ID; refillQo(); }
+      qoSync(stx && stx.radio && stx.radio.freq);
       if (tab === 'ftx' || tab === 'jt65') { status(); followBand(); enterQsyCheck(); }
       if (tab === 'rtty') enterRtQsyCheck();
       ftxState();
