@@ -4678,26 +4678,26 @@ function onOperator(conn, m) {
       if (!dests.length) return send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : aucune ligne active dans l’onglet UDP (Synchronisation ▾ → ⚙ Configuration…)' });
       let n = 0;
       const errs = [];
-      const per = Object.fromEntries(dests.map((d) => [d.label || d.host + ':' + d.port, 0]));
+      const name = (d) => d.label || d.host + ':' + d.port;
+      const per = Object.fromEntries(dests.map((d) => [name(d), 0]));
       const list = m.ids.slice(0, 500).map((id) => book.get(String(id))).filter(Boolean)
         .sort((a, b) => (a.qso_date + a.time_on).localeCompare(b.qso_date + b.time_on));
-      list.forEach((q, i) => setTimeout(() => {
-        const club = stationCalls().indexOf(q.station_callsign) >= 0;
-        for (const d of dests) {
-          const l = String(d.calls || '').trim();
-          const want = !l ? club : l === '*' || l.toUpperCase().split(/[\s,;]+/).indexOf(String(q.station_callsign || '').toUpperCase()) >= 0;
-          if (want) per[d.label || d.host + ':' + d.port]++;
+      // Résultat de chaque envoi attendu (le système peut le refuser : pare-feu, antivirus) avant de répondre
+      list.forEach((q, i) => setTimeout(() => sendUdp(q, dests, () => {}, stationCalls().indexOf(q.station_callsign) >= 0, (res) => {
+        for (const r of res) {
+          if (r.ok) per[name(r.d)]++;
+          else if (errs.length < 3 && errs.indexOf(name(r.d) + ' : ' + r.err) < 0) errs.push(name(r.d) + ' : ' + r.err);
         }
-        sendUdp(q, dests, (e) => { if (errs.length < 3) errs.push(e); }, club);
+        if (errs.length) console.error('Renvoi UDP : ' + errs.join(' | '));
         n++;
         if (n === list.length) {
-          journal('log_udp_resend', { call: conn.user.call, n });
+          journal('log_udp_resend', { call: conn.user.call, n, err: errs.length ? errs.join(' | ').slice(0, 200) : undefined });
           const txt = Object.entries(per).map(([k, v]) => k + ' : ' + v).join(' · ');
-          const msg = n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (' + txt + ')' + (errs.length ? ' — erreurs : ' + errs.join(' | ') : '') + '. Rien n’arrive ? Logbook ouvert, son adresse d’écoute (Swisslog : IP Address de l’instance), port, pare-feu du PC du logbook, colonne « Indicatifs ».';
+          const msg = n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (envoyés à ' + txt + ')' + (errs.length ? ' — REFUSÉ PAR CE PC : ' + errs.join(' | ') + ' (pare-feu ou antivirus du serveur qui bloque node.exe ?)' : '') + '. Rien n’arrive ? Logbook ouvert, son adresse d’écoute (Swisslog : IP Address de l’instance), port, pare-feu du PC du logbook, colonne « Indicatifs ».';
           send(conn, { t: 'notice', level: errs.length ? 'warn' : 'info', msg });
           send(conn, { t: 'log_udp_done', msg, warn: !!errs.length, tag: logTag(m) }); // dans la fenêtre du carnet aussi (carnet en grand)
         }
-      }, i * 40)); // pas tous d'un coup : le logbook les enregistre un par un
+      }), i * 40)); // pas tous d'un coup : le logbook les enregistre un par un
       if (!list.length) send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : QSO introuvables' });
       return;
     }
