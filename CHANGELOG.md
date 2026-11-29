@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.43.99** — Fiche DÉTAILS QSO des pages des modes : la liste TX CALL propose aussi vos indicatifs (ON6DP, OP0P…) et suit le TX call en service (elle n'avait que ON5VL et OR0L et restait sur ON5VL).
 - **0.43.98** — QO-100 : case QO-100 dans la page des modes numériques (à droite de FT8 · FT4 · FT2), cochée toute seule sur la FI d'un convertisseur ; les QSO FT8 / FT4 / FT2, RTTY et CW enregistrés depuis cette page sont notés en montée 2400,xxx MHz (13 cm), descente 10489,xxx MHz et SAT / QO-100 (LoTW), aussi vers Swisslog par UDP.
 - **0.43.97** — DX Commander : l'ordre d'émission FT8 / FT4 part plus tôt pour compenser le temps que met Commander à faire passer le TRX en émission (réglage « Délai de DX Commander pour passer en émission » de la page Station, 800 ms par défaut).
 - **0.43.96** — DX Commander : relais version 2 (passage en émission et changements de bande sans retard : lectures de Commander en fond, commandes envoyées tout de suite) ; boutons des séquences de Commander au tableau de bord (cadre « DX Commander », seulement avec ce modèle, réglés sur la page Station) ; installateur unique du PC du club installer-poste-club.cmd (VSPE conseillé, DX Commander, OmniRig : déjà installé → passer ou écraser ; assistant carte son, relais, démarrage avec Windows, menu Démarrer) ; aide : VSPE de préférence, DX Commander avec des fonctions en moins.

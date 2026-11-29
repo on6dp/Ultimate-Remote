@@ -2133,7 +2133,8 @@
         (missing.length ? ' Manque : ' + missing.map((x) => x[1].toLowerCase()).join(', ') + '.' : '') + (m.saved ? ' ✓ Enregistré.' : '');
       note.classList.toggle('warn', !!missing.length);
     } else if (m.t === 'log_cfg') {
-      calls = m.calls || calls;
+      // Liste des TX call (fiche seule des pages des modes : seule source) → liste de la fiche refaite tout de suite
+      if (Array.isArray(m.calls)) { calls = m.calls; rights(); }
       if (sdlg && sdlg.el.open && m.cfg) {
         const c = m.cfg[sdlg.service] || {};
         const f = sdlg.el.querySelector('form');
@@ -2159,7 +2160,8 @@
       const tc = s0 && s0.txCall ? String(s0.txCall).toUpperCase() : '';
       const f0 = q$('#lgForm');
       // TX call absent de la liste de la fiche (ex. OR0L choisi dans la page FT) : ajouté, pour que la fiche montre et enregistre le bon
-      if (f0 && tc && calls.indexOf(tc) < 0) { calls = calls.concat([tc]); rights(); }
+      if (f0 && tc && calls.indexOf(tc) < 0) calls = calls.concat([tc]);
+      if (f0 && tc && ![...f0.station.options].some((o) => o.value === tc)) rights(); // liste de la fiche pas à jour
       if (f0 && tc && [...f0.station.options].some((o) => o.value === tc)) {
         if (tc !== lastTxCall) { delete f0.station.dataset.manual; lastTxCall = tc; }
         if (!f0.station.dataset.manual && f0.station.value !== tc) f0.station.value = tc;
