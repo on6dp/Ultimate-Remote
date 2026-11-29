@@ -330,7 +330,9 @@
     q$('#lgMselX').addEventListener('click', () => { msel.ids.clear(); drawMsel(); });
     q$('#lgMselUdp').addEventListener('click', () => {
       const ids = Array.from(msel.ids);
-      if (ids.length) api.send({ t: 'log_udp_resend', ids });
+      if (!ids.length) return;
+      q$('#lgMselN').textContent = 'Renvoi UDP de ' + ids.length + ' QSO…';
+      api.send({ t: 'log_udp_resend', ids, tag: TAG || undefined });
     });
     q$('#lgMselDel').addEventListener('click', () => {
       const ids = Array.from(msel.ids);
@@ -1749,7 +1751,7 @@
   }
   // Logbooks du PC : port et format habituels (réglables ensuite dans la ligne)
   const UDP_PRESETS = {
-    swisslog: { btn: 'Swisslog (2237)', label: 'Swisslog', port: 2237, format: 'wsjtx-adif', tip: 'Swisslog : interface WSJT-X / JTDX (UDP), port 2237' },
+    swisslog: { btn: 'Swisslog (2237)', label: 'Swisslog', port: 2237, format: 'wsjtx-adif', tip: 'Swisslog : Options → Digital modes Interface → WSJT-X UDP settings, une instance « ONLY Log QSO requests » cochée Active, même port ; IP Address = adresse du PC de Swisslog si le serveur Remote Station est sur un autre PC (127.0.0.1 sinon : Swisslog n’écouterait que son PC)' },
     hrd: { btn: 'HRD Logbook (2333)', label: 'HRD Logbook', port: 2333, format: 'adif', tip: 'Ham Radio Deluxe, Logbook : Tools → Configure → QSO Forwarding, réception UDP « WSJT-X » port 2333 (ADIF)' },
     log4om: { btn: 'Log4OM (2333)', label: 'Log4OM', port: 2333, format: 'adif', tip: 'Log4OM 2 : Settings → Program configuration → Software integration → Connections, UDP inbound de type ADIF_MESSAGE, port 2333 (ou JT_MESSAGE port 2237 avec le format WSJT-X)' },
     logger32: { btn: 'Logger32 (2237)', label: 'Logger32', port: 2237, format: 'wsjtx-adif', tip: 'Logger32 : liaison UDP WSJT-X, port 2237' },
@@ -2139,6 +2141,11 @@
       note.textContent = (m.source === 'compte' ? 'Identifiants propres à ' + m.call + '.' : m.source === 'club' ? 'Identifiants généraux du club (⚙ Configuration), utilisés pour ' + m.call + ' ; vous pouvez lui en donner de propres ici.' : 'Aucun identifiant pour ' + m.call + ' : à renseigner avant la synchronisation.') +
         (missing.length ? ' Manque : ' + missing.map((x) => x[1].toLowerCase()).join(', ') + '.' : '') + (m.saved ? ' ✓ Enregistré.' : '');
       note.classList.toggle('warn', !!missing.length);
+    } else if (m.t === 'log_udp_done') {
+      // Résultat du renvoi UDP, montré dans ce carnet (aussi dans le carnet en grand, fenêtre à part)
+      if ((m.tag || '') !== TAG) return;
+      if (q$('#lgMselN')) q$('#lgMselN').textContent = m.msg.split(' (')[0];
+      say(m.msg, m.warn ? 'warn' : '');
     } else if (m.t === 'log_cfg') {
       // Liste des TX call (fiche seule des pages des modes : seule source) → liste de la fiche refaite tout de suite
       if (Array.isArray(m.calls)) { calls = m.calls; rights(); }

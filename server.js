@@ -4693,7 +4693,9 @@ function onOperator(conn, m) {
         if (n === list.length) {
           journal('log_udp_resend', { call: conn.user.call, n });
           const txt = Object.entries(per).map(([k, v]) => k + ' : ' + v).join(' · ');
-          send(conn, { t: 'notice', level: errs.length ? 'warn' : 'info', msg: n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (' + txt + ')' + (errs.length ? ' — erreurs : ' + errs.join(' | ') : '') + '. Rien n’arrive ? Logbook ouvert, port, pare-feu du PC du logbook, colonne « Indicatifs ».' });
+          const msg = n + ' QSO renvoyé' + (n > 1 ? 's' : '') + ' en UDP (' + txt + ')' + (errs.length ? ' — erreurs : ' + errs.join(' | ') : '') + '. Rien n’arrive ? Logbook ouvert, son adresse d’écoute (Swisslog : IP Address de l’instance), port, pare-feu du PC du logbook, colonne « Indicatifs ».';
+          send(conn, { t: 'notice', level: errs.length ? 'warn' : 'info', msg });
+          send(conn, { t: 'log_udp_done', msg, warn: !!errs.length, tag: logTag(m) }); // dans la fenêtre du carnet aussi (carnet en grand)
         }
       }, i * 40)); // pas tous d'un coup : le logbook les enregistre un par un
       if (!list.length) send(conn, { t: 'notice', level: 'warn', msg: 'Renvoi UDP : QSO introuvables' });

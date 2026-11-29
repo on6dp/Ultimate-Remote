@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.3** — Renvoi UDP : résultat affiché dans le carnet (aussi le carnet en grand) ; aide Swisslog : instance « ONLY Log QSO requests », IP Address = adresse du PC de Swisslog quand le serveur est sur un autre PC.
 - **0.44.2** — Carnet : bouton « 📤 Renvoyer en UDP » dans la barre de sélection (administrateurs) : les QSO choisis repartent vers les logbooks de l'onglet UDP (Swisslog…), avec le nombre envoyé à chacun — pour les QSO manqués et pour essayer la liaison sans faire de QSO.
 - **0.44.1** — UDP vers les logbooks : colonne « Indicatifs » par ligne (vide = indicatifs du club, comme avant ; une liste, ex. ON6DP OP0P ; * = tous) : vos QSO sous votre propre indicatif peuvent partir vers votre Swisslog.
 - **0.44.0** — Carte de bande : fréquences entières sur la règle (432540, 1296540… au lieu des 5 derniers chiffres) ; la plage se recentre sur le VFO quand il en sort (QSY, QO-100…).

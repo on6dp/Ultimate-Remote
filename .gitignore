@@ -40,3 +40,4 @@ station-tx.json
 # Historique de la propagation (serveur)
 logs/prop-history.json
 logs/prop-history.json.tmp
+/rs-srv.log
