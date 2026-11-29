@@ -1266,7 +1266,7 @@
     $('fdvBox').classList.toggle('sync', on);
     // Indicatif du correspondant : le dernier reçu (canal texte), pendant 2 minutes
     $('fdvCall').textContent = FD.last && Date.now() - FD.last.at < 120000 ? FD.last.call : '—';
-    $('fdvTxNote').textContent = 'votre indicatif (TX call) part dans le canal texte de FreeDV';
+    $('fdvTxNote').textContent = 'Émission : votre indicatif (TX call) part dans le canal texte de FreeDV.';
     $('fdvNote').textContent = !FD.ok ? 'FreeDV indisponible sur ce serveur (programme lib/bin/fdvd absent ou système non pris en charge).'
       : FD.hear === 'dec' ? 'Écoute : « ÉCOUTER LE TRX » doit être allumé ; silence tant qu’aucun signal FreeDV n’est calé. TRX en USB, filtre d’au moins 2,7 kHz, compresseur (PROC) coupé.'
         : 'Écoute du signal brut : on entend le modem FreeDV, pas la voix. Repassez sur « Voix décodée » pour la voix.';
@@ -1422,7 +1422,8 @@
 
   // Les deux VFO (SPLIT) : même main et mêmes commandes que le dashboard
   // DUAL RX et écoute au casque en stéréo (VFO A / MAIN à gauche, VFO B / SUB à droite) : écoute jouée par le dashboard
-  if (window.RSVFOBOX) window.RSVFOBOX.mount($('cwpVfo'), { api, toast, dual: true,
+  // Page FreeDV : les deux VFO toujours affichés, comme les pages CW et des modes FT (page SSB : le VFO actif sans SPLIT)
+  if (window.RSVFOBOX) window.RSVFOBOX.mount($('cwpVfo'), { api, toast, dual: true, always: FDV,
     rig: () => { try { return host ? host.api.rig() : {}; } catch (e) { return {}; } },
     listen: () => { try { return host ? host.listen : null; } catch (e) { return null; } },
     // Écrans des deux VFO : ceux du dashboard (page générale), recopiés

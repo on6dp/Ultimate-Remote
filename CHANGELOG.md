@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.16** — Page FreeDV plus compacte (Émission et Écoute sur la ligne du titre) et les deux cadrans VFO toujours affichés ; page des modes : heure UTC et secondes jamais coupées à gauche de RETOUR.
 - **0.44.15** — Page des modes : Niveau, ALC max et « page Station » (administrateurs) dans leur propre case, avant l'état et l'heure — plus de texte qui se chevauche à gauche de RETOUR.
 - **0.44.14** — Carnet : bouton 🏆 DIPLÔMES ▾ (dashboard, onglet Logbooks, et fenêtre /log.html) avec la liste des diplômes comme Swisslog — DXCC, DXCC Challenge, WAE, WAC, WAZ, ITU, WPX, WAS, CANADAWARD, USA-CA, IOTA, WWFF, POTA, SOTA, BOTA, LLOTA, DME, DCI, DAI, ARLHS, locators — et le tableau par bande et par mode pour le TX call choisi.
 - **0.44.13** — Page des modes FT : bouton ⤢ dans l'en-tête du tableau DXCC — le tableau en grand au milieu de l'écran (noms des pays en entier, colonnes plus larges) ; ⤡ Réduire, Échap ou clic à côté pour le remettre.

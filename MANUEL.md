@@ -987,6 +987,8 @@ QO-100 est un satellite géostationnaire qu'on atteint en 2,4 GHz avec un conver
 
 **FreeDV** est la phonie numérique des radioamateurs en HF : la voix est codée en données dans une bande d'environ 1,5 kHz, émise en **USB** sur toutes les bandes. La station le fait avec **tous les TRX** : le serveur décode la BF du TRX et code votre voix (lib/bin/fdvd, avec les bibliothèques de FreeDV). La page s'ouvre avec le bouton `FreeDV` de la ligne MODES, à droite de SSTV (dashboard ou face avant) ; c'est la page SSB, sans les contests ni les mémoires vocales, avec un cadre **FREEDV** en plus, sous les VFO (même ordre que les autres pages : PTT, VFO, puis le cadre du mode). Le TRX passe tout seul en USB.
 
+**Page plus compacte** (0.44.16) : **Émission** (RADE, 700D, 700E, 1600) et **Écoute** (Voix décodée / Signal du TRX) sont sur la ligne du titre FREEDV, à droite ; la constellation est un peu plus petite et les notes sont sous les **Fréquences**. Les **deux VFO** (cadrans A et B, comme les pages CW et des modes FT) sont toujours affichés, même sans SPLIT ni DUAL RX.
+
 | Mode | Signification |
 |---|---|
 | **RADE** (conseillé) | Le mode actuel de FreeDV, le plus utilisé (14 236 kHz…) : réseau neuronal (Radio Autoencoder) et vocodeur FARGAN ; voix naturelle, robuste sur un signal faible, pas de constellation. |

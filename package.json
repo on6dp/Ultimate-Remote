@@ -1,6 +1,6 @@
 {
   "name": "remote-station",
-  "version": "0.44.15",
+  "version": "0.44.16",
   "description": "Pilotage à distance du FTX-1 du club (Web Serial + VPS)",
   "main": "server.js",
   "private": true,

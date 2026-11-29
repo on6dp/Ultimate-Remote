@@ -896,7 +896,13 @@
       info.appendChild(fol);
       // État de la BF / décodage et heure UTC : à gauche de RETOUR (une ligne de gagnée)
       const tl = panel.querySelector('.dg-ftx .dg-tl');
-      if (tl) { tl.classList.add('ctab-tl'); bar.insertBefore(tl, $('dgDetach')); const adm = $('dgTxAdm'); if (adm) bar.insertBefore(adm, tl); } // réglages Niveau / ALC max juste avant, jamais par-dessus
+      if (tl) {
+        tl.classList.add('ctab-tl');
+        bar.insertBefore(tl, $('dgDetach'));
+        const adm = $('dgTxAdm'); if (adm) bar.insertBefore(adm, tl); // réglages Niveau / ALC max juste avant, jamais par-dessus
+        // Heure UTC et secondes avant la période suivante : case à part, jamais coupée (l'état, lui, se raccourcit « … »)
+        const ck = $('dgClock'); if (ck) { ck.classList.add('ctab-clock'); bar.insertBefore(ck, $('dgDetach')); }
+      }
     }
     if (logHere()) { add('log', 'lg', ''); window.RSLOG.mount(panel.lastElementChild); }
     // Carte de bande (DX cluster) : colonne à droite de la fenêtre, onglet RTTY
@@ -1083,7 +1089,7 @@
     }
     document.querySelectorAll('#centerPanel .ctab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     // Synchro (heure du PC, décalage DT) : utile en FT8 / FT4 / FT2, WSPR, JT65 ; pas en RTTY, JTTY, CW, SSTV
-    { const tl = document.querySelector('#ctabs .ctab-tl'); if (tl) tl.hidden = !(pane === 'ftx'); }
+    { const tl = document.querySelector('#ctabs .ctab-tl'); if (tl) tl.hidden = !(pane === 'ftx'); const ck = document.querySelector('#ctabs > .ctab-clock'); if (ck) ck.hidden = !(pane === 'ftx'); }
     // Fenêtre séparée, Synchro : le bouton de droite ramène à la page du mode (FT8/FT4/FT2…) au lieu du dashboard
     { const det = $('dgDetach'); if (det && POPUP && !EMBED) {
       if (!det.dataset.txt) { det.dataset.txt = det.textContent; det.dataset.tip = det.title; }

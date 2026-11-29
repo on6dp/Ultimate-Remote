@@ -938,6 +938,7 @@ Example: FT8 on <b>432.540 MHz</b> with the club's 70 cm converter. Only the IFs
 
 <h3 id="freedv">12.10 FreeDV (HF digital voice)</h3>
 <p><b>FreeDV</b> is the amateur HF digital voice: speech is coded into data in a band of about 1.5 kHz, sent in <b>USB</b> on all bands. The station does it with <b>every TRX</b>: the server decodes the TRX audio and codes your voice (lib/bin/fdvd, with the FreeDV libraries). The page opens with the <span class="k">FreeDV</span> button of the MODES line, right of SSTV (dashboard or front panel); it is the SSB page, without contests or voice memories, plus a <b>FREEDV</b> panel, below the VFOs (same order as the other pages: PTT, VFOs, then the mode panel). The TRX goes to USB by itself.</p>
+<p><b>More compact page</b> (0.44.16): <b>Émission</b> (RADE, 700D, 700E, 1600) and <b>Écoute</b> (decoded voice / TRX signal) are on the FREEDV title line, on the right; the constellation is a little smaller and the notes are below <b>Fréquences</b>. <b>Both VFOs</b> (A and B displays, like the CW and FT modes pages) are always shown, even without SPLIT or DUAL RX.</p>
 <table>
   <tr><th>Mode</th><th>Meaning</th></tr>
   <tr><td><b>RADE</b> (recommended)</td><td>The current FreeDV mode, the most used (14,236 kHz…): neural network (Radio Autoencoder) and FARGAN vocoder; natural voice, robust on weak signals, no constellation.</td></tr>

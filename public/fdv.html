@@ -45,14 +45,18 @@
         <span class="fdv-kv" title="Rapport signal / bruit estimé (bande de 3 kHz)">SNR <b id="fdvSnr">—</b></span>
         <span class="fdv-kv" title="Écart de fréquence entre le correspondant et le TRX, corrigé tout seul">Écart <b id="fdvFo">—</b></span>
         <span class="fdv-kv fdv-callw" title="Indicatif envoyé par le correspondant dans le canal texte de FreeDV">Indicatif <b id="fdvCall">—</b></span>
+        <!-- Émission et écoute sur la ligne du titre, à droite (une ligne de moins que sous la constellation) -->
+        <span class="fdv-hctl">
+          <span class="fdv-lab" title="Mode d’émission ; votre indicatif (TX call) part dans le canal texte de FreeDV">Émission</span><span class="fdv-seg" id="fdvTxSeg" role="group" aria-label="Mode d'émission FreeDV"></span>
+          <span class="fdv-lab">Écoute</span><span class="fdv-seg" id="fdvHear" role="group" aria-label="Écoute"><button type="button" data-h="dec" title="La voix décodée par FreeDV (silence tant qu’aucun signal FreeDV n’est calé)">Voix décodée</button><button type="button" data-h="raw" title="Le son du TRX tel quel (on entend le signal FreeDV, comme un bruit de modem)">Signal du TRX</button></span>
+        </span>
       </div>
       <div class="fdv-row">
-        <canvas class="fdv-sc" id="fdvSc" width="132" height="132" title="Constellation (QPSK, modes 700D, 700E, 1600) : 4 groupes de points nets = bon signal ; un nuage = trop de bruit. RADE n’en a pas."></canvas>
+        <canvas class="fdv-sc" id="fdvSc" width="104" height="104" title="Constellation (QPSK, modes 700D, 700E, 1600) : 4 groupes de points nets = bon signal ; un nuage = trop de bruit. RADE n’en a pas."></canvas>
         <div class="fdv-col">
-          <div class="fdv-line"><span class="fdv-lab">Émission</span><span class="fdv-seg" id="fdvTxSeg" role="group" aria-label="Mode d'émission FreeDV"></span><span class="cwp-note" id="fdvTxNote"></span></div>
-          <div class="fdv-line"><span class="fdv-lab">Écoute</span><span class="fdv-seg" id="fdvHear" role="group" aria-label="Écoute"><button type="button" data-h="dec" title="La voix décodée par FreeDV (silence tant qu’aucun signal FreeDV n’est calé)">Voix décodée</button><button type="button" data-h="raw" title="Le son du TRX tel quel (on entend le signal FreeDV, comme un bruit de modem)">Signal du TRX</button></span></div>
           <div class="fdv-line"><span class="fdv-lab">Fréquences</span><span class="fdv-qrg" id="fdvQrg"></span></div>
           <p class="cwp-note" id="fdvNote"></p>
+          <p class="cwp-note" id="fdvTxNote"></p>
         </div>
         <div class="fdv-heard"><div class="fdv-hin">
           <div class="fdv-hh">Stations entendues <small>clic = dans la fiche du QSO</small></div>

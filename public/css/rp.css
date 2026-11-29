@@ -2846,7 +2846,10 @@ body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height
 #ctabs.dg-notabs { flex-wrap: nowrap; }
 #ctabs.dg-notabs > * { flex-shrink: 0; }
 #ctabs.dg-notabs > .ctab-gap { flex: 1 1 0; min-width: 0; }
-#ctabs.dg-notabs > .ctab-tl { flex: 0 1 auto; min-width: 60px; overflow: hidden; margin-left: 0; }
+#ctabs.dg-notabs > .ctab-tl { flex: 0 1 auto; min-width: 0; overflow: hidden; margin-left: 0; }
+/* Heure UTC · secondes avant la période suivante : à part, jamais coupée (0.44.16) */
+#ctabs > .ctab-clock { flex: none; align-self: center; margin: 0 12px 0 0; font-size: 11px; font-weight: 700; }
+#ctabs > .ctab-clock[hidden] { display: none; }
 #ctabs .ctab-tl .dg-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Mode du VFO (DATA-U…) à côté de la fréquence des cascades : caractères plus grands */
 .ft-md, .ft-dual .wf-ctl .ft-md { font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 4px; vertical-align: 2px; }
@@ -3973,7 +3976,13 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .fdv-htab tbody tr[data-call]:hover td { background: #16273a; }
 /* 0.43.66 — FreeDV : « Stations entendues » sur toute la hauteur du cadre (défilement dans la liste) */
 .fdv-row { align-items: stretch; }
-.fdv-heard { position: relative; max-height: none; min-height: 132px; flex: 1 1 420px; }
+.fdv-heard { position: relative; max-height: none; min-height: 104px; flex: 1 1 420px; }
+/* Page FreeDV plus compacte (0.44.16) : Émission et Écoute sur la ligne du titre, constellation de 104 px, notes sous les fréquences */
+.fdv-h { margin-bottom: 6px; }
+.fdv-hctl { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.fdv-hctl .fdv-lab { min-width: 0; margin-left: 6px; }
+.fdv-col { gap: 5px; }
+.fdv-col .cwp-note { margin: 0; }
 .fdv-hin { position: absolute; inset: 0; overflow: auto; }
 /* 0.43.68 — FT : GUET (appel automatique d'un indicatif dès qu'il est libre, « Wait and Call ») */
 .dg-guet { display: inline-flex; align-items: center; gap: 6px; }
