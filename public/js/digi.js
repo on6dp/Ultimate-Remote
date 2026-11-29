@@ -6756,7 +6756,7 @@
   // panneau escamotable par-dessus la colonne VFO-B en double réception). C = confirmé (LoTW / QSL), W = contacté.
   // En tête : les pays entendus dans les dernières périodes et pas encore contactés (NEW) ou pas sur cette bande (NEW BANDE).
   const dxEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const DXS = { on: store.get('dxccOn', '1') === '1', open: false, mode: store.get('dxccMode', 'FT'), data: null, t: 0, txc: '', pick: store.get('dxccCall', ''), w: Number(store.get('dxccW', '')) || 0 };
+  const DXS = { on: store.get('dxccOn', '1') === '1', open: false, mode: store.get('dxccMode', 'FT'), data: null, t: 0, txc: '', pick: store.get('dxccCall', ''), w: Number(store.get('dxccW', '')) || 0, big: false, esc: null };
   // « sat » : QSO par satellite (QO-100…), colonne SAT ; le TRX sur une FI QO-100 (case QO-100 cochée) met cette colonne en bleu
   const DX_BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
   function dxShown() { const p = $('dgDx'); return !!p && FT_MODES.indexOf(mode) >= 0 && (ftDual ? DXS.open : DXS.on); }
@@ -6773,6 +6773,7 @@
     const p = $('dgDx');
     if (!p) return;
     const show = dxShown();
+    if (!show && DXS.big) dxBig(false);
     p.hidden = !show;
     p.classList.toggle('dx-over', ftDual);
     if (p.parentElement) p.parentElement.classList.toggle('has-dx', show && !ftDual);
@@ -6836,6 +6837,7 @@
       calls.map((c) => '<option value="' + dxEsc(c) + '"' + (DXS.pick === c ? ' selected' : '') + '>' + dxEsc(c) + '</option>').join('') + '</select>';
     p.innerHTML = '<i class="dx-grip" title="Glisser à gauche ou à droite : largeur du tableau DXCC (double-clic : largeur d’origine)"></i><div class="dg-h"><span>DXCC</span><label class="dx-lab">TX CALL ' + callSel + '</label><label class="dx-lab">Modes ' + modeSel + '</label>' +
       '<span class="dg-note" title="Pays DXCC contactés (toutes bandes) / confirmés (LoTW ou QSL papier), sur ' + (D.qsos || 0) + ' QSO">' + (D.rows || []).length + ' pays · ' + conf + ' conf.</span>' +
+      '<button class="dg-mini dx-bigb" type="button" data-dxbig aria-pressed="' + DXS.big + '" title="' + (DXS.big ? 'Remettre le tableau DXCC à sa place (ou Échap, ou clic à côté)' : 'Tableau DXCC en grand, au milieu de l’écran (noms des pays en entier ; Échap ou nouveau clic pour le remettre)') + '">' + (DXS.big ? '⤡ Réduire' : '⤢') + '</button>' +
       (ftDual ? '<button class="dg-mini" type="button" data-dxx title="Fermer">✕</button>' : '') + '</div>' +
       '<div class="dx-wrap"><table class="dx-t"><thead><tr><th>Pfx</th><th>Pays</th>' + DX_BANDS.map((b) => '<th class="b' + (b === band ? ' cur' : '') + '">' + bl(b) + '</th>').join('') + '</tr></thead><tbody>' +
       top.map(line).join('') + (top.length && rest.length ? '<tr class="dx-sep"><td colspan="' + (DX_BANDS.length + 2) + '"></td></tr>' : '') + rest.map(line).join('') +
@@ -6865,6 +6867,28 @@
     grip.addEventListener('dblclick', () => setW(0, true));
     const x = p.querySelector('[data-dxx]');
     if (x) x.addEventListener('click', dxToggle);
+    p.querySelector('[data-dxbig]').addEventListener('click', () => dxBig(!DXS.big));
+  }
+  /** Tableau DXCC en grand : par-dessus la page, au milieu de l'écran (bouton ⤢ ; Échap, clic à côté ou ⤡ pour le remettre) */
+  function dxBig(on) {
+    const p = $('dgDx');
+    if (!p) return;
+    on = !!on && !p.hidden;
+    if (on === DXS.big && p.classList.contains('dx-bigw') === on) return;
+    DXS.big = on;
+    p.classList.toggle('dx-bigw', on);
+    const doc = p.ownerDocument;
+    let bk = doc.getElementById('dxBack');
+    if (on && !bk) {
+      bk = doc.createElement('div');
+      bk.id = 'dxBack';
+      bk.className = 'dx-back';
+      bk.addEventListener('click', () => dxBig(false));
+      p.parentElement.insertBefore(bk, p);
+    }
+    if (bk) bk.hidden = !on;
+    if (!DXS.esc) { DXS.esc = (e) => { if (e.key === 'Escape' && DXS.big) dxBig(false); }; doc.addEventListener('keydown', DXS.esc); }
+    dxDraw();
   }
 
   /** Signal reçu à côté de « Activité de bande » : S-mètre du TRX en point S, dBm (S9 = −73 dBm) et dB par rapport à S9 */

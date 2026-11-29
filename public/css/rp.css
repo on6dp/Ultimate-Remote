@@ -1694,6 +1694,20 @@ td.lg-refc { font-size: 11.5px; max-width: 150px; overflow: hidden; text-overflo
 .ft-dxcc .dx-grip { position: absolute; left: -5px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; z-index: 3; }
 .ft-dxcc .dx-grip::after { content: ''; position: absolute; left: 2px; top: 50%; height: 64px; margin-top: -32px; width: 5px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
 .ft-dxcc .dx-grip:hover::after { background: #00d4ff; }
+/* ⤢ : tableau DXCC en grand, au milieu de l'écran, par-dessus un fond assombri */
+.ft-dxcc .dx-bigb { margin-left: auto; font-size: 14px; font-weight: 800; color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 1px 8px; }
+.ft-dxcc .dx-bigb[aria-pressed='true'] { font-size: 12px; background: #fff; color: #000; }
+.dx-back { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .6); }
+.dx-back[hidden] { display: none; }
+.ft-dxcc.dx-bigw { position: fixed !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%);
+  width: min(1080px, 94vw) !important; height: min(900px, 90vh); margin: 0 !important; z-index: 901; border: 2px solid #3a7bd5; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .7); }
+.ft-dxcc.dx-bigw .dx-grip { display: none; }
+.ft-dxcc.dx-bigw .dx-wrap { max-height: none !important; flex: 1 1 auto; }
+.ft-dxcc.dx-bigw .dx-t { font-size: 15px; }
+.ft-dxcc.dx-bigw .dx-t th { font-size: 14px; padding-block: 6px; }
+.ft-dxcc.dx-bigw .dx-t td { padding-block: 3px; }
+.ft-dxcc.dx-bigw .dx-t:not(.col-fixed) th.b { width: 54px; min-width: 54px; }
+.ft-dxcc.dx-bigw .dg-h { padding: 8px 12px; }
 .ft-dxcc .dg-h b { color: #ffd479; letter-spacing: .5px; }
 .ft-dxcc .dx-lab { display: inline-flex; align-items: center; gap: 6px; color: #ffe600; font-weight: 700; font-size: 11px; letter-spacing: .8px; white-space: nowrap; }
 .ft-dxcc .dg-h select { font-size: 12px; font-weight: 700; padding: 2px 8px; color: #fff; background: var(--v2-bg-darker); border: 1px solid #5d6c80; border-radius: 10px; }
