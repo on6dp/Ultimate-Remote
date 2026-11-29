@@ -65,6 +65,31 @@ de la station : il doit seulement être allumé et relié à internet (fonctionn
   quand même les QSO arrivés dans LoTW (✓) et les confirmations (★).
 - **Indicatifs du club** (ON5VL, OR0L) : rien à faire pour les membres, l'Agent d'un administrateur les signe.
 
+## 4. Recevoir vos QSO dans le logbook de votre PC (Swisslog, Log4OM, HRD…) — pas à pas
+
+L'**Agent LoTW** inscrit aussi chaque QSO que vous faites avec la Remote Station dans le logbook de votre PC. C'est le seul moyen
+depuis remote.op0p.be : une adresse 192.168.x.x n'existe que chez vous, internet ne peut pas y arriver ; l'agent, lui, se relie
+depuis votre PC (rien à régler dans la box, marche derrière Starlink / 4G). TQSL n'est **pas** nécessaire pour cette partie.
+
+1. **Code** : dans la Remote Station, carnet → Synchronisation ▾ → **Synchronisation LoTW…** → cadre **Agent LoTW** →
+   **Appairer un PC…** (code valable 15 minutes ; ne le donnez à personne).
+2. **Installation** sur le PC du logbook : lien **RemoteStation-Setup** sous le code → lancez-le → décochez « Serveur Remote Station »
+   et « PC du club », cochez **seulement « Agent LoTW (TQSL de ce PC) »** → adresse `https://remote.op0p.be` → collez le code →
+   « Agent LoTW appairé et en service ». (Node.js est ajouté tout seul s'il manque. L'agent se met ensuite à jour tout seul.)
+3. **Dans la Remote Station**, sous votre PC, **Logbook de ce PC** : cochez « recevoir chaque nouveau QSO », port UDP (Swisslog :
+   2337 ; Log4OM / HRD : 2333 ; DXLab : 2237 ; N1MM : 12060), format (Swisslog / DXLab : WSJT-X « Logged ADIF » ou « QSO Logged » ;
+   Log4OM / HRD : ADIF brut) → **Enregistrer**.
+4. **Dans le logbook**, écoute sur **127.0.0.1** et le même port. Swisslog : Options → Digital modes Interface → WSJT-X UDP settings
+   → instance « SEULEMENT les requêtes de mise en log de QSO » : Actif, Adresse IP **127.0.0.1**, Port 2337, TCP décoché → OK.
+5. **Essai** : logbook ouvert, faites un QSO (ou, administrateurs : Ctrl+clic sur un QSO du carnet → 📤 Renvoyer en UDP : l'avis
+   dit « Agent <votre PC> : 1 »). Le QSO apparaît dans le logbook.
+6. **Ensuite tout est automatique.** Le logbook doit être ouvert au moment du QSO : mettez-le au démarrage de Windows
+   (Windows + R → `shell:startup` → un raccourci du logbook). PC éteint : les QSO attendent et partent à son retour.
+
+Rien n'arrive ? Logbook ouvert, adresse 127.0.0.1 (pas 192.168…), même port des deux côtés, autre format WSJT-X ; journal de
+l'agent : `C:\Program Files\RemoteStation\agent-lotw\RemoteStationAgentLoTW.out.log` (« QSO … transmis au logbook du PC »).
+Antivirus qui bloque : ajoutez vous-même une exception pour `C:\Program Files\RemoteStation\`.
+
 ## Désinstallation
 
 Paramètres Windows → Applications → Remote Station UBA-LGE, ou menu Démarrer → Remote Station → Désinstaller.

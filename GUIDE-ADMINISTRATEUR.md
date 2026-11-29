@@ -511,6 +511,7 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **Aide pas à pas : l'Agent LoTW pour LoTW et le logbook du PC** (0.44.6) : nouvelle section 14.4 ter de l'aide (`aide.html#l-agent-pas`, `help.html`), § 4 de `windows/LISEZMOI-WINDOWS.md`, et paragraphe « Logbook du PC d'un membre » (section 11) de ce guide : code, installateur (Agent seul), « Logbook de ce PC », réglage du logbook sur 127.0.0.1 (tableau par logbook), essai, dépannage.
 - **Renvoi UDP aussi par l'Agent LoTW** (0.44.5) : depuis le VPS, une ligne UDP vers une adresse privée (192.168…) part dans le vide ; « 📤 Renvoyer en UDP » passe aussi par `AGENTS.forward()` (qui rend maintenant `[{ name, live }]`), le seul chemin vers le logbook d'un PC derrière une box ; l'avis compte les envois par agent (« PC éteint : en attente » sinon). Note de l'onglet UDP : adresse privée injoignable depuis le VPS → Agent LoTW, « Logbook de ce PC », logbook à l'écoute sur 127.0.0.1.
 - **Renvoi UDP : vrai résultat de chaque envoi** (0.44.4) : `sendUdp(q, dests, onLog, club, done)` rappelle `done([{ d, ok, bytes, err }])` une fois tous les envois finis (callback de `dgram.send`) ; le renvoi n'annonce plus « envoyés » que pour les envois acceptés par le système, et affiche « REFUSÉ PAR CE PC : … » avec le code d'erreur (pare-feu ou antivirus du serveur qui bloque `node.exe`), aussi dans le journal du service (`console.error`).
 - **Renvoi UDP : résultat dans le carnet, réglage Swisslog** (0.44.3) : réponse `log_udp_done` (avec le `tag` du carnet, donc aussi dans le carnet en grand) affichée dans la barre de sélection ; aide et bulle du bouton Swisslog : instance « ONLY Log QSO requests », IP Address = adresse du PC de Swisslog quand le serveur est sur un autre PC (à 127.0.0.1, Swisslog n'écoute que son PC). Retiré du dépôt : `rs-srv.log` (journal d'un essai, sans rien de sensible).
@@ -751,6 +752,26 @@ Le VPS n'a ni TQSL ni certificat. L'Agent LoTW (`agent/agent-lotw.js`, Node.js 2
 - **Mise à jour** : le serveur annonce la version de l'agent livrée avec lui ; un agent plus ancien se recharge depuis `/agent/agent-lotw.js` et redémarre (service).
 - **Réseau** : l'agent se relie au serveur indiqué à l'appairage (remote.op0p.be) ; secours.op0p.be ne connaît pas ses appairages (les QSO attendent le retour du maître).
 - Journal : événements `lotw_agent_code`, `lotw_agent_paired`, `lotw_agent_on` / `_off`, `lotw_agent_refused`, `lotw_agent_del`. Côté PC : Windows « État de l'Agent LoTW » (fichier `RemoteStationAgentLoTW.out.log`), Linux `journalctl -u remote-station-agent-lotw -f`.
+
+### Logbook du PC d'un membre (Swisslog, Log4OM…) : pas à pas à transmettre
+
+Depuis remote.op0p.be, une ligne de l'onglet UDP vers une adresse privée (192.168.x.x) **n'arrive jamais** : le VPS ne peut pas entrer
+dans le réseau d'un membre. Le chemin est l'**Agent LoTW** du PC du logbook, qui se relie lui-même au serveur et remet chaque QSO au
+logbook sur 127.0.0.1 (TQSL pas nécessaire pour cela). Les lignes UDP ne servent que pour un logbook joignable depuis le serveur
+(serveur Windows au club, adresse 127.0.0.1 ; ou même réseau local que le serveur).
+
+1. Le membre, connecté : carnet → Synchronisation ▾ → Synchronisation LoTW… → cadre Agent LoTW → **Appairer un PC…** (code 15 min).
+2. Sur son PC : installateur Windows (lien sous le code), **seulement « Agent LoTW (TQSL de ce PC) »**, adresse `https://remote.op0p.be`,
+   le code → « Agent LoTW appairé et en service » ; le cadre montre « ● PC — connecté ».
+3. Sous ce PC, **Logbook de ce PC** : « recevoir chaque nouveau QSO », port et format du logbook (Swisslog : 2337, WSJT-X ; Log4OM / HRD :
+   2333, ADIF brut ; DXLab : 2237 ; N1MM : 12060), éventuellement « aussi mes QSO sous les indicatifs du club » → Enregistrer.
+4. Dans le logbook : écoute sur **127.0.0.1**, même port (Swisslog : instance « SEULEMENT les requêtes de mise en log de QSO », Actif,
+   Adresse IP 127.0.0.1, TCP décoché).
+5. Essai : 📤 Renvoyer en UDP (administrateur, Ctrl+clic sur un QSO du membre) → l'avis compte « Agent <PC> : 1 » ; ou un vrai QSO.
+
+Seuls les QSO dont le membre est l'**opérateur** et faits sous son indicatif (plus les indicatifs du club si coché) partent vers son
+logbook ; PC éteint : 200 QSO au plus en attente. Logbook fermé au moment de la remise : QSO perdu pour lui (le renvoyer).
+Aide détaillée : section 14.4 ter de l'aide (`aide.html#l-agent-pas`) et `windows/LISEZMOI-WINDOWS.md` (§ 4).
 
 ### Listes de références IOTA, WWFF, POTA, BOTA, LLOTA, SOTA
 

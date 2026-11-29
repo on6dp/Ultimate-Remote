@@ -44,6 +44,7 @@
    - [14.3 Exporting](#l-export)
    - [14.4 Synchronisation (LoTW, eQSL, Club Log, QRZ)](#l-sync)
    - [14.4 bis Step by step: set up and check each service](#l-sync-pas)
+   - [14.4 ter Step by step: the LoTW Agent (LoTW and your PC logbook)](#l-agent-pas)
    - [14.5 Configuration](#l-config)
    - [14.6 Network: shared log and multi-station contests](#l-net)
 - [15. Keyboard shortcuts](#clavier)
@@ -1257,6 +1258,67 @@ Where to set it: the **Temporisation** box of the service window applies to **th
 - **Large batch**: Import/Export ▾ → ADIF, then QRZ.com → Logbook → Settings → Import ADIF. A later `Synchronisation QRZ` of these QSOs is harmless: QRZ answers « duplicate » and they are marked as sent.
 - **Confirmations**: in the QRZ logbook on the site.
 - The QRZ.com account for « looking up correspondents » (name, QTH, locator) is another setting, in ⚙ Configuration → QRZ.
+
+> [!NOTE]
+> **What is the LoTW Agent for?** A small program installed **on your PC**, the one with your logbook (Swisslog, Log4OM, HRD, DXLab…) and, if you use it, TQSL with your LoTW certificate. For every QSO you make with the Remote Station it does two things **by itself**:
+> - **LoTW**: it signs the QSO with **your** TQSL and uploads it (the certificate never leaves your PC);
+> - **your logbook**: it logs the QSO there, as WSJT-X or JTDX would.
+
+**You need**: a **Windows 10 or 11** PC (or Linux) switched on when you operate, with your logbook; for LoTW, **TQSL** already installed with your certificate and a Station Location. **TQSL is not required** if you only want your QSOs in your logbook. About 10 minutes, once.
+
+**Step 1 — Get a pairing code** (in the Remote Station, logged in with your call):
+
+1. In the logbook: `Synchronisation ▾` → **Synchronisation LoTW…**
+2. Scroll down to the **« Agent LoTW — TQSL de votre PC »** frame, then click `Appairer un PC…`
+3. A **code** appears (e.g. « AB12-CD34 »), valid **15 minutes**, once. Keep the window open. This code is personal: give it to nobody.
+
+**Step 2 — Install the agent on your PC**:
+
+1. Below the code, click the **RemoteStation-Setup** link to download the installer, then run it (double-click, « Yes » to Windows).
+2. Components: **untick** « Serveur Remote Station » and « PC du club », **tick only « Agent LoTW (TQSL de ce PC) »**. The server is remote.op0p.be: never install a server at home by mistake.
+3. **LoTW Agent** page: server address **https://remote.op0p.be** (already filled in), then paste the **code** from step 1.
+4. If Node.js is missing, the installer adds it (Windows downloads it from its publisher). At the end: « **LoTW Agent paired and running** ».
+5. In the Remote Station, the LoTW Agent frame now shows **● your PC name — connected**.
+
+Code expired? Ask for a new one (step 1), then on your PC: Start menu → **Remote Station** → **Appairer l'Agent LoTW**. The agent then **updates itself** with every new Remote Station version: nothing to reinstall.
+
+**Step 3 — LoTW** (if you have TQSL): in the same Synchronisation LoTW window, the checklist must show four ✓ (TQSL found, station location, agent connected, confirmations). Tick **« Envoyer automatiquement chaque nouveau QSO de <your call> vers LoTW »**, then `Enregistrer pour cet indicatif`.
+
+**Step 4 — Your logbook**: below your PC's line, **Logbook de ce PC** part:
+
+1. tick **« recevoir chaque nouveau QSO »**;
+2. **UDP port**: your logbook's (table below);
+3. **format**: as in the table;
+4. « aussi mes QSO sous les indicatifs du club »: tick it to also get, in your logbook, the QSOs you make as ON5VL or OR0L;
+5. `Enregistrer` → notice « Logbook du PC enregistré ».
+
+**Step 5 — Set your logbook** to listen on **127.0.0.1** (the PC itself: the agent hands QSOs over locally):
+
+| Logbook | Port | Format (step 4) | Setting in the logbook |
+|---|---|---|---|
+| Swisslog | 2337 (or any free port) | WSJT-X « Logged ADIF » or « QSO Logged » | Options → Digital modes Interface → WSJT-X UDP settings → an **« ONLY Log QSO requests »** instance: **Active** ticked, **IP address 127.0.0.1**, **Port** the same as in step 4 (not the Main instance's), TCP unticked → OK |
+| Log4OM | 2333 | raw ADIF | Settings → Program configuration → Software integration → Connections: UDP inbound **ADIF_MESSAGE**, port 2333 |
+| HRD Logbook | 2333 | raw ADIF | Logbook → Tools → Configure → QSO Forwarding: UDP receive, port 2333 |
+| DXLab (DXKeeper) | 2237 | WSJT-X « Logged ADIF » | SpotCollector → Config → WSJT-X, port 2237 |
+| N1MM Logger+ | 12060 | N1MM (XML) | Config → Configure Ports… → Broadcast Data, contactinfo |
+
+Port already used by WSJT-X or JTDX on that PC (often 2237): pick another (2337…), the same on both sides.
+
+**Step 6 — Check**:
+
+1. Logbook **open** on your PC.
+2. In the Remote Station logbook: **Ctrl+click** one of your QSOs, then `📤 Renvoyer en UDP` (administrators) — or just make a QSO.
+3. The notice says « **Agent <your PC name> : 1** » and the QSO appears in your logbook within a second.
+
+**Then everything is automatic**: every QSO **you** make (operator = you) under your call goes to LoTW and to your logbook. PC switched off: QSOs wait (200 at most for the logbook, 30 days for LoTW) and go as soon as it is back. **The logbook must be open** when the QSO arrives: put it in Windows start-up (Windows key + R → `shell:startup` → copy a shortcut of the logbook there).
+
+| Problem | Fix |
+|---|---|
+| The LoTW Agent frame shows your PC offline | Switch the PC on; otherwise Start menu → Remote Station → Appairer l'Agent LoTW with a new code. |
+| The notice says « Agent … : 1 » but nothing reaches the logbook | Logbook open? Listening address **127.0.0.1** (not 192.168…)? Same port on both sides? Try the other WSJT-X format. Agent log: `C:\Program Files\RemoteStation\agent-lotw\RemoteStationAgentLoTW.out.log` (« QSO … transmis au logbook du PC »). |
+| The notice does not mention your agent | « recevoir chaque nouveau QSO » not ticked, or QSO made by another operator, or under a club call without « aussi mes QSO sous les indicatifs du club ». |
+| The antivirus blocks the installer or the agent | Add an exception yourself for the `C:\Program Files\RemoteStation\` folder in the antivirus, then run again. |
+| « Retirer ce PC » button | Only for a lost or replaced PC: it cuts the agent at once (no more LoTW nor logbook from that PC). |
 
 <a id="l-config"></a>
 ### 14.5 Configuration
