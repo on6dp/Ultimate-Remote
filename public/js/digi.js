@@ -6757,7 +6757,8 @@
   // En tête : les pays entendus dans les dernières périodes et pas encore contactés (NEW) ou pas sur cette bande (NEW BANDE).
   const dxEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const DXS = { on: store.get('dxccOn', '1') === '1', open: false, mode: store.get('dxccMode', 'FT'), data: null, t: 0, txc: '', pick: store.get('dxccCall', ''), w: Number(store.get('dxccW', '')) || 0 };
-  const DX_BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m'];
+  // « sat » : QSO par satellite (QO-100…), colonne SAT ; le TRX sur une FI QO-100 (case QO-100 cochée) met cette colonne en bleu
+  const DX_BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
   function dxShown() { const p = $('dgDx'); return !!p && FT_MODES.indexOf(mode) >= 0 && (ftDual ? DXS.open : DXS.on); }
   function dxAsk(delay) {
     if (!api || !dxShown()) return;
@@ -6805,7 +6806,7 @@
     const p = $('dgDx');
     if (!p || p.hidden) return;
     const D = DXS.data || { rows: [], qsos: 0, total: 340, txc: '' };
-    const band = curBand(ftDual ? sd() : '');
+    const band = ((b0) => (b0 === '13cm' ? 'sat' : b0))(curBand(ftDual ? sd() : '')); // QO-100 : colonne SAT
     const rows = new Map((D.rows || []).map((r) => [r.p, r]));
     const heard = dxHeard();
     const conf = (D.rows || []).filter((r) => Object.values(r.b).some((v) => v === 2)).length;
@@ -6819,7 +6820,7 @@
     const inTop = new Set(top.map((r) => r.p));
     for (const r of D.rows || []) if (!inTop.has(r.p)) rest.push(Object.assign({ heard: heard.get(r.p) }, r));
     rest.sort((a, b) => a.p.localeCompare(b.p));
-    const bl = (b) => b.replace(/m$/, '');
+    const bl = (b) => (b === 'sat' ? 'SAT' : b.replace(/m$/, ''));
     const cell = (r, b) => { const v = r.b[b] || 0; return '<td class="b ' + (b === band ? 'cur ' : '') + (v === 2 ? 'c' : v === 1 ? 'w' : '') + '">' + (v === 2 ? 'C' : v === 1 ? 'W' : '') + '</td>'; };
     const line = (r) => {
       const ttl = (r.n || '') + (r.calls && r.calls.length ? ' — entendu : ' + r.calls.join(', ') : r.heard && r.heard.calls.length ? ' — entendu : ' + r.heard.calls.join(', ') : '');
@@ -7906,7 +7907,17 @@
       $('dgClearRxB').addEventListener('click', () => { rxCut.B = Date.now(); redrawRx('B'); });
       document.querySelectorAll('#dgTxSide .btn').forEach((b) => b.addEventListener('click', () => setSide(b.dataset.side)));
       // Réglages de la cascade
-      const wfUi = () => { $('wfGain').value = wfCfg.gain; $('wfZero').value = wfCfg.zero; $('wfFlat').checked = wfCfg.flat; $('wfPal').value = wfCfg.pal; $('wfSpd').value = String(wfCfg.spd); };
+      // Valeur de Gain et Zéro affichée à droite du curseur (−20 … +20), mise à jour pendant qu'on le déplace
+      const wfVals = () => {
+        for (const r of $('wfGain').ownerDocument.querySelectorAll('.wf-ctl input[id^="wfGain"], .wf-ctl input[id^="wfZero"]')) {
+          let v = r.nextElementSibling;
+          if (!v || !v.classList.contains('wf-val')) { v = r.ownerDocument.createElement('b'); v.className = 'wf-val'; r.after(v); }
+          const n = Number(r.value) || 0;
+          v.textContent = (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+        }
+      };
+      $('wfGain').ownerDocument.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('.wf-ctl input[type="range"]')) wfVals(); });
+      const wfUi = () => { $('wfGain').value = wfCfg.gain; $('wfZero').value = wfCfg.zero; $('wfFlat').checked = wfCfg.flat; $('wfPal').value = wfCfg.pal; $('wfSpd').value = String(wfCfg.spd); wfVals(); };
       wfUi();
       $('wfGain').addEventListener('input', () => { wfCfg.gain = Number($('wfGain').value); store.set('wfgain', String(wfCfg.gain)); });
       $('wfZero').addEventListener('input', () => { wfCfg.zero = Number($('wfZero').value); store.set('wfzero', String(wfCfg.zero)); });
@@ -7914,7 +7925,7 @@
       $('wfPal').addEventListener('change', () => { wfCfg.pal = $('wfPal').value; PAL = mkPal(PALS[wfCfg.pal]); store.set('wfpal2', wfCfg.pal); });
       $('wfSpd').addEventListener('change', () => { wfCfg.spd = Number($('wfSpd').value) || 2; wf.accN = 0; if (wf.acc) wf.acc.fill(0); store.set('wfspd', String(wfCfg.spd)); });
       // Cascade du VFO-B : mêmes réglages en FT (barre …B) et en RTTY (barre …R)
-      const wfUiB = () => { for (const x of ['B', 'R']) { if (!$('wfGain' + x)) continue; $('wfGain' + x).value = wfCfgB.gain; $('wfZero' + x).value = wfCfgB.zero; $('wfFlat' + x).checked = wfCfgB.flat; $('wfPal' + x).value = wfCfgB.pal; $('wfSpd' + x).value = String(wfCfgB.spd); } };
+      const wfUiB = () => { for (const x of ['B', 'R']) { if (!$('wfGain' + x)) continue; $('wfGain' + x).value = wfCfgB.gain; $('wfZero' + x).value = wfCfgB.zero; $('wfFlat' + x).checked = wfCfgB.flat; $('wfPal' + x).value = wfCfgB.pal; $('wfSpd' + x).value = String(wfCfgB.spd); } wfVals(); };
       const accReset = () => { for (const T of [wfFB, wfB]) { T.accN = 0; if (T.acc) T.acc.fill(0); } };
       for (const x of ['B', 'R']) {
         if (!$('wfGain' + x)) continue;

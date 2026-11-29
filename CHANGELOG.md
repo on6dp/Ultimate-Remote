@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.12** — Page des modes FT : tableau DXCC avec une colonne SAT (QO-100…), poignée d'élargissement bien visible (barre blanche au bord gauche), la place gagnée va à la colonne Pays. Cascade : curseurs Gain et Zéro plus longs, valeur affichée pendant le réglage.
 - **0.44.11** — Dashboard : le bouton ⧉ (modes numériques dans une fenêtre séparée) revient sur la ligne des onglets, à droite de TX CALL (onglets un peu resserrés) — une ligne de gagnée.
 - **0.44.10** — Page des modes (FT, un récepteur) : bande, RX / TX, SYNCHRO, 2 à la fois, Spot cluster et réglages de la cascade sur une seule ligne (curseurs plus courts, listes 🎨 / ⏱). Fiche du carnet : IOTA à ARLHS toujours sur une seule ligne (les cases se resserrent au lieu de passer à la ligne).
 - **0.44.9** — Dashboard : SUIVRE L'OPÉRATEUR en haut, sous PRENDRE LA MAIN ; STATS, taille, FENÊTRE, INSTALLER et HELP à droite de cette 2e ligne (une ligne de gagnée sous les onglets).

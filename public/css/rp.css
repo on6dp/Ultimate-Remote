@@ -761,6 +761,8 @@ input[type='range']:disabled { opacity: .45; }
 .wf-ctl input[type='range'] { width: 110px; }
 .wf-ctl select { font: inherit; font-size: 10.5px; padding: 1px 4px; height: 20px; }
 .wf-ctl .dg-mini { margin-left: auto; }
+/* Valeur du réglage (Gain, Zéro) à droite du curseur, suivie pendant le déplacement */
+.wf-ctl .wf-val { display: inline-block; min-width: 2.8ch; text-align: right; color: #ffe600; font-weight: 800; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .dg-grip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; z-index: 3; touch-action: none;
   background: linear-gradient(to bottom, transparent 3px, rgba(255, 255, 255, .18) 3px, rgba(255, 255, 255, .18) 5px, transparent 5px); }
 .dg-grip:hover { background: linear-gradient(to bottom, transparent 2px, rgba(0, 212, 255, .7) 2px, rgba(0, 212, 255, .7) 6px, transparent 6px); }
@@ -1690,8 +1692,8 @@ td.lg-refc { font-size: 11.5px; max-width: 150px; overflow: hidden; text-overflo
 .ft-dual .dg-cols > .ft-dxcc { border-top: 2px solid #3a7bd5; }
 .ft-dxcc .dg-h { flex-wrap: nowrap; }
 .ft-dxcc .dx-grip { position: absolute; left: -5px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; z-index: 3; }
-.ft-dxcc .dx-grip::after { content: ''; position: absolute; left: 3px; top: 50%; height: 40px; margin-top: -20px; width: 3px; border-radius: 2px; background: #5d6c80; }
-.ft-dxcc .dx-grip:hover::after { background: #3a7bd5; }
+.ft-dxcc .dx-grip::after { content: ''; position: absolute; left: 2px; top: 50%; height: 64px; margin-top: -32px; width: 5px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+.ft-dxcc .dx-grip:hover::after { background: #00d4ff; }
 .ft-dxcc .dg-h b { color: #ffd479; letter-spacing: .5px; }
 .ft-dxcc .dx-lab { display: inline-flex; align-items: center; gap: 6px; color: #ffe600; font-weight: 700; font-size: 11px; letter-spacing: .8px; white-space: nowrap; }
 .ft-dxcc .dg-h select { font-size: 12px; font-weight: 700; padding: 2px 8px; color: #fff; background: var(--v2-bg-darker); border: 1px solid #5d6c80; border-radius: 10px; }
@@ -1705,7 +1707,9 @@ body.digi-popup .ft-dxcc .dx-wrap { max-height: none; }
 .dx-t th:nth-child(2) { text-align: left; }
 .dx-t td { padding: 1px 2px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, .04); }
 .dx-t td.pf { color: #cfe3ff; font-weight: 600; text-align: left; white-space: nowrap; }
-.dx-t td.ct { text-align: left; color: var(--v2-text); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pays : la colonne prend toute la place en plus quand le tableau est élargi (poignée à gauche) ; les bandes gardent leur largeur */
+.dx-t td.ct { text-align: left; color: var(--v2-text); max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-t:not(.col-fixed) th:nth-child(2) { width: 100%; min-width: 90px; }
 .dx-t td.w { color: #1b1b1b; background: #e0b84a; font-weight: 700; }
 .dx-t td.c { color: #08230f; background: #4cc26a; font-weight: 700; }
 .dx-t .cur { box-shadow: inset 1px 0 0 #3a7bd5, inset -1px 0 0 #3a7bd5; }
@@ -3592,7 +3596,10 @@ table.col-fixed td, table.col-fixed th { overflow: hidden; text-overflow: ellips
 .ft-vbar:has(.in-vbar) #dgDial { padding-inline: 5px; font-size: 12.5px; }
 .ft-vbar .wf-ctl.in-vbar { gap: 4px 10px; }
 .ft-vbar .wf-ctl.in-vbar label { gap: 4px; }
-.ft-vbar .wf-ctl.in-vbar input[type='range'] { width: 56px; }
+.ft-vbar .wf-ctl.in-vbar input[type='range'] { width: 56px; min-width: 56px; flex: 1 1 auto; }
+/* Gain / Zéro : curseurs allongés avec la place libre de la ligne (jusqu'à ~160 px), le reste des réglages calé à droite */
+.ft-vbar .wf-ctl.in-vbar { flex: 1 1 auto; justify-content: flex-end; }
+.ft-vbar .wf-ctl.in-vbar label:has(input[type='range']) { flex: 1 1 auto; max-width: 240px; }
 .ft-vbar .wf-ctl.in-vbar select { min-width: 0; font-size: 12px; padding: 3px 5px; }
 /* File d'attente FT (sous les messages Tx1 à Tx7) */
 .ft-queue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 8px; margin: 4px 0; border: 1px solid #3a7bd5; border-radius: 8px; background: rgba(31, 79, 138, .18); font-size: 12px; }

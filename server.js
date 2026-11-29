@@ -4531,7 +4531,8 @@ function onOperator(conn, m) {
       let txc = String(m.txc || '').toUpperCase().slice(0, 15);
       if (!txc || (mine.indexOf(txc) < 0 && !conn.user.admin)) txc = String(txCallFor(conn.user) || '').toUpperCase();
       const want = ['FT8', 'FT4', 'FT2'].indexOf(m.mode) >= 0 ? [m.mode] : ['FT8', 'FT4', 'FT2'];
-      const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m'];
+      // « sat » : QSO par satellite (PROP_MODE SAT : QO-100…), en plus de leur bande — colonne SAT du tableau
+      const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
       // Même carnet, même TX call, même mode : réponse déjà calculée (plusieurs pages ouvertes, chaque QSO)
       const ck = txc + '|' + want.join(',') + '|' + book.rev;
       if (ftDxccCache.k === ck) return send(conn, Object.assign({}, ftDxccCache.v, { calls: mine }));
@@ -4550,6 +4551,7 @@ function onOperator(conn, m) {
         let r = rows.get(d.pfx);
         if (!r) { r = { p: d.pfx, n: d.name, b: {} }; rows.set(d.pfx, r); }
         r.b[b] = Math.max(r.b[b] || 0, conf ? 2 : 1);
+        if (String(q.prop_mode || '').toUpperCase() === 'SAT') r.b.sat = Math.max(r.b.sat || 0, conf ? 2 : 1);
       }
       const v = { t: 'ft_dxcc', txc, mode: want.length === 1 ? want[0] : 'FT', bands: BANDS, rows: Array.from(rows.values()), qsos: n, total: DXCC.entities().length };
       ftDxccCache = { k: ck, v };
