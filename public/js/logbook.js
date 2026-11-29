@@ -52,6 +52,18 @@
   // [champ, programme, exemple, saisie libre (pas de liste téléchargée par le serveur)]
   const REF_KEYS = [['iota', 'IOTA', 'EU-005'], ['wwff_ref', 'WWFF', 'ONFF-0001'], ['pota_ref', 'POTA', 'BE-0001'], ['bota_ref', 'BOTA', 'B/ON-0001'], ['llota_ref', 'LLOTA', 'CE-0001'], ['sota_ref', 'SOTA', 'ON/ON-001'],
     ['dme_ref', 'DME', 'réf. DME', 1], ['dci_ref', 'DCI', 'DCI-TE-021', 1], ['dai_ref', 'DAI', 'réf. DAI', 1], ['arlhs_ref', 'ARLHS', 'BEL-001', 1]];
+  // Diplômes du bouton DIPLÔMES (barre du carnet) et de la liste « Diplôme » du tableau, par groupe (comme Swisslog)
+  const AW_GROUPS = [
+    ['Pays et continents', [['DXCC', 'DXCC (pays)'], ['DXCC_CH', 'DXCC Challenge (bandes-pays, 160 à 6 m sans le 60 m)'], ['WAE', 'WAE (Europe)'], ['WAC', 'WAC (continents)']]],
+    ['Zones et préfixes', [['WAZ', 'WAZ (zones CQ)'], ['ITU', 'ITU (zones UIT)'], ['WPX', 'WPX (préfixes)']]],
+    ['Régions', [['WAS', 'WAS (États US)'], ['CAN', 'CANADAWARD (provinces et territoires VE)'], ['USACA', 'USA-CA (comtés US)']]],
+    ['Références « on the air »', [['IOTA', 'IOTA (îles)'], ['WWFF', 'WWFF (flore et faune)'], ['POTA', 'POTA (parcs)'], ['SOTA', 'SOTA (sommets)'], ['BOTA', 'BOTA (bunkers)'],
+      ['LLOTA', 'LLOTA (lacs)'], ['DME', 'DME (communes espagnoles)'], ['DCI', 'DCI (châteaux italiens)'], ['DAI', 'DAI (abbayes italiennes)'], ['ARLHS', 'ARLHS (phares)']]],
+    ['Locators', [['GRID', 'Locators (carrés de 4 caractères)']]]
+  ];
+  const AW_OPEN = ['WPX', 'IOTA', 'GRID', 'USACA', 'WWFF', 'POTA', 'SOTA', 'BOTA', 'LLOTA', 'DME', 'DCI', 'DAI', 'ARLHS']; // seulement les références contactées
+  const AW_SHORT = { GRID: 'Locators', DXCC_CH: 'DXCC Challenge', USACA: 'USA-CA', CAN: 'CANADAWARD' };
+  const AW_MENU = AW_GROUPS.map(([g, l]) => '<div class="lg-mhd">' + g + '</div>' + l.map(([k, t]) => '<button type="button" role="menuitemradio" aria-checked="false" data-aw="' + k + '">' + t + '</button>').join('')).join('');
   const REF_FULL = { DME: 'DME (communes espagnoles, URE)', DCI: 'DCI (châteaux italiens)', DAI: 'DAI (abbayes italiennes)', ARLHS: 'ARLHS (phares)' };
   const refInput = (k, p, ph, free, my) => '<label class="lg-ref"' + (my ? '' : ' title="' + (free ? 'Référence ' + (REF_FULL[p] || p) + ' du correspondant, à taper (pas de liste)' : 'Référence ' + p + ' du correspondant : tapez le début de la référence ou un morceau du nom, puis choisissez dans la liste') + '"') + '>' + p +
     ' <input name="' + (my ? 'my_' : '') + k + '"' + (free ? '' : ' data-prog="' + p + '"') + (my ? ' data-my="1"' : '') + ' maxlength="80" placeholder="' + ph + '" autocomplete="off"></label>';
@@ -136,6 +148,10 @@
       <button class="btn lg-fclr" type="button" id="lgFclr" hidden title="Retirer tous les filtres de colonne">✕ Filtres</button>
       <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs », et au logbook du PC des Agents LoTW (« Logbook de ce PC ») : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
       <span class="lg-sp"></span>
+      <div class="lg-menu lg-awm">
+        <button class="btn lg-awb" type="button" data-m="aw" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="Diplômes (comme Swisslog) : pays, zones, préfixes, régions, références IOTA / WWFF / POTA / SOTA…, locators — contactés et confirmés, par bande et par mode, pour le TX call choisi">🏆 Diplômes ▾</button>
+        <div class="lg-mlist lg-awl" role="menu" hidden>${AW_MENU}</div>
+      </div>
       <div class="lg-menu">
         <button class="btn" type="button" data-m="sync" aria-haspopup="true" aria-expanded="false">Synchronisation ▾</button>
         <div class="lg-mlist" role="menu" hidden>
@@ -288,6 +304,7 @@
     }));
     document.addEventListener('click', closeMenus);
     root.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { closeMenus(); openSync(b.dataset.s); }));
+    root.querySelectorAll('[data-aw]').forEach((b) => b.addEventListener('click', () => { closeMenus(); awOpen(b.dataset.aw); }));
     root.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => { closeMenus(); openExport(b.dataset.x); }));
     // « Mes QSO » : tous les QSO faits sous mon indicatif personnel (TX call), en ADIF, tout de suite
     root.querySelectorAll('[data-xm]').forEach((b) => b.addEventListener('click', () => { closeMenus(); api.send({ t: 'log_export', fmt: 'adif', callsign: me.call }); }));
@@ -1788,27 +1805,29 @@
   // (LoTW ou QSL papier), en vert si seulement contacté. Clic sur une case : le carnet filtré sur ce pays et cette bande.
   const ST = { on: false, data: null, sort: 'pfx', q: '' };
   const ST_GRP = { C: 'CW', P: 'Phonie', D: 'Numérique' };
+  /** Bouton DIPLÔMES ▾ : le tableau du diplôme choisi (dashboard, onglet Logbooks, et fenêtre du carnet en grand) */
+  function awOpen(k) {
+    statsSetup();
+    const sel = q$('#lgStAw');
+    if (!sel || !ST.show) return;
+    if (k && sel.querySelector('option[value="' + k + '"]')) { sel.value = k; try { localStorage.setItem('rs.lgaward', k); } catch (e) { /* */ } }
+    if (ST.on) ST.ask(); else ST.show(true);
+  }
   function statsSetup() {
-    if (!root || q$('#lgStatBtn')) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn lg-dbtn lg-statb';
-    b.id = 'lgStatBtn';
-    b.textContent = '📊 STATISTIQUES';
-    b.title = 'Diplômes DXCC, WAZ, ITU, WAE, WAC, WAS, WPX, IOTA et locators : contactés et confirmés, par bande et par mode, pour un TX call (à la manière de Swisslog)';
-    b.setAttribute('aria-pressed', 'false');
-    const det = q$('#lgDetails');
-    if (det) det.after(b); else q$('.lg-bar').prepend(b);
-    // Retour au tableau des statistiques après un clic sur une de ses cases (carnet filtré sur ce pays / cette bande)
+    if (!root || FORM || SSBP || q$('#lgStats')) return;
+    const b = q$('.lg-awb'); // bouton DIPLÔMES ▾ (enfoncé pendant le tableau)
+    // Retour au tableau des diplômes après un clic sur une de ses cases (carnet filtré sur ce pays / cette bande)
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'btn lg-dbtn lg-tostat';
     back.id = 'lgToStats';
-    back.textContent = '↩ STATISTIQUES';
-    back.title = 'Revenir au tableau des statistiques';
+    back.textContent = '↩ DIPLÔMES';
+    back.title = 'Revenir au tableau du diplôme';
     back.hidden = true;
-    b.after(back);
+    const det = q$('#lgDetails');
+    if (det) det.after(back); else q$('.lg-bar').prepend(back);
     // Fenêtre du carnet en grand : RETOUR = la fermer et revenir au dashboard
+    if (TAG === 'big') {
     const ret = document.createElement('button');
     ret.type = 'button';
     ret.className = 'btn lg-dbtn lg-ret';
@@ -1816,13 +1835,14 @@
     ret.title = 'Fermer cette fenêtre et revenir au dashboard (le carnet reste dans le dashboard)';
     ret.addEventListener('click', () => { const w = root.ownerDocument.defaultView; try { if (w.opener && !w.opener.closed) w.opener.focus(); } catch (e) { /* */ } w.close(); });
     q$('.lg-bar').appendChild(ret);
+    }
     const box = document.createElement('div');
     box.className = 'lg-stw';
     box.id = 'lgStats';
     box.hidden = true;
     box.innerHTML = '<div class="lg-sth"><button type="button" class="btn lg-dbtn lg-stback" id="lgStBack" title="Revenir au carnet (Échap)">↩ CARNET</button>' +
-      '<label class="lg-txf lg-staw">Diplôme <select id="lgStAw" aria-label="Diplôme" title="DXCC (pays), WAZ (zones CQ), ITU (zones UIT), WAE (pays d’Europe, entités WAE comprises), WAC (continents), WAS (États US, d’après le champ État du QSO), WPX (préfixes), IOTA (îles, d’après la référence IOTA du QSO), locators (carrés de 4 caractères)">' +
-      [['DXCC', 'DXCC (pays)'], ['WAZ', 'WAZ (zones CQ)'], ['ITU', 'ITU (zones UIT)'], ['WAE', 'WAE (Europe)'], ['WAC', 'WAC (continents)'], ['WAS', 'WAS (États US)'], ['WPX', 'WPX (préfixes)'], ['IOTA', 'IOTA (îles)'], ['GRID', 'Locators (carrés)']].map((o) => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></label>' +
+      '<label class="lg-txf lg-staw">Diplôme <select id="lgStAw" aria-label="Diplôme" title="WAS et CANADAWARD d’après le champ État / province du QSO, USA-CA d’après le champ Comté, IOTA, WWFF, POTA, SOTA, BOTA, LLOTA, DME, DCI, DAI et ARLHS d’après les références du QSO (fiche du carnet) ; WAE : pays d’Europe, entités WAE comprises">' +
+      AW_GROUPS.map(([g, l]) => '<optgroup label="' + esc(g) + '">' + l.map((o) => '<option value="' + o[0] + '">' + esc(o[1]) + '</option>').join('') + '</optgroup>').join('') + '</select></label>' +
       '<label class="lg-txf">TX call <select id="lgStTx" aria-label="TX call des statistiques"></select></label>' +
       '<label class="lg-txf">Mode <select id="lgStMode" aria-label="Modes comptés"><option value="">Tous (colonnes par mode)</option><option value="C">CW</option><option value="P">Phonie</option><option value="D">Numérique</option></select></label>' +
       '<label class="lg-txf">Tri <select id="lgStSort" aria-label="Ordre des lignes"><option value="pfx">Référence</option><option value="name">Nom</option><option value="cont">Continent</option><option value="bands">Nombre de bandes</option></select></label>' +
@@ -1839,7 +1859,8 @@
     q$('#lgStAw').addEventListener('change', () => { try { localStorage.setItem('rs.lgaward', q$('#lgStAw').value); } catch (e) { /* */ } ask(); });
     const show = (on) => {
       ST.on = on;
-      b.setAttribute('aria-pressed', String(on));
+      if (b) b.setAttribute('aria-pressed', String(on));
+      root.querySelectorAll('[data-aw]').forEach((x) => x.setAttribute('aria-checked', String(on && x.dataset.aw === q$('#lgStAw').value)));
       box.hidden = !on;
       root.classList.toggle('lg-ston', on); // barre : recherche et filtres du carnet masqués pendant les statistiques
       if (on && q$('#lgToStats')) q$('#lgToStats').hidden = true;
@@ -1850,7 +1871,7 @@
       const stx = api && api.state && api.state();
       if (on) ask(ST.data ? null : filt.txc || (stx && stx.txCall) || stCalls[0] || '');
     };
-    b.addEventListener('click', () => show(!ST.on));
+    ST.show = show;
     headDraw();
     setInterval(headDraw, 1000); // TX call en service ou filtre du carnet changés
     q$('#lgStBack').addEventListener('click', () => show(false));
@@ -1867,7 +1888,7 @@
       const tr = td.closest('tr');
       filt = {};
       if (ST.data && ST.data.txc) filt.txc = ST.data.txc;
-      if (!ST.data || !ST.data.award || ST.data.award === 'DXCC') filt.pfx = tr.dataset.pfx;
+      if (!ST.data || !ST.data.award || ST.data.award === 'DXCC' || ST.data.award === 'DXCC_CH') filt.pfx = tr.dataset.pfx;
       else filt.aw = ST.data.award + ':' + tr.dataset.pfx; // zone, préfixe WPX, île IOTA… (filtre calculé par le serveur)
       if (td.dataset.b && td.dataset.b !== 'SAT') filt.band = td.dataset.b;
       const md = (ST.data && ST.data.mode) || (td.dataset.k && td.dataset.k !== 'AUT' ? td.dataset.k : '');
@@ -1879,7 +1900,22 @@
     back.addEventListener('click', () => { back.hidden = true; show(true); });
     q$('#lgFclr').addEventListener('click', () => { back.hidden = true; });
     // Hauteur : jusqu'en bas de la fenêtre (comme la liste du carnet)
-    const fit = () => { const t = q$('.lg-stt'), sm = q$('.lg-sts'); if (!t || box.hidden) return; const h = Math.max(200, Math.floor(window.innerHeight - t.getBoundingClientRect().top - (sm ? sm.offsetHeight + 8 : 0) - 14)) + 'px'; t.style.height = h; t.style.maxHeight = h; };
+    const fit = () => {
+      const t = q$('.lg-stt'), sm = q$('.lg-sts');
+      if (!t || box.hidden) return;
+      if (TAG !== 'big') {
+        // Dashboard : le cadre des diplômes va jusqu'en bas de l'écran et défile ; le tableau en remplit la hauteur visible,
+        // le récapitulatif (bandes × modes) est juste en dessous (faire défiler le cadre)
+        const avail = Math.max(260, Math.floor(window.innerHeight - box.getBoundingClientRect().top - 14));
+        box.style.height = box.style.maxHeight = avail + 'px';
+        box.style.overflowY = 'auto';
+        const h = Math.max(200, avail - Math.round(t.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop) - 4) + 'px';
+        t.style.height = h; t.style.maxHeight = h;
+        return;
+      }
+      const h = Math.max(200, Math.floor(window.innerHeight - t.getBoundingClientRect().top - (sm ? sm.offsetHeight + 8 : 0) - 14)) + 'px';
+      t.style.height = h; t.style.maxHeight = h;
+    };
     window.addEventListener('resize', fit);
     setInterval(fit, 1000);
     ST.fit = fit;
@@ -1903,8 +1939,9 @@
     void st;
     const call = ST.on ? (ST.data ? ST.data.txc || 'TOUS' : '') : filt.txc || 'GLOBAL';
     const c = call ? String(call).toUpperCase() + ' ' : '';
-    const name = ST.on ? 'LOGBOOK STATISTIQUES' : 'LOGBOOK';
-    const sub = ST.on ? 'diplômes ' + ((ST.data && ST.data.award) || 'DXCC') + ' par bande et par mode' : 'carnet de trafic';
+    const name = ST.on ? 'LOGBOOK DIPLÔMES' : 'LOGBOOK';
+    const aw = (ST.data && ST.data.award) || 'DXCC';
+    const sub = ST.on ? 'diplôme ' + (AW_SHORT[aw] || aw) + ' par bande et par mode' : 'carnet de trafic';
     const hc = doc.getElementById('lgHdCall'), hn = doc.getElementById('lgHdName'), hs = doc.getElementById('lgHdSub');
     if (hc.textContent !== c) hc.textContent = c;
     if (hn.textContent !== name) hn.textContent = name;
@@ -1949,8 +1986,16 @@
     const cols = [];
     for (const b of B) for (const k of mks) cols.push([b, k]);
     const allW = d.rows.filter((r) => Object.keys(r.b).length).length, allC = d.rows.filter((r) => Object.values(r.b).some((x) => x.c)).length;
-    const full = ['WPX', 'IOTA', 'GRID'].indexOf(AW[0]) < 0; // diplômes à liste fermée : « sur N »
-    q$('#lgStSum').innerHTML = '<b>' + esc(d.txc || 'Tous les TX call') + '</b> · ' + esc(AW[0] === 'GRID' ? 'Locators' : AW[0]) + ' · ' + esc(d.mode ? (ST_GRP[d.mode] || d.mode) : 'tous modes') + ' : <b class="w">' + allW + '</b> contactés · <b class="c">' + allC + '</b> confirmés' + (full ? ' sur ' + d.rows.length : '');
+    const full = AW_OPEN.indexOf(AW[0]) < 0; // diplômes à liste fermée : « sur N »
+    root.querySelectorAll('[data-aw]').forEach((x) => x.setAttribute('aria-checked', String(ST.on && x.dataset.aw === AW[0])));
+    // DXCC Challenge : nombre de bandes-pays (un pays compte une fois par bande, de 160 à 6 m sans le 60 m)
+    let slots = '';
+    if (AW[0] === 'DXCC_CH') {
+      let sw = 0, sc = 0;
+      for (const r of d.rows) for (const b of B) { const x = r.b[b]; if (!x || !x.w) continue; sw++; if (x.c) sc++; }
+      slots = ' · bandes-pays : <b class="w">' + sw + '</b> contactées · <b class="c">' + sc + '</b> confirmées';
+    }
+    q$('#lgStSum').innerHTML = '<b>' + esc(d.txc || 'Tous les TX call') + '</b> · ' + esc(AW_SHORT[AW[0]] || AW[0]) + ' · ' + esc(d.mode ? (ST_GRP[d.mode] || d.mode) : 'tous modes') + ' : <b class="w">' + allW + '</b> contactés · <b class="c">' + allC + '</b> confirmés' + (full ? ' sur ' + d.rows.length : '') + slots;
     const bl = (b) => (b === 'SAT' ? 'SAT' : /cm$/.test(b) ? b.replace(/cm$/, ' cm') : b.replace(/m$/, ' m'));
     const first = (i) => (i % mks.length === 0 ? 'lg-stb0' : '');
     q$('#lgStHead').innerHTML = '<tr><th rowspan="2" class="lg-stn">' + esc(AW[2]) + '</th>' + B.map((b) => '<th class="lg-stb lg-stb0" colspan="' + mks.length + '">' + esc(bl(b)) + '</th>').join('') + '</tr>' +

@@ -1448,7 +1448,7 @@ function lgFilter(list, f) {
   const fs = Object.entries(f && typeof f === 'object' ? f : {}).filter(([k, v]) => (LG_COL[k] || k === 'aw') && v != null && v !== '');
   if (!fs.length) return list;
   // « aw » = « DIPLÔME:clé » (case du tableau des statistiques : zone CQ 14, préfixe WPX ON4, île EU-005…)
-  const aw = (q, v) => { const i = String(v).indexOf(':'); const a = String(v).slice(0, i); const d = AWARDS[a] && awardKey(q, a); return !!d && d.k === String(v).slice(i + 1); };
+  const aw = (q, v) => { const i = String(v).indexOf(':'); const a = String(v).slice(0, i); const d = AWARDS[a] && awardKey(q, a); const k = String(v).slice(i + 1); return !!d && [].concat(d).some((x) => x.k === k); };
   return list.filter((q) => fs.every(([k, v]) => (k === 'aw' ? aw(q, v) : lgKey(q, k) === String(v))));
 }
 // ---------------------------------------------------------------- diplômes des statistiques du carnet (façon Swisslog)
@@ -1473,6 +1473,9 @@ const US_STATES = [['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR'
   ['NM', 'New Mexico'], ['NY', 'New York'], ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'], ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'],
   ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'], ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'], ['WI', 'Wisconsin'], ['WY', 'Wyoming']];
 const pad2 = (n) => String(n).padStart(2, '0');
+// Provinces et territoires du Canada (champ ADIF STATE des QSO avec VE)
+const VE_PROVS = [['NL', 'Newfoundland and Labrador'], ['PE', 'Prince Edward Island'], ['NS', 'Nova Scotia'], ['NB', 'New Brunswick'], ['QC', 'Quebec'], ['ON', 'Ontario'], ['MB', 'Manitoba'],
+  ['SK', 'Saskatchewan'], ['AB', 'Alberta'], ['BC', 'British Columbia'], ['NT', 'Northwest Territories'], ['NU', 'Nunavut'], ['YT', 'Yukon']];
 /** Diplômes : libellé, intitulé de la 1re colonne, liste complète (lignes jamais contactées) */
 const AWARDS = {
   DXCC: { label: 'DXCC (pays)', col: 'Pays DXCC', all: () => DXCC.entities().map((e) => ({ k: e.pfx, name: e.name, cont: e.cont })) },
@@ -1483,12 +1486,43 @@ const AWARDS = {
   WAS: { label: 'WAS (États US)', col: 'État US', all: () => US_STATES.map(([k, name]) => ({ k, name, cont: 'NA' })) },
   WPX: { label: 'WPX (préfixes)', col: 'Préfixe WPX', all: () => [] },
   IOTA: { label: 'IOTA (îles)', col: 'Île IOTA', all: () => [] },
-  GRID: { label: 'Locators (carrés)', col: 'Locator', all: () => [] }
+  GRID: { label: 'Locators (carrés)', col: 'Locator', all: () => [] },
+  // Bouton DIPLÔMES (0.44.14) : les diplômes de Swisslog calculables d'après le carnet
+  // DXCC Challenge (ARRL) : bandes-pays de 160 à 6 m, sauf 60 m
+  DXCC_CH: { label: 'DXCC Challenge (bandes-pays)', col: 'Pays DXCC', all: () => DXCC.entities().map((e) => ({ k: e.pfx, name: e.name, cont: e.cont })),
+    bands: ['160m', '80m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m'] },
+  CAN: { label: 'CANADAWARD (provinces et territoires VE)', col: 'Province VE', all: () => VE_PROVS.map(([k, name]) => ({ k, name, cont: 'NA' })) },
+  USACA: { label: 'USA-CA (comtés US)', col: 'Comté US', all: () => [] },
+  WWFF: { label: 'WWFF (flore et faune)', col: 'Réf. WWFF', ref: 'wwff_ref', all: () => [] },
+  POTA: { label: 'POTA (parcs)', col: 'Parc POTA', ref: 'pota_ref', all: () => [] },
+  SOTA: { label: 'SOTA (sommets)', col: 'Sommet SOTA', ref: 'sota_ref', all: () => [] },
+  BOTA: { label: 'BOTA (bunkers)', col: 'Bunker BOTA', ref: 'bota_ref', all: () => [] },
+  LLOTA: { label: 'LLOTA (lacs)', col: 'Lac LLOTA', ref: 'llota_ref', all: () => [] },
+  DME: { label: 'DME (communes espagnoles)', col: 'Réf. DME', ref: 'dme_ref', all: () => [] },
+  DCI: { label: 'DCI (châteaux italiens)', col: 'Réf. DCI', ref: 'dci_ref', all: () => [] },
+  DAI: { label: 'DAI (abbayes italiennes)', col: 'Réf. DAI', ref: 'dai_ref', all: () => [] },
+  ARLHS: { label: 'ARLHS (phares)', col: 'Phare ARLHS', ref: 'arlhs_ref', all: () => [] }
 };
-/** Clé d'un QSO pour un diplôme : { k, name, cont } ou null (QSO qui ne compte pas) */
+// Diplômes à liste ouverte (seulement les références contactées) : pas de « sur N »
+const AWARD_OPEN = ['WPX', 'IOTA', 'GRID', 'USACA', 'WWFF', 'POTA', 'SOTA', 'BOTA', 'LLOTA', 'DME', 'DCI', 'DAI', 'ARLHS'];
+/** Clé(s) d'un QSO pour un diplôme : { k, name, cont }, une liste (plusieurs références POTA, WWFF… dans un QSO) ou null */
 function awardKey(q, award) {
   const call = q.call;
+  const A = AWARDS[award];
+  if (A && A.ref) {
+    // Références « on the air » du correspondant : une ou plusieurs (« ON-00123, ON-00456 » : deux parcs à la fois)
+    const out = [];
+    for (const r0 of String(q[A.ref] || '').toUpperCase().split(/[,;\s]+/)) {
+      const r = r0.trim();
+      if (!r || r.length > 24 || out.some((x) => x.k === r)) continue;
+      let name = '';
+      try { const x = refs.get(award, r); if (x) name = x.name || ''; } catch (e) { /* pas de liste pour ce programme */ }
+      out.push({ k: r, name: name || (DXCC.peek(call) || {}).name || '', cont: (DXCC.peek(call) || {}).cont || '' });
+    }
+    return out.length ? out : null;
+  }
   switch (award) {
+    case 'DXCC_CH':
     case 'DXCC': { const d = DXCC.peekDxcc(call); return d ? { k: d.pfx, name: d.name, cont: d.cont } : null; }
     case 'WAZ': { const z = Number(q.cqz) || (DXCC.peek(call) || {}).cq; return z >= 1 && z <= 40 ? { k: pad2(z), name: 'Zone CQ ' + z } : null; }
     case 'ITU': { const z = Number(q.ituz) || (DXCC.peek(call) || {}).itu; return z >= 1 && z <= 90 ? { k: pad2(z), name: 'Zone UIT ' + z } : null; }
@@ -1504,6 +1538,19 @@ function awardKey(q, award) {
     case 'WPX': { const p = wpxPrefix(call); return p ? { k: p, name: (DXCC.peek(call) || {}).name || '', cont: (DXCC.peek(call) || {}).cont || '' } : null; }
     case 'IOTA': { const r = String(q.iota || '').toUpperCase().trim(); return /^[A-Z]{2}-\d{3}$/.test(r) ? { k: r, name: (DXCC.peek(call) || {}).name || '', cont: r.slice(0, 2) } : null; }
     case 'GRID': { const g = String(q.gridsquare || '').toUpperCase().slice(0, 4); return /^[A-R]{2}\d{2}$/.test(g) ? { k: g, name: (DXCC.peek(call) || {}).name || '', cont: '' } : null; }
+    case 'CAN': {
+      const d = DXCC.peekDxcc(call);
+      if (!d || d.pfx !== 'VE') return null;
+      const x = VE_PROVS.find((y) => y[0] === String(q.state || '').toUpperCase().trim());
+      return x ? { k: x[0], name: x[1], cont: 'NA' } : null;
+    }
+    case 'USACA': {
+      // Champ ADIF CNTY des QSO avec les États-Unis : « MA,MIDDLESEX »
+      const d = DXCC.peekDxcc(call);
+      if (!d || ['K', 'KL', 'KH6'].indexOf(d.pfx) < 0) return null;
+      const c = String(q.cnty || '').toUpperCase().replace(/\s*,\s*/, ',').trim();
+      return /^[A-Z]{2},.+/.test(c) ? { k: c, name: (US_STATES.find((y) => y[0] === c.slice(0, 2)) || [])[1] || '', cont: 'NA' } : null;
+    }
   }
   return null;
 }
@@ -4476,7 +4523,10 @@ function onOperator(conn, m) {
     case 'log_stats': {
       // Statistiques DXCC du carnet (fenêtre du carnet en grand), à la manière de Swisslog : pour un TX call, chaque pays
       // DXCC (entités WAE ramenées à leur pays) × bande, contacté / confirmé (LoTW ou QSL papier), par groupe de modes
-      const txc = String(m.txc || '').toUpperCase();
+      // Membre : seulement les indicatifs de la station et les siens (« Tous » = ceux-là) ; administrateur : tout le carnet
+      const allow = conn.user.admin ? null : logCalls(conn).map((c) => String(c).toUpperCase());
+      let txc = String(m.txc || '').toUpperCase();
+      if (allow && txc && allow.indexOf(txc) < 0) txc = '';
       const want = String(m.mode || '');
       // Diplôme : DXCC (par défaut), WAZ (zones CQ), ITU (zones UIT), WAE, WPX, IOTA, WAC (continents), locators, WAS (États US)
       const award = AWARDS[m.award] ? m.award : 'DXCC';
@@ -4486,19 +4536,22 @@ function onOperator(conn, m) {
       let n = 0;
       for (const q of book.qsos) {
         const sc = String(q.station_callsign || '').toUpperCase();
+        if (allow && allow.indexOf(sc) < 0) continue;
         if (sc) txcs.add(sc);
         if (txc && sc !== txc) continue;
         const md = String(LB.modeName(q) || '').toUpperCase();
         if (md) modes.add(md);
         const g = grp(q);
         if (want && !(want === g || want === md)) continue;
-        const d = awardKey(q, award);
-        if (!d) continue;
+        const dd = awardKey(q, award);
+        if (!dd) continue;
         const b = q.prop_mode === 'SAT' ? 'SAT' : String(q.band || '').toLowerCase();
         if (!b) continue;
+        if (AWARDS[award].bands && AWARDS[award].bands.indexOf(b) < 0) continue; // DXCC Challenge : 160 à 6 m sans le 60 m
         n++;
         bands.add(b);
         const conf = q.lotw_qsl_rcvd === 'Y' || q.qsl_rcvd === 'Y';
+        for (const d of [].concat(dd)) {
         let r = rows.get(d.k);
         if (!r) { r = { pfx: d.k, name: d.name, cont: d.cont || '', n: 0, b: {} }; rows.set(d.k, r); }
         r.n++;
@@ -4514,14 +4567,16 @@ function onOperator(conn, m) {
         else if (g === 'C') set('CW');
         else { if (['FT8', 'FT4', 'FT2', 'RTTY'].indexOf(md) >= 0) set(md); set('DATA'); }
         if (!r.first || String(q.qso_date) < r.first) r.first = String(q.qso_date || '');
+        }
       }
-      // Bandes toujours montrées (HF + 6 m + satellite), plus celles du carnet en dehors de cette liste (2 m, 70 cm…)
-      for (const b of ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'SAT']) bands.add(b);
+      // Bandes toujours montrées (HF + 6 m + satellite), plus celles du carnet en dehors de cette liste (2 m, 70 cm…) ;
+      // DXCC Challenge : seulement ses dix bandes
+      for (const b of AWARDS[award].bands || ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'SAT']) bands.add(b);
       const bl = BORD.filter((b) => bands.has(b)).concat(Array.from(bands).filter((b) => BORD.indexOf(b) < 0).sort());
       // Toute la liste du diplôme, même jamais contactée (cases rouges), comme Swisslog (WPX, IOTA, locators : contactés seulement)
       for (const e of AWARDS[award].all()) if (!rows.has(e.k)) rows.set(e.k, { pfx: e.k, name: e.name, cont: e.cont || '', n: 0, b: {} });
       const mc = ['SSB', 'CW', 'FT8', 'FT4', 'FT2', 'RTTY', 'DATA']; // toujours les mêmes colonnes, dans cet ordre
-      return send(conn, { t: 'log_stats', txc, mode: want, award, awards: Object.keys(AWARDS).map((k) => [k, AWARDS[k].label, AWARDS[k].col]), bands: bl, rows: Array.from(rows.values()), qsos: n,
+      return send(conn, { t: 'log_stats', txc, mode: want, award, awards: Object.keys(AWARDS).map((k) => [k, AWARDS[k].label, AWARDS[k].col, AWARD_OPEN.indexOf(k) >= 0 ? 1 : 0]), bands: bl, rows: Array.from(rows.values()), qsos: n,
         mcols: mc, txcalls: Array.from(txcs).sort(), modes: Array.from(modes).sort(), tag: logTag(m) });
     }
     case 'ft_dxcc': {

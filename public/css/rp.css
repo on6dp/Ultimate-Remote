@@ -4066,3 +4066,8 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .lg-qtab td.no { color: #8a8a8a; }
 /* 0.43.89 — page FT : DT de notre émission en retard (signal parti trop tard) */
 .dg-row span.dg-txlate { color: #ff9f0a !important; font-weight: 800; }
+/* Bouton DIPLÔMES ▾ (barre du carnet, dashboard et carnet en grand) : liste des diplômes par groupe ; enfoncé = tableau affiché */
+.lg-bar .lg-awb[aria-pressed='true'] { background: #ffe600; color: #000 !important; border-color: #ffe600; }
+.lg-mlist.lg-awl { max-height: min(70vh, 620px); overflow-y: auto; min-width: 290px; scrollbar-width: thin; }
+.lg-awl button[aria-checked='true'] { color: #ffe600; background: rgba(255, 230, 0, .1); }
+.lg-awl button[aria-checked='true']::before { content: '✓ '; }
