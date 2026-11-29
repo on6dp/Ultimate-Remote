@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.9** — Dashboard : SUIVRE L'OPÉRATEUR en haut, sous PRENDRE LA MAIN ; STATS, taille, FENÊTRE, INSTALLER et HELP à droite de cette 2e ligne (une ligne de gagnée sous les onglets).
 - **0.44.8** — QO-100 : les stations déjà contactées par le satellite sont en vert barré dans les listes FT et sur la carte de bande (la page cherchait la bande de la FI, 70 cm / 2 m, au lieu de 13 cm).
 - **0.44.7** — Dashboard : un seul TX CALL sur la ligne des onglets (le second, vide, qui pouvait apparaître sous les onglets est supprimé).
 - **0.44.6** — Aide : nouveau pas à pas « l'Agent LoTW — vos QSO sur LoTW et dans le logbook de votre PC (Swisslog, Log4OM…) » (section 14.4 ter), aussi dans le guide et le lisez-moi de l'installateur Windows.
