@@ -1636,6 +1636,7 @@
       '<td><input data-k="host" value="' + esc(u.host || '') + '" placeholder="127.0.0.1" maxlength="100"></td>' +
       '<td><input data-k="port" type="number" min="1" max="65535" value="' + esc(u.port || '') + '" placeholder="2237"></td>' +
       '<td><select data-k="format">' + fmts.map(([v, t]) => '<option value="' + v + '"' + (u.format === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></td>' +
+      '<td><input data-k="calls" value="' + esc(u.calls || '') + '" placeholder="club" maxlength="120" title="TX call dont les QSO partent vers ce logbook : vide = indicatifs du club (' + esc((stCalls.length ? stCalls : ['ON5VL', 'OR0L']).join(', ')) + ') ; une liste (ex. ON6DP OP0P) ; * = tous les indicatifs"></td>' +
       '<td><button type="button" class="lg-clr" data-a="rm" title="Retirer">✕</button></td></tr>';
   }
   function qrzRow(call, has) {
@@ -1699,8 +1700,9 @@
       // UDP
       '<div data-p="udp" class="lg-pp" hidden>' +
       '<p class="lg-note">Chaque QSO enregistré est aussi envoyé en UDP aux logbooks du PC (Swisslog, HRD Logbook, Log4OM, Logger32, DXLab, DXBase, N1MM Logger+…). ' +
-      'Les paquets partent du <b>serveur</b> : avec le serveur Windows sur le PC du club, adresse 127.0.0.1 ; depuis le VPS, il faut une adresse joignable depuis internet (redirection de port).</p>' +
-      '<table class="lg-grid" data-g="udp"><thead><tr><th>Actif</th><th>Nom</th><th>Adresse</th><th>Port</th><th>Format</th><th></th></tr></thead><tbody>' +
+      'Les paquets partent du <b>serveur</b> : avec le serveur Windows sur le PC du club, adresse 127.0.0.1 ; depuis le VPS, il faut une adresse joignable depuis internet (redirection de port). ' +
+      '<b>Indicatifs</b> : TX call dont les QSO partent vers ce logbook — vide = indicatifs du club seulement ; une liste (ex. ON6DP OP0P) ; <b>*</b> = tous.</p>' +
+      '<table class="lg-grid" data-g="udp"><thead><tr><th>Actif</th><th>Nom</th><th>Adresse</th><th>Port</th><th>Format</th><th title="TX call envoyés : vide = indicatifs du club ; liste ; * = tous">Indicatifs</th><th></th></tr></thead><tbody>' +
       (cfg.udp || []).map(udpRow).join('') + '</tbody></table>' +
       '<div class="lg-btns lg-udpp">' + Object.entries(UDP_PRESETS).map(([k, p]) => '<button class="btn" type="button" data-u="' + k + '" title="' + esc(p.tip) + '">+ ' + esc(p.btn) + '</button>').join('') + '</div>' +
       '<p class="lg-note">Un bouton ajoute une ligne avec le port et le format habituels de ce logbook (survolez-le pour le réglage à faire dans le logbook) ; vérifiez-les dans ses réglages. Deux logbooks sur le même PC : des ports différents.</p></div>' +
@@ -1769,7 +1771,7 @@
     out.udp = [];
     f.querySelectorAll('[data-g="udp"] tbody tr').forEach((tr) => {
       const g = (k) => tr.querySelector('[data-k="' + k + '"]');
-      out.udp.push({ enabled: g('enabled').checked, label: g('label').value.trim(), host: g('host').value.trim(), port: Number(g('port').value), format: g('format').value });
+      out.udp.push({ enabled: g('enabled').checked, label: g('label').value.trim(), host: g('host').value.trim(), port: Number(g('port').value), format: g('format').value, calls: g('calls') ? g('calls').value.trim() : '' });
     });
     return out;
   }

@@ -1160,7 +1160,10 @@ body.panel-popup .msgs-row { grid-template-columns: 74px minmax(0, 1fr); }
 
 /* fenêtres Synchronisation / Exporter / Configuration */
 .lg-dlg { width: min(640px, 94vw); }
-.lg-dlg.lg-cfg { width: min(720px, 94vw); }
+.lg-dlg.lg-cfg { width: min(820px, 96vw); }
+/* Onglet UDP : port lisible en entier (12060), colonne Indicatifs */
+.lg-grid[data-g="udp"] input[data-k="port"] { min-width: 68px; }
+.lg-grid[data-g="udp"] input[data-k="calls"] { min-width: 110px; }
 .lg-dlg label { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--v2-text-secondary); }
 .lg-dlg label small { font-size: 10px; color: var(--v2-text-dim); }
 .lg-dlg input { text-transform: none; }

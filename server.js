@@ -1009,7 +1009,9 @@ function setLogCfg(n) {
   if (Array.isArray(n.udp)) {
     logCfg.udp = n.udp.slice(0, 8).map((u) => ({
       enabled: !!u.enabled, host: str(u.host, 100).trim(), port: Math.max(0, Math.min(65535, parseInt(u.port, 10) || 0)),
-      format: ['wsjtx-adif', 'wsjtx-qso', 'n1mm', 'adif'].indexOf(u.format) >= 0 ? u.format : 'wsjtx-adif', label: str(u.label, 40)
+      format: ['wsjtx-adif', 'wsjtx-qso', 'n1mm', 'adif'].indexOf(u.format) >= 0 ? u.format : 'wsjtx-adif', label: str(u.label, 40),
+      // TX call dont les QSO partent vers ce logbook : vide = indicatifs du club ; liste (« ON6DP OP0P ») ; « * » = tous
+      calls: String(u.calls || '').trim() === '*' ? '*' : Array.from(new Set(String(u.calls || '').toUpperCase().split(/[\s,;]+/).filter((c) => /^[A-Z0-9/]{3,15}$/.test(c)))).slice(0, 12).join(' ')
     })).filter((u) => u.host && u.port);
   }
   saveLogCfg();
@@ -4616,11 +4618,12 @@ function onOperator(conn, m) {
         q = book.add(q, conn.user.call);
         if (book.error) send(conn, { t: 'notice', level: 'error', msg: 'ATTENTION : carnet non écrit sur le disque du serveur (' + book.error + ')' });
         journal('log_add', { call: conn.user.call, qso: q.call, band: q.band, mode: q.mode });
-        // QSO fait sous un indicatif personnel : gardé dans le carnet, pas d'envoi automatique vers les comptes du club
-        // (ni UDP vers le logbook du PC du club) ; ses propres logs en ligne seulement si son titulaire l'a demandé
+        // QSO fait sous un indicatif personnel : gardé dans le carnet, pas d'envoi automatique vers les comptes du club ;
+        // ses propres logs en ligne seulement si son titulaire l'a demandé. UDP : par logbook, selon ses « Indicatifs »
+        // (vide = indicatifs du club seulement, comme avant : le logbook du PC du club n'a pas les QSO personnels)
         const club = stationCalls().indexOf(q.station_callsign) >= 0;
         const auto = Object.fromEntries(LOG_SERVICES.map((s) => [s, autoFor(s, q.station_callsign) && !sync.isStopped(s, q.station_callsign)]));
-        sync.auto(q, { udp: club, by: club ? '' : String(q.station_callsign || '') });
+        sync.auto(q, { club, by: club ? '' : String(q.station_callsign || '') });
         // Logbook du PC de l'opérateur (Swisslog, Log4OM…) par son Agent LoTW, même derrière un CGNAT
         try { AGENTS.forward(q, (fmt) => udpPacket(q, fmt)); } catch (e) { console.error('Agent UDP : ' + e.message); }
         if (!club && !LOG_SERVICES.some((s) => auto[s])) send(conn, { t: 'notice', level: 'info', msg: 'QSO enregistré sous ' + q.station_callsign + ' : pas d’envoi vers les logs en ligne du club. Vos propres logs en ligne : Synchronisation ▾ (vos identifiants, envoi automatique possible).' });
