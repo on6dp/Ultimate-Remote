@@ -28,13 +28,13 @@
   <!-- Carte de bande (spots du DX cluster) de la bande du TRX, à gauche -->
   <aside class="cwp-box xbm-box" id="xBm" aria-label="Carte de bande"></aside>
   <main class="cwp-main ssb-main">
+    <!-- En haut (0.44.17, comme la page RTTY) : les deux VFO (TRX à deux VFO) : SPLIT, réception sur l'un, émission sur l'autre -->
+    <section class="cwp-box" id="cwpVfo" hidden></section>
     <section class="cwp-box fc-tx ssb-tx" id="fcTx">
       <button class="btn ptt" id="ptt" type="button" title="Maintenir pour émettre (ou la barre d’espace hors des cases de saisie)">PTT</button>
     </section>
     <!-- Réglages micro du TRX (gain micro, PROC / COMP, MIC EQ, niveau, VOX) : déplacés ici depuis le cadre TX du dashboard -->
     <section class="cwp-box ssb-mic" id="ssMic" hidden aria-label="Micro du TRX"><div class="ssb-mic-h">MICRO DU TRX</div><div class="ssb-mic-b" id="ssMicB"></div></section>
-    <!-- Les deux VFO (TRX à deux VFO) : SPLIT, réception sur l'un, émission sur l'autre -->
-    <section class="cwp-box" id="cwpVfo" hidden></section>
     <section class="cwp-box cwp-ctst">
       <div class="cwp-ctrow">
         <label class="cwp-ctl1"><span class="cwp-ctlab">Contests</span> <select id="ssCtst"><option value="">— pas de contest —</option></select></label>

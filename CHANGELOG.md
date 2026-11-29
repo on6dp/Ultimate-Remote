@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.17** — Pages TRX SSB, CW et FreeDV : les deux cadrans VFO A et B en haut, au-dessus du PTT (et du manipulateur en CW), comme la page RTTY.
 - **0.44.16** — Page FreeDV plus compacte (Émission et Écoute sur la ligne du titre) et les deux cadrans VFO toujours affichés ; page des modes : heure UTC et secondes jamais coupées à gauche de RETOUR.
 - **0.44.15** — Page des modes : Niveau, ALC max et « page Station » (administrateurs) dans leur propre case, avant l'état et l'heure — plus de texte qui se chevauche à gauche de RETOUR.
 - **0.44.14** — Carnet : bouton 🏆 DIPLÔMES ▾ (dashboard, onglet Logbooks, et fenêtre /log.html) avec la liste des diplômes comme Swisslog — DXCC, DXCC Challenge, WAE, WAC, WAZ, ITU, WPX, WAS, CANADAWARD, USA-CA, IOTA, WWFF, POTA, SOTA, BOTA, LLOTA, DME, DCI, DAI, ARLHS, locators — et le tableau par bande et par mode pour le TX call choisi.
