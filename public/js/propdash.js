@@ -1,5 +1,5 @@
 /*
- * propdash.js — onglet « Modes » du dashboard : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
+ * propdash.js — onglet « Propagation » du dashboard (affiché à l'arrivée) : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
  * ou celui de la station du club par défaut ; gardé dans ce navigateur).
  *  - indices solaires et géomagnétiques (SPW.tiles : SFI, Kp, A, rayons X, Bz, vent solaire, protons, échelles NOAA…) ;
  *  - ionosonde la plus proche du locator (KC2G / GIRO) : foF2, MUF 3 000 km, et pour chaque bande HF : F2 à 3 000 km
@@ -186,7 +186,7 @@
     const r = PC.path(L, TO.p, { ssn, ionos: (M && M.rt && M.rt.ionos) || [], now: Date.now() });
     const nowH = new Date().getUTCHours();
     const ymax = Math.max(32, ...r.hours.map((h) => h.muf)) * 1.05;
-    const W = 720, H = 200, Lm = 34, B = 18, T = 6, Rm = 40;
+    const W = 720, H = 180, Lm = 34, B = 18, T = 6, Rm = 40;
     const Xh = (h) => Lm + (h / 23) * (W - Lm - Rm), Yf = (f) => H - B - (f / ymax) * (H - B - T);
     let g = '';
     for (const [b, f] of PBANDS) if (f < ymax) g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Yf(f).toFixed(1) + '" y2="' + Yf(f).toFixed(1) + '" stroke="#2b3b4e" stroke-dasharray="2 3"/><text x="' + (W - Rm + 4) + '" y="' + (Yf(f) + 3).toFixed(1) + '">' + b + '</text>';
@@ -196,7 +196,7 @@
     const line = (k, c, dash) => '<polyline fill="none" stroke="' + c + '" stroke-width="2"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' points="' + r.hours.map((h) => Xh(h.h).toFixed(1) + ',' + Yf(h[k]).toFixed(1)).join(' ') + '"/>';
     g += line('muf', '#3ecf6e') + line('fot', '#00d4ff', '5 3') + line('luf', '#ff5c5c');
     // Grille des bandes : vert = entre LUF et FOT (conseillée), orange = entre FOT et MUF, ou juste sous la LUF
-    let grid = '<table class="pd-hg"><thead><tr><th></th>' + r.hours.map((h) => '<th' + (h.h === nowH ? ' class="now"' : '') + '>' + p2(h.h) + '</th>').join('') + '</tr></thead><tbody>';
+    let grid = '<table class="pd-hg"><colgroup><col class="b"></colgroup><thead><tr><th></th>' + r.hours.map((h) => '<th' + (h.h === nowH ? ' class="now"' : '') + '>' + p2(h.h) + '</th>').join('') + '</tr></thead><tbody>';
     for (const [b, f] of PBANDS) {
       grid += '<tr><td class="b">' + b + '</td>' + r.hours.map((h) => {
         const c = f <= h.fot && f >= h.luf ? 'g' : (f <= h.muf && f > h.fot) || (f < h.luf && f >= h.luf * 0.7 && f <= h.fot) ? 'o' : '';
@@ -244,7 +244,7 @@
       '<tr><td><b>Lever / coucher</b></td><td>↑ ' + utc(m.rise) + ' · ↓ ' + utc(m.set) + ' UTC</td></tr>' +
       '<tr><td><b>Phase</b></td><td>' + Math.round(m.illum * 100) + ' % éclairée, ' + (m.waxing ? 'croissante' : 'décroissante') + '</td></tr>' +
       '<tr><td><b>Distance</b></td><td>' + m.km.toLocaleString('fr-BE') + ' km · déclinaison ' + fr(m.dec, 1) + '°</td></tr>' +
-      '<tr><td><b>Pertes EME</b></td><td>' + [144, 432, 1296].map((f) => f + ' MHz : ' + fr(PC.emeLoss(f, m.km), 1) + ' dB').join(' · ') + '</td></tr>' +
+      '<tr><td><b>Pertes EME</b></td><td>' + [144, 432, 1296].map((f) => f + ' MHz : ' + fr(PC.emeLoss(f, m.km), 1) + ' dB').join('<br>') + '</td></tr>' +
       '<tr><td><b>Par rapport au périgée</b></td><td>+' + fr(PC.emeLoss(144, m.km) - PC.emeLoss(144, ref), 1) + ' dB</td></tr></table>';
   }
   function drawMeteors() {
@@ -264,7 +264,7 @@
     if (built) return;
     built = true;
     root.innerHTML =
-      '<div class="pd-top"><b class="pd-h">Propagation</b>' +
+      '<div class="pd-top">' +
       '<label class="pd-loc" title="Votre locator (QTH) : le soleil, l’ionosonde la plus proche, les bandes ouvertes et les ouvertures entendues sont calculés pour cet endroit. Vide : la station du club.">' +
       '<span>Locator</span><input id="pdGrid" maxlength="6" spellcheck="false" autocomplete="off" placeholder="JO20SM"></label>' +
       '<span class="pd-where" id="pdWhere"></span><span class="pd-sp"></span><span class="pd-upd" id="pdUpd"></span>' +
@@ -322,7 +322,35 @@
       im.addEventListener('load', () => { im.closest('.pd-img').classList.remove('off'); });
     });
     loadImgs();
+    // Cadres en « mur de briques » : chaque cadre prend la hauteur de son contenu, les trous sont comblés
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (!packF) packF = requestAnimationFrame(pack); });
+      ro.observe(root);
+      root.querySelectorAll('.pd-grid > .pd-c').forEach((c) => ro.observe(c));
+    }
     fetch('/img/world-110m.json', { cache: 'force-cache' }).then((r) => r.json()).then((w) => { world = w; draw(); }).catch(() => {});
+  }
+  let packF = 0;
+  function pack() {
+    packF = 0;
+    const gr = root.querySelector('.pd-grid');
+    if (!gr || !gr.offsetParent) return;
+    const cs = getComputedStyle(gr), row = parseFloat(cs.gridAutoRows) || 4, gap = 8;
+    const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+    // Indices : lignes équilibrées (13 cases sur 2 lignes de 7, plutôt que 10 + 3)
+    const t = $('pdTiles');
+    if (t && t.children.length) {
+      const n = t.children.length, w = t.clientWidth - 10;
+      const maxC = Math.max(1, Math.floor((w + 5) / (122 + 5))), rows = Math.ceil(n / maxC);
+      const tc = 'repeat(' + Math.ceil(n / rows) + ', minmax(0, 1fr))';
+      if (t.style.gridTemplateColumns !== tc) t.style.gridTemplateColumns = tc;
+    }
+    gr.querySelectorAll(':scope > .pd-c').forEach((c) => {
+      if (c.classList.contains('pd-w2')) { const gc = cols >= 2 ? 'span 2' : 'auto'; if (c.style.gridColumn !== gc) c.style.gridColumn = gc; }
+      // offsetHeight : en pixels CSS de la page, comme les rangées (getBoundingClientRect compte le zoom AUTO 130 %…)
+      const sp = 'span ' + Math.max(1, Math.ceil((c.offsetHeight + gap) / row));
+      if (c.style.gridRowEnd !== sp) c.style.gridRowEnd = sp;
+    });
   }
   function loadImgs() {
     const q = Math.floor(Date.now() / 900000); // nouvelle image tous les quarts d'heure
@@ -372,6 +400,7 @@
     $('pdMapLeg').innerHTML = [['< 7', '#ff5c5c'], ['7–14', '#f2a33a'], ['14–21', '#f2cf4a'], ['21–28', '#3ecf6e'], ['≥ 28', '#00d4ff']].map((x) => '<span><i style="background:' + x[1] + ';border-radius:50%;width:9px;height:9px"></i>' + x[0] + ' MHz</span>').join('') +
       '<span><i style="background:#00d4ff;height:2px"></i>1 et 2 bonds (3 000 / 6 000 km)</span><span><i style="background:#ffe600"></i>' + esc(g || 'locator') + '</span>';
     drawPath(); drawVhf(); drawMoon(); drawMeteors();
+    if (!packF) packF = requestAnimationFrame(pack);
     // Courbes
     $('pdKp').innerHTML = chart([{ n: 'Kp', c: '#00d4ff', pts: r.kpLine || [] }], { max: 9, h: 140, label: 'Kp temps réel', xlab: (x) => utc(x), zones: [[0, 3, '#3ecf6e'], [3, 5, '#f2a33a'], [5, 9, '#ff5c5c']] });
     $('pdKp7').innerHTML = chart([{ n: 'Kp', c: '#00d4ff', col: kpCol, pts: r.kpDays || [] }], { max: 9, h: 140, bars: true, label: 'Kp 7 jours' });

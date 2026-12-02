@@ -4118,3 +4118,6 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .rs-langm button[aria-checked='true'] { background: rgba(255, 230, 0, .14); }
 .ssb-body .cwp-head .ss-listen-hd .ss-listen { color: #fff; border: 1px solid #fff; background: #0d1622; font-weight: 800; }
 .ssb-body .cwp-head .ss-listen-hd .ss-listen[aria-pressed='true'] { background: linear-gradient(180deg, #1f9d45, #12692c); border-color: #39ff14; }
+/* Ligne des onglets du dashboard : « PROPAGATION » (plus long que « MODES ») tient sur la même ligne que le reste */
+#centerPanel > .ctabs .ctab:not([data-tab='log']):not([data-tab='sync']) { padding-inline: 9px; }
+@media (max-width: 1700px) { #centerPanel > .ctabs .ctab:not([data-tab='log']):not([data-tab='sync']) { padding-inline: 7px; letter-spacing: .4px; } }
