@@ -4913,6 +4913,13 @@ function onOperator(conn, m) {
     }
     case 'cluster_spot': return clusterSpot(conn, m.call, m.khz, m.cmt, m.asTx === true);
     case 'cluster_pick': return clusterPick(conn, String(m.key || ''));
+    case 'pd_where': {
+      // Onglet Propagation, prévision de trajet : position d'un locator, d'un indicatif ou d'un préfixe (cty.dat)
+      const q = String(m.q || '').toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 15);
+      if (/^[A-R]{2}\d{2}([A-X]{2})?$/.test(q)) { const g = DXCC.gridLL(q); return send(conn, { t: 'pd_where', q, la: g.lat, lo: g.lon, n: q, grid: 1 }); }
+      const d = q ? DXCC.peekDxcc(q) : null;
+      return send(conn, d ? { t: 'pd_where', q, la: d.lat, lo: d.lon, n: d.name, p: d.pfx, c: d.cont } : { t: 'pd_where', q, err: 1 });
+    }
     case 'cl_sub': {
       // Page Carte DX : abonnement (on) renouvelé toutes les minutes ; au premier, la liste complète et le carnet
       const was = clSubbed(conn);

@@ -130,11 +130,12 @@
     if (lang === 'fr') return;
     const cur = document.title;
     const base = titleOrig != null && cur === titleDone ? titleOrig : cur;
+    // « Ultimate Remote — Carte DX » : chaque morceau traduit à part (le nom reste)
     const parts = base.split(' — ');
-    const t = tr(parts[0]);
-    if (t == null) return;
+    const tp = parts.map((p) => tr(p));
+    if (tp.every((x) => x == null)) return;
     titleOrig = base;
-    titleDone = [t].concat(parts.slice(1)).join(' — ');
+    titleDone = parts.map((p, i) => (tp[i] == null ? p : tp[i])).join(' — ');
     document.title = titleDone;
   }
   let titleDone = null;

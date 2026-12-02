@@ -168,6 +168,96 @@
     return s + '</svg>';
   }
 
+  // ------------------------------------------------------------------ prévision de trajet, VHF, Lune, étoiles filantes (propcalc.js)
+  const PC = window.RSPROPCALC;
+  // Destinations rapides : un locator typique de chaque région (un préfixe seul donnerait le centre du pays)
+  const QUICK = [['W1', 'FN42', 'Nouvelle-Angleterre (Boston)'], ['W6', 'CM97', 'Californie'], ['PY', 'GG66', 'Brésil (São Paulo)'], ['ZS', 'KG33', 'Afrique du Sud (Johannesburg)'],
+    ['JA', 'PM95', 'Japon (Tokyo)'], ['VK', 'QF22', 'Australie (Melbourne)'], ['ZL', 'RF80', 'Nouvelle-Zélande'], ['UA9', 'NO14', 'Sibérie (Novossibirsk)']];
+  const TO = { q: '', p: null, n: '', err: false };
+  try { TO.q = localStorage.getItem('rs.pd.to') || ''; } catch (e) { /* */ }
+  const askWhere = (q) => { try { if (window.RSHOST) window.RSHOST.api.send({ t: 'pd_where', q }); } catch (e) { /* */ } };
+  const PBANDS = [['80m', 3.65], ['40m', 7.1], ['30m', 10.12], ['20m', 14.2], ['17m', 18.12], ['15m', 21.2], ['12m', 24.94], ['10m', 28.5], ['6m', 50.2]];
+  function drawPath() {
+    const el = $('pdPath'), L = me();
+    if (!el || !PC) return;
+    if (TO.q && TO.err) { el.innerHTML = '<p class="pd-note warn">« ' + esc(TO.q) + ' » : ni locator ni indicatif connu.</p>'; return; }
+    if (!TO.p || !L) return;
+    const ssn = M && M.data && M.data.ssn != null ? M.data.ssn : 80;
+    const r = PC.path(L, TO.p, { ssn, ionos: (M && M.rt && M.rt.ionos) || [], now: Date.now() });
+    const nowH = new Date().getUTCHours();
+    const ymax = Math.max(32, ...r.hours.map((h) => h.muf)) * 1.05;
+    const W = 720, H = 200, Lm = 34, B = 18, T = 6, Rm = 40;
+    const Xh = (h) => Lm + (h / 23) * (W - Lm - Rm), Yf = (f) => H - B - (f / ymax) * (H - B - T);
+    let g = '';
+    for (const [b, f] of PBANDS) if (f < ymax) g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Yf(f).toFixed(1) + '" y2="' + Yf(f).toFixed(1) + '" stroke="#2b3b4e" stroke-dasharray="2 3"/><text x="' + (W - Rm + 4) + '" y="' + (Yf(f) + 3).toFixed(1) + '">' + b + '</text>';
+    for (let h = 0; h <= 23; h += 3) g += '<text x="' + Xh(h).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + p2(h) + '</text>';
+    for (let v = 0; v <= ymax; v += 10) g += '<text x="' + (Lm - 4) + '" y="' + (Yf(v) + 3).toFixed(1) + '" text-anchor="end">' + v + '</text>';
+    g += '<rect x="' + (Xh(nowH) - 4).toFixed(1) + '" y="' + T + '" width="8" height="' + (H - B - T) + '" fill="#ffe600" opacity=".12"/>';
+    const line = (k, c, dash) => '<polyline fill="none" stroke="' + c + '" stroke-width="2"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' points="' + r.hours.map((h) => Xh(h.h).toFixed(1) + ',' + Yf(h[k]).toFixed(1)).join(' ') + '"/>';
+    g += line('muf', '#3ecf6e') + line('fot', '#00d4ff', '5 3') + line('luf', '#ff5c5c');
+    // Grille des bandes : vert = entre LUF et FOT (conseillée), orange = entre FOT et MUF, ou juste sous la LUF
+    let grid = '<table class="pd-hg"><thead><tr><th></th>' + r.hours.map((h) => '<th' + (h.h === nowH ? ' class="now"' : '') + '>' + p2(h.h) + '</th>').join('') + '</tr></thead><tbody>';
+    for (const [b, f] of PBANDS) {
+      grid += '<tr><td class="b">' + b + '</td>' + r.hours.map((h) => {
+        const c = f <= h.fot && f >= h.luf ? 'g' : (f <= h.muf && f > h.fot) || (f < h.luf && f >= h.luf * 0.7 && f <= h.fot) ? 'o' : '';
+        return '<td class="' + c + (h.h === nowH ? ' now' : '') + '" title="' + b + ' à ' + p2(h.h) + ' h UTC : MUF ' + fr(h.muf, 1) + ' · FOT ' + fr(h.fot, 1) + ' · LUF ' + fr(h.luf, 1) + ' MHz"></td>';
+      }).join('') + '</tr>';
+    }
+    grid += '</tbody></table>';
+    const cal = r.cal.filter((c) => c.src).map((c) => c.src.n);
+    el.innerHTML = '<p class="pd-pi"><b>' + esc(myGrid()) + ' → <span>' + esc(TO.n || TO.q) + '</span>' + esc(TO.x || '') + '</b> · ' + r.D.toLocaleString('fr-BE') + ' km · azimut <b>' + r.az + '°</b> (long : ' + r.lp + '°) · ' + r.hops + ' bond' + (r.hops > 1 ? 's' : '') + ' F2 · soleil ici ↑ ' + utc(r.sunA.rise) + ' ↓ ' + utc(r.sunA.set) + ', là-bas ↑ ' + utc(r.sunB.rise) + ' ↓ ' + utc(r.sunB.set) + ' UTC</p>' +
+      '<div class="pd-pw"><svg viewBox="0 0 ' + W + ' ' + H + '" class="pd-ch" role="img" aria-label="MUF, FOT et LUF du trajet heure par heure">' + g + '</svg>' + grid + '</div>' +
+      '<div class="pd-leg"><span><i style="background:#3ecf6e"></i>MUF</span><span><i style="background:#00d4ff"></i>FOT (85 % de la MUF)</span><span><i style="background:#ff5c5c"></i>LUF estimée</span><span><i style="background:#2fae5f;height:9px;width:9px;border-radius:2px"></i>bande conseillée</span><span><i style="background:#b9832c;height:9px;width:9px;border-radius:2px"></i>possible</span></div>' +
+      '<p class="pd-note">Estimation : nombre de taches ' + fr(ssn) + (cal.length ? ', calée sur l’ionosonde de ' + esc(cal.join(' / ')) : ', sans ionosonde proche des points de réflexion') + '. Heures UTC d’aujourd’hui ; la colonne jaune est l’heure actuelle.</p>';
+  }
+  const VB = [['6m', 50000, 54000], ['4m', 70000, 71000], ['2m', 144000, 148000], ['70cm', 430000, 440000], ['23cm', 1240000, 1300000]];
+  function drawVhf() {
+    const el = $('pdVhfNear'), L = me(), now = Date.now();
+    if (!el || !PC) return;
+    if (!L) { el.innerHTML = '<p class="pd-note">Locator ?</p>'; return; }
+    const rows = [], cnt = {};
+    for (const s of SPOTS.values()) {
+      if (now - s.at > 60 * 60000) continue;
+      const vb = VB.find((b) => s.f >= b[1] && s.f <= b[2]);
+      if (!vb) continue;
+      const v = PC.vhfInfo(s.cmt);
+      const de = v.de ? PC.gridLL(v.de) : s.dla != null ? { lat: s.dla, lon: s.dlo } : null;
+      const dx = v.dx ? PC.gridLL(v.dx) : s.la != null ? { lat: s.la, lon: s.lo } : null;
+      if (!((de && PC.dist(L, de) < 1200) || (dx && PC.dist(L, dx) < 1200))) continue;
+      const km = de && dx ? Math.round(PC.dist(de, dx)) : null;
+      const how = v.how || (km == null ? '' : vb[0] === '6m' || vb[0] === '4m' ? (km > 500 && km < 2400 ? 'ES ?' : km >= 2400 ? 'F2 / ES ?' : '') : km > 700 ? 'TROPO ?' : '');
+      cnt[vb[0]] = (cnt[vb[0]] || 0) + 1;
+      rows.push({ s, b: vb[0], km, how, de: v.de, dx: v.dx });
+    }
+    rows.sort((a, b) => b.s.at - a.s.at);
+    el.innerHTML = '<div class="pd-vc">' + VB.map((b) => '<span class="pd-s ' + (cnt[b[0]] ? 'g' : '') + '"><b>' + b[0] + '</b> ' + (cnt[b[0]] || 0) + '</span>').join('') + '</div>' +
+      (rows.length ? '<table class="pd-vt pd-vl"><thead><tr><th>UTC</th><th>Bande</th><th>DX</th><th>Spotter</th><th>Distance</th><th>Mode</th><th>Commentaire</th></tr></thead><tbody>' +
+        rows.slice(0, 12).map((x) => '<tr><td>' + utc(x.s.at) + '</td><td><b>' + x.b + '</b></td><td><b>' + esc(x.s.call) + '</b>' + (x.dx ? ' <small>' + esc(x.dx) + '</small>' : '') + '</td><td>' + esc(x.s.de) + (x.de ? ' <small>' + esc(x.de) + '</small>' : '') + '</td>' +
+          '<td>' + (x.km != null ? x.km.toLocaleString('fr-BE') + ' km' : '—') + '</td><td>' + esc(x.how || '—') + '</td><td class="cm">' + esc(x.s.cmt) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="pd-note">Aucun spot VHF / UHF près de chez vous dans la dernière heure.</p>');
+  }
+  function drawMoon() {
+    const el = $('pdMoon'), L = me();
+    if (!el || !PC || !L) return;
+    const m = PC.moon(L, Date.now()), ref = 356500; // périgée moyen
+    el.innerHTML = '<table class="pd-vt"><tr><td><b>Position</b></td><td>' + (m.alt > 0 ? '<span class="pd-s g">Visible</span> ' : '<span class="pd-s">Sous l’horizon</span> ') + 'azimut ' + Math.round(m.az) + '° · hauteur ' + fr(m.alt, 1) + '°</td></tr>' +
+      '<tr><td><b>Lever / coucher</b></td><td>↑ ' + utc(m.rise) + ' · ↓ ' + utc(m.set) + ' UTC</td></tr>' +
+      '<tr><td><b>Phase</b></td><td>' + Math.round(m.illum * 100) + ' % éclairée, ' + (m.waxing ? 'croissante' : 'décroissante') + '</td></tr>' +
+      '<tr><td><b>Distance</b></td><td>' + m.km.toLocaleString('fr-BE') + ' km · déclinaison ' + fr(m.dec, 1) + '°</td></tr>' +
+      '<tr><td><b>Pertes EME</b></td><td>' + [144, 432, 1296].map((f) => f + ' MHz : ' + fr(PC.emeLoss(f, m.km), 1) + ' dB').join(' · ') + '</td></tr>' +
+      '<tr><td><b>Par rapport au périgée</b></td><td>+' + fr(PC.emeLoss(144, m.km) - PC.emeLoss(144, ref), 1) + ' dB</td></tr></table>';
+  }
+  function drawMeteors() {
+    const el = $('pdMet');
+    if (!el || !PC) return;
+    const now = Date.now();
+    el.innerHTML = '<table class="pd-vt">' + PC.showers(now).map((x) => {
+      const dd = Math.round((x.peak - now) / 864e5);
+      return '<tr><td><b>' + esc(x.name) + '</b>' + (x.active ? ' <span class="pd-s g">actif</span>' : '') + '</td><td>pic ' + p2(new Date(x.peak).getUTCDate()) + '/' + p2(new Date(x.peak).getUTCMonth() + 1) +
+        (dd > 0 ? ' (dans ' + dd + ' j)' : dd === 0 ? ' (aujourd’hui)' : '') + '</td><td>ZHR ' + x.zhr + '</td></tr>';
+    }).join('') + '</table><p class="pd-note">Meilleur après minuit, le matin, et près du pic ; en MSK144 sur 6 m et 2 m. Hors essaim : météores sporadiques, surtout le matin.</p>';
+  }
+
   // ------------------------------------------------------------------ rendu
   let built = false;
   function build() {
@@ -183,6 +273,14 @@
       '<section class="pd-c pd-tiles" id="pdTiles"></section>' +
       '<section class="pd-c pd-w2"><h3>Bandes HF depuis votre locator</h3><div id="pdBands"></div></section>' +
       '<section class="pd-c pd-w2"><h3>Carte : nuit, ligne grise, MUF des ionosondes <small>MHz, bond de 3 000 km</small></h3><div id="pdMap"></div><div class="pd-leg" id="pdMapLeg"></div></section>' +
+      '<section class="pd-c pd-w2"><h3>Prévision de trajet HF <small>heure par heure, depuis votre locator</small></h3>' +
+      '<div class="pd-to"><label class="pd-loc"><span>Vers</span><input id="pdTo" maxlength="12" spellcheck="false" autocomplete="off" placeholder="Locator, indicatif ou préfixe"></label>' +
+      '<span class="pd-qk" id="pdQk">' + QUICK.map((q) => '<button type="button" data-q="' + q[1] + '" title="' + esc(q[2] + ' : ' + q[1]) + '">' + q[0] + '</button>').join('') + '</span></div>' +
+      '<div id="pdPath"><p class="pd-note">Tapez un locator (FN42, PM95…), un indicatif ou un préfixe (W, VK, ZS…) : la MUF du trajet et les bandes qui passent, pour chaque heure UTC d’aujourd’hui.</p></div></section>' +
+      '<section class="pd-c pd-w2"><h3>VHF près de chez vous <small>spots de la dernière heure, à moins de 1 200 km</small></h3><div id="pdVhfNear"></div>' +
+      '<p class="pd-note">Ailleurs : <a href="https://www.dxinfocentre.com/tropo_eur.html" target="_blank" rel="noopener">prévision tropo de William Hepburn ↗</a> · <a href="https://www.dxmaps.com/spots/mapg.php?Lan=F&Frec=50&ML=M&Map=EU" target="_blank" rel="noopener">carte des liaisons DXMaps (EA6VQ) ↗</a></p></section>' +
+      '<section class="pd-c"><h3>Lune <small>EME, depuis votre locator</small></h3><div id="pdMoon"></div></section>' +
+      '<section class="pd-c"><h3>Étoiles filantes <small>meteor scatter</small></h3><div id="pdMet"></div></section>' +
       '<section class="pd-c"><h3>Kp, les dernières heures</h3><div id="pdKp"></div></section>' +
       '<section class="pd-c"><h3>Kp sur 7 jours</h3><div id="pdKp7"></div></section>' +
       '<section class="pd-c"><h3>Flux solaire et taches <small>par jour</small></h3><div id="pdSfi"></div></section>' +
@@ -204,6 +302,21 @@
       inp.classList.toggle('bad', !!v && !GRID_RE.test(v));
       if (!v || GRID_RE.test(v)) { grid = v; try { localStorage.setItem('rs.pd.grid', v); } catch (e) { /* */ } draw(); }
     });
+    const to = $('pdTo');
+    to.value = TO.q;
+    let tt = 0;
+    const setTo = (q) => {
+      TO.q = q; TO.p = null; TO.n = ''; TO.x = ''; TO.err = false;
+      try { localStorage.setItem('rs.pd.to', q); } catch (e) { /* */ }
+      if (q) askWhere(q); else $('pdPath').innerHTML = '';
+    };
+    to.addEventListener('input', () => {
+      const v = to.value.toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 12);
+      if (v !== to.value) to.value = v;
+      clearTimeout(tt); tt = setTimeout(() => setTo(v), 500);
+    });
+    $('pdQk').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { to.value = b.dataset.q; setTo(b.dataset.q); } });
+    if (TO.q) setTimeout(() => askWhere(TO.q), 500);
     root.querySelectorAll('img[data-src]').forEach((im) => {
       im.addEventListener('error', () => { im.closest('.pd-img').classList.add('off'); });
       im.addEventListener('load', () => { im.closest('.pd-img').classList.remove('off'); });
@@ -258,6 +371,7 @@
     $('pdMap').innerHTML = mapSvg();
     $('pdMapLeg').innerHTML = [['< 7', '#ff5c5c'], ['7–14', '#f2a33a'], ['14–21', '#f2cf4a'], ['21–28', '#3ecf6e'], ['≥ 28', '#00d4ff']].map((x) => '<span><i style="background:' + x[1] + ';border-radius:50%;width:9px;height:9px"></i>' + x[0] + ' MHz</span>').join('') +
       '<span><i style="background:#00d4ff;height:2px"></i>1 et 2 bonds (3 000 / 6 000 km)</span><span><i style="background:#ffe600"></i>' + esc(g || 'locator') + '</span>';
+    drawPath(); drawVhf(); drawMoon(); drawMeteors();
     // Courbes
     $('pdKp').innerHTML = chart([{ n: 'Kp', c: '#00d4ff', pts: r.kpLine || [] }], { max: 9, h: 140, label: 'Kp temps réel', xlab: (x) => utc(x), zones: [[0, 3, '#3ecf6e'], [3, 5, '#f2a33a'], [5, 9, '#ff5c5c']] });
     $('pdKp7').innerHTML = chart([{ n: 'Kp', c: '#00d4ff', col: kpCol, pts: r.kpDays || [] }], { max: 9, h: 140, bars: true, label: 'Kp 7 jours' });
@@ -283,11 +397,17 @@
     spots(m) {
       if (m.t === 'cl_all') SPOTS.clear();
       for (const s of m.list || []) if (s && s.call && !s.x) SPOTS.set(s.call + '|' + s.f, s);
-      const lim = Date.now() - 35 * 60000;
+      const lim = Date.now() - 65 * 60000; // 30 min pour les ouvertures HF, 1 h pour la VHF
       for (const [k, s] of SPOTS) if (s.at < lim) SPOTS.delete(k);
       later();
     },
     visible,
+    where(m) {
+      if (!m || m.q !== TO.q) return;
+      const qk = QUICK.find((x) => x[1] === m.q);
+      if (m.err) { TO.err = true; TO.p = null; } else { TO.p = { lat: m.la, lon: m.lo }; TO.n = qk ? qk[2] : m.grid ? m.q : m.n; TO.x = qk ? ' (' + m.q + ')' : !m.grid && m.p ? ' (' + m.p + ')' : ''; }
+      drawPath();
+    },
     shown() { if (M) draw(); loadImgs(); }
   };
 })();

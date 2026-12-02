@@ -90,3 +90,50 @@ Bruit de fond	Noise floor	Ruisvloer	Grundrauschen	Ruido de fondo	Rumore di fondo
 Facteur M(3000)F2	M(3000)F2 factor	M(3000)F2-factor	M(3000)F2-Faktor	Factor M(3000)F2	Fattore M(3000)F2
 Ouvertures : en attente des spots du DX cluster.	Openings: waiting for DX cluster spots.	Openingen: wachten op DX-clusterspots.	Öffnungen: warte auf DX-Cluster-Spots.	Aperturas: esperando spots del DX cluster.	Aperture: in attesa degli spot del DX cluster.
 Image indisponible pour l’instant : clic pour la voir chez la source.	Image unavailable for now: click to see it at the source.	Afbeelding nu niet beschikbaar: klik om ze bij de bron te zien.	Bild zurzeit nicht verfügbar: Klick zeigt es bei der Quelle.	Imagen no disponible por ahora: clic para verla en la fuente.	Immagine non disponibile per ora: clic per vederla alla fonte.
+# Propagation : trajet HF, VHF, Lune, étoiles filantes, 0.44.31
+Prévision de trajet HF	HF path forecast	HF-padvoorspelling	KW-Streckenprognose	Previsión de trayecto HF	Previsione di percorso HF
+heure par heure, depuis votre locator	hour by hour, from your locator	uur per uur, vanaf uw locator	Stunde für Stunde, ab Ihrem Locator	hora por hora, desde su locator	ora per ora, dal vostro locatore
+Vers	To	Naar	Nach	Hacia	Verso
+Locator, indicatif ou préfixe	Locator, callsign or prefix	Locator, roepnaam of prefix	Locator, Rufzeichen oder Präfix	Locator, indicativo o prefijo	Locatore, nominativo o prefisso
+Tapez un locator (FN42, PM95…), un indicatif ou un préfixe (W, VK, ZS…) : la MUF du trajet et les bandes qui passent, pour chaque heure UTC d’aujourd’hui.	Type a locator (FN42, PM95…), a callsign or a prefix (W, VK, ZS…): the path MUF and the bands that get through, for each UTC hour today.	Typ een locator (FN42, PM95…), een roepnaam of een prefix (W, VK, ZS…): de MUF van het pad en de banden die doorkomen, voor elk UTC-uur van vandaag.	Geben Sie einen Locator (FN42, PM95…), ein Rufzeichen oder ein Präfix (W, VK, ZS…) ein: die MUF der Strecke und die offenen Bänder, für jede UTC-Stunde von heute.	Escriba un locator (FN42, PM95…), un indicativo o un prefijo (W, VK, ZS…): la MUF del trayecto y las bandas que pasan, para cada hora UTC de hoy.	Digitate un locatore (FN42, PM95…), un nominativo o un prefisso (W, VK, ZS…): la MUF del percorso e le bande aperte, per ogni ora UTC di oggi.
+Nouvelle-Angleterre (Boston)	New England (Boston)	New England (Boston)	Neuengland (Boston)	Nueva Inglaterra (Boston)	Nuova Inghilterra (Boston)
+Californie	California	Californië	Kalifornien	California	California
+Brésil (São Paulo)	Brazil (São Paulo)	Brazilië (São Paulo)	Brasilien (São Paulo)	Brasil (São Paulo)	Brasile (San Paolo)
+Afrique du Sud (Johannesburg)	South Africa (Johannesburg)	Zuid-Afrika (Johannesburg)	Südafrika (Johannesburg)	Sudáfrica (Johannesburgo)	Sudafrica (Johannesburg)
+Japon (Tokyo)	Japan (Tokyo)	Japan (Tokio)	Japan (Tokio)	Japón (Tokio)	Giappone (Tokyo)
+Australie (Melbourne)	Australia (Melbourne)	Australië (Melbourne)	Australien (Melbourne)	Australia (Melbourne)	Australia (Melbourne)
+Nouvelle-Zélande	New Zealand	Nieuw-Zeeland	Neuseeland	Nueva Zelanda	Nuova Zelanda
+Sibérie (Novossibirsk)	Siberia (Novosibirsk)	Siberië (Novosibirsk)	Sibirien (Nowosibirsk)	Siberia (Novosibirsk)	Siberia (Novosibirsk)
+FOT (85 % de la MUF)	FOT (85% of the MUF)	FOT (85 % van de MUF)	FOT (85 % der MUF)	FOT (85 % de la MUF)	FOT (85 % della MUF)
+LUF estimée	Estimated LUF	Geschatte LUF	Geschätzte LUF	LUF estimada	LUF stimata
+bande conseillée	recommended band	aanbevolen band	empfohlenes Band	banda recomendada	banda consigliata
+possible	possible	mogelijk	möglich	posible	possibile
+VHF près de chez vous	VHF near you	VHF bij u in de buurt	UKW in Ihrer Nähe	VHF cerca de usted	VHF vicino a voi
+spots de la dernière heure, à moins de 1 200 km	spots from the last hour, within 1,200 km	spots van het laatste uur, binnen 1 200 km	Spots der letzten Stunde, im Umkreis von 1 200 km	spots de la última hora, a menos de 1 200 km	spot dell’ultima ora, entro 1 200 km
+Ailleurs	Elsewhere	Elders	Anderswo	En otros sitios	Altrove
+prévision tropo de William Hepburn	William Hepburn’s tropo forecast	tropovoorspelling van William Hepburn	Tropo-Prognose von William Hepburn	previsión tropo de William Hepburn	previsione tropo di William Hepburn
+carte des liaisons DXMaps (EA6VQ)	DXMaps contact map (EA6VQ)	DXMaps-verbindingenkaart (EA6VQ)	DXMaps-Verbindungskarte (EA6VQ)	mapa de enlaces DXMaps (EA6VQ)	mappa dei collegamenti DXMaps (EA6VQ)
+Aucun spot VHF / UHF près de chez vous dans la dernière heure.	No VHF / UHF spots near you in the last hour.	Geen VHF- / UHF-spots bij u in de buurt in het laatste uur.	Keine UKW- / UHF-Spots in Ihrer Nähe in der letzten Stunde.	Ningún spot VHF / UHF cerca de usted en la última hora.	Nessuno spot VHF / UHF vicino a voi nell’ultima ora.
+Lune	Moon	Maan	Mond	Luna	Luna
+EME, depuis votre locator	EME, from your locator	EME, vanaf uw locator	EME, ab Ihrem Locator	EME, desde su locator	EME, dal vostro locatore
+Étoiles filantes	Meteor showers	Meteorenzwermen	Meteorströme	Lluvias de meteoros	Sciami meteorici
+Position	Position	Positie	Position	Posición	Posizione
+Visible	Visible	Zichtbaar	Sichtbar	Visible	Visibile
+Sous l’horizon	Below the horizon	Onder de horizon	Unter dem Horizont	Bajo el horizonte	Sotto l’orizzonte
+Lever / coucher	Rise / set	Opkomst / ondergang	Aufgang / Untergang	Salida / puesta	Sorgere / tramonto
+Phase	Phase	Fase	Phase	Fase	Fase
+Pertes EME	EME path loss	EME-padverlies	EME-Pfaddämpfung	Pérdidas EME	Perdite EME
+Par rapport au périgée	Compared with perigee	Ten opzichte van het perigeum	Gegenüber dem Perigäum	Respecto al perigeo	Rispetto al perigeo
+actif	active	actief	aktiv	activo	attivo
+Meilleur après minuit, le matin, et près du pic ; en MSK144 sur 6 m et 2 m. Hors essaim : météores sporadiques, surtout le matin.	Best after midnight, in the morning, and near the peak; MSK144 on 6 m and 2 m. Outside showers: sporadic meteors, mostly in the morning.	Best na middernacht, ’s ochtends en rond het maximum; MSK144 op 6 m en 2 m. Buiten zwermen: sporadische meteoren, vooral ’s ochtends.	Am besten nach Mitternacht, morgens und um das Maximum; MSK144 auf 6 m und 2 m. Außerhalb der Ströme: sporadische Meteore, vor allem morgens.	Mejor después de medianoche, por la mañana y cerca del pico; MSK144 en 6 m y 2 m. Fuera de las lluvias: meteoros esporádicos, sobre todo por la mañana.	Meglio dopo mezzanotte, al mattino e vicino al picco; MSK144 su 6 m e 2 m. Fuori dagli sciami: meteore sporadiche, soprattutto al mattino.
+Quadrantides	Quadrantids	Quadrantiden	Quadrantiden	Cuadrántidas	Quadrantidi
+Lyrides	Lyrids	Lyriden	Lyriden	Líridas	Liridi
+Êta Aquarides	Eta Aquariids	Eta Aquariiden	Eta-Aquariiden	Eta Acuáridas	Eta Aquaridi
+Arietides (de jour)	Daytime Arietids	Arietiden (overdag)	Arietiden (Tag)	Ariétidas (diurnas)	Arietidi (diurne)
+Delta Aquarides Sud	Southern Delta Aquariids	Zuidelijke Delta Aquariiden	Südliche Delta-Aquariiden	Delta Acuáridas del Sur	Delta Aquaridi Australi
+Perséides	Perseids	Perseïden	Perseiden	Perseidas	Perseidi
+Draconides	Draconids	Draconiden	Draconiden	Dracónidas	Draconidi
+Orionides	Orionids	Orioniden	Orioniden	Oriónidas	Orionidi
+Léonides	Leonids	Leoniden	Leoniden	Leónidas	Leonidi
+Géminides	Geminids	Geminiden	Geminiden	Gemínidas	Geminidi
+Ursides	Ursids	Ursiden	Ursiden	Úrsidas	Ursidi

@@ -2271,6 +2271,7 @@
       // Propagation : bandeau de la barre Step / Bandes (le message suit aussi son chemin vers les autres pages)
       if (m.t === 'prop') { window.RSPROP = m; if (window.SPW) SPW.strip($('spw'), m); if (window.RSPROPD) RSPROPD.prop(m); }
       if ((m.t === 'cl_all' || m.t === 'cl_add') && window.RSPROPD) RSPROPD.spots(m);
+      if (m.t === 'pd_where' && window.RSPROPD) RSPROPD.where(m);
       if (DG() && DG().onMessage(m)) return;
       if (m.t === 'hello') {
         me = m;
@@ -2797,9 +2798,8 @@
   render();
   try { $('loginCall').value = localStorage.getItem('rs.call') || ''; } catch (e) {}
   fetch('/api/info').then((r) => r.json()).then((i) => {
-    // Titre : indicatif(s) de la station puis nom, ex. « ON5VL / OR0L  Remote Station UBA-LGE »
-    const full = (i.stationCall ? i.stationCall + '  ' : '') + (i.brand || 'Ultimate Remote');
-    document.title = full;
+    // Titre de l'onglet : le nom seul, « Ultimate Remote »
+    document.title = i.brand || 'Ultimate Remote';
     // Version du serveur, visible au survol du titre et dans le bouton HELP
     const brand = i.brand || 'Ultimate Remote';
     if (i.version) { $('clubName').title = brand + ' v' + i.version + (i.clubName ? ' · ' + i.clubName : ''); $('helpBtn').title = 'Mode d’emploi · ' + brand + ' v' + i.version; }

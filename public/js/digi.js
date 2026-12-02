@@ -1049,7 +1049,7 @@
     if ($('dgHdName').textContent !== hd[0]) { $('dgHdName').textContent = hd[0]; $('dgHdSub').textContent = hd[1]; }
     const hh = h.offsetHeight + 8 + 'px';
     if (document.body.style.getPropertyValue('--dg-hd') !== hh && h.offsetHeight) document.body.style.setProperty('--dg-hd', hh);
-    const t = (call ? call + ' - ' : '') + hd[0] + ' — Ultimate Remote';
+    const t = 'Ultimate Remote — ' + (call ? call + ' - ' : '') + hd[0];
     if (document.title !== t) document.title = t;
   }
   let lastModeTab = 'ftx';

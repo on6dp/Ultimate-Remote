@@ -66,7 +66,7 @@
   // La fenêtre (about:blank, même origine) est préparée par le DOM : feuilles de style, titre, surveillance du dashboard
   function skeleton(win, key) {
     const doc = win.document;
-    doc.title = (NAMES[key] || key) + ' — Ultimate Remote';
+    doc.title = 'Ultimate Remote — ' + (NAMES[key] || key);
     if (!doc.body) doc.documentElement.appendChild(doc.createElement('body'));
     doc.body.textContent = '';
     doc.body.className = 'panel-popup';
