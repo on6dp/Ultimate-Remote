@@ -33,6 +33,8 @@ const DEFAULTS = {
   listen: '127.0.0.1',
   port: 9000,
   clubName: 'Remote Station',
+  // Nom affiché dans le cadre du titre des pages (logo, nom, version) ; clubName reste celui de l'onglet et de la connexion
+  brandName: 'Ultimate Remote',
   stationCall: 'OP0P',
   stationToken: '',
   allowTx: false,
@@ -262,6 +264,7 @@ const server = makeServer((req, res) => {
   if (p === '/api/info') {
     return sendJson(res, 200, {
       clubName: cfg.clubName,
+      brand: brandName(),
       stationCall: cfg.stationCall,
       allowTx: cfg.allowTx,
       maxTxSeconds: cfg.maxTxSeconds,
@@ -829,6 +832,7 @@ function onDigi(m) {
 const LB = require('./lib/logbook.js');
 const REFDATA = require('./lib/refdata.js');
 const { Sync, SERVICES: LOG_SERVICES, udpPacket, sendUdp } = require('./lib/logsync.js');
+const brandName = () => String(cfg.brandName || DEFAULTS.brandName).replace(/[<>]/g, '').trim().slice(0, 40) || 'Ultimate Remote';
 const VERSION = (() => { try { return require('./package.json').version; } catch (e) { return '0'; } })();
 // Dernier installateur Windows publié (releases/<v>/RemoteStation-Setup-<v>.exe) : à changer quand il est reconstruit
 const WIN_INSTALLER = '0.42.42';
@@ -4359,6 +4363,7 @@ function loggedIn(conn, call, rec, sessionTok) {
     maxTxSeconds: cfg.maxTxSeconds,
     maxWatts: conn.user.maxWatts,
     clubName: cfg.clubName,
+    brand: brandName(),
     stationCall: cfg.stationCall,
     rigs: Object.keys(DRIVERS).map((id) => ({ id, name: DRIVERS[id].NAME })),
     sessionIdleMinutes: idleExempt(conn) ? 0 : cfg.sessionIdleMinutes,

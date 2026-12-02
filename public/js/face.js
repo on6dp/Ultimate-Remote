@@ -8340,7 +8340,7 @@
         $('login').hidden = true;
         $('meCall').textContent = m.call;
         if (m.stationCall) $('stationCall').textContent = m.stationCall;
-        if (m.clubName) $('clubName').textContent = m.clubName;
+        if (m.brand || m.clubName) $('clubName').textContent = m.brand || m.clubName;
         if (m.session) { creds = { session: m.session }; store.set('rs.sess', m.session); }
         wantAudio();
         if (ICOM) { scopeSub(true); send({ t: 'vm_list' }); }

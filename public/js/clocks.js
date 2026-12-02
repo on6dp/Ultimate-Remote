@@ -34,32 +34,25 @@
   const el = document.createElement('span');
   el.className = 'rsclk';
   el.innerHTML = '<span class="bx u" title="Heure GMT (UTC), celle du log"><small>UTC</small><b data-k="u">--:--:--</b></span>' +
-    '<span class="bx" title="Heure locale de la station (Belgique)"><small data-k="ll">LIÈGE</small><b data-k="l">--:--:--</b></span>' +
     '<span class="bx" title="Date GMT (UTC), celle du log"><small data-k="j">—</small><b class="d" data-k="d">--/--/----</b></span>';
   const k = (n) => el.querySelector('[data-k="' + n + '"]');
   const card = document.createElement('span');
   card.className = 'rscard';
-  card.innerHTML = '<img src="/img/rs-logo.svg" alt="" aria-hidden="true" width="88" height="38"><span class="mid"><b class="nm" data-c="nm">Remote Station</b><small class="sub"><span data-c="pl"></span><span class="ver" data-c="v"></span></small></span>';
+  card.innerHTML = '<img src="/img/rs-logo.svg" alt="" aria-hidden="true" width="88" height="38"><span class="mid"><b class="nm" data-c="nm">Ultimate Remote</b><small class="sub"><span data-c="pl"></span><span class="ver" data-c="v"></span></small></span>';
   card.appendChild(el);
   const kc = (n) => card.querySelector('[data-c="' + n + '"]');
-  let fmt = null;
-  try { fmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); } catch (e) { fmt = null; }
   const tick = () => {
     const d = new Date();
     k('u').textContent = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds());
-    k('l').textContent = fmt ? fmt.format(d).replace(/\./g, ':') : p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
     const day = p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
     if (k('d').textContent !== day) k('d').textContent = day;
     if (k('j').textContent !== J[d.getUTCDay()]) k('j').textContent = J[d.getUTCDay()];
   };
-  // Ville du lieu de la station : « Remote Station UBA-LGE - Liège, Belgium » → LIÈGE
+  // Cadre : nom de l'application (« Ultimate Remote ») et version
   fetch('/api/info', { cache: 'no-store' }).then((r) => r.json()).then((i) => {
-    const parts = String(i.clubName || '').split(/\s+[-–—]\s+/);
-    const town = (parts[1] || '').split(',')[0].trim();
-    if (town) k('ll').textContent = town.toUpperCase();
-    if (parts[0]) kc('nm').textContent = parts[0];
-    kc('pl').textContent = parts.slice(1).join(' · ');
-    if (i.version) kc('v').textContent = 'v.' + i.version;
+    kc('nm').textContent = i.brand || 'Ultimate Remote';
+    kc('pl').textContent = '';
+    if (i.version) kc('v').textContent = 'V.' + i.version;
   }).catch(() => {});
   // Pages des modes : juste après le titre, à la place du sous-titre (titre créé un peu après le chargement) ;
   // page Propagation : à droite de l'en-tête

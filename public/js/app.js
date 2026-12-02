@@ -183,7 +183,7 @@
     // Version du serveur à droite de la date (aussi avant la connexion)
     fetch('/api/info', { cache: 'no-store' }).then((r) => r.json()).then((i) => showVer(i.version)).catch(() => {});
   })();
-  function showVer(v) { const e = $('appVer'); if (e && v) { e.textContent = 'v.' + v; e.hidden = false; } }
+  function showVer(v) { const e = $('appVer'); if (e && v) { e.textContent = 'V.' + v; e.hidden = false; } }
   // Clic sur la version (administrateurs) : chercher tout de suite une nouvelle version sur GitHub
   if ($('appVer')) $('appVer').addEventListener('click', () => {
     if (!me || !me.admin) return;
@@ -2762,14 +2762,13 @@
     const full = (i.stationCall ? i.stationCall + '  ' : '') + i.clubName;
     document.title = full;
     // Version du serveur, visible au survol du titre et dans le bouton HELP
-    if (i.version) { $('clubName').title = 'Remote Station v' + i.version; $('helpBtn').title = 'Mode d’emploi · Remote Station v' + i.version; }
+    const brand = i.brand || 'Ultimate Remote';
+    if (i.version) { $('clubName').title = brand + ' v' + i.version + (i.clubName ? ' · ' + i.clubName : ''); $('helpBtn').title = 'Mode d’emploi · ' + brand + ' v' + i.version; }
     // Bandeau : « Remote Station UBA-LGE - Liège, Belgium » → nom, puis le lieu en dessous (indicatifs dans le titre de l'onglet seulement)
     $('stationCall').textContent = i.stationCall || '';
-    const parts = String(i.clubName || '').split(/\s+[-–—]\s+/);
-    $('clubName').textContent = parts[0] || i.clubName || '';
-    const town = (parts[1] || '').split(',')[0].trim();
-    if ($('locLabel') && town) $('locLabel').textContent = town.toUpperCase();
-    if ($('clubPlace')) $('clubPlace').textContent = parts.slice(1).join(' · ').replace(/,\s*/g, ', ');
+    // Cadre du titre : le nom de l'application (« Ultimate Remote ») et la version (ni le lieu ni l'heure locale)
+    $('clubName').textContent = brand;
+    if ($('clubPlace')) $('clubPlace').textContent = '';
     const lt = $('loginTitle');
     lt.textContent = '';
     if (i.stationCall) {
