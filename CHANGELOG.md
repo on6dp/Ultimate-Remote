@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.23** — Dashboard : le bandeau du haut tient sur une seule ligne (🌐 langue et SUIVRE L'OPÉRATEUR après DX CLUSTER, STATS, taille, FENÊTRE, INSTALLER et HELP à droite) ; il passe sur deux lignes seulement si la fenêtre est trop étroite.
 - **0.44.22** — Menu DX Cluster ▾ : « 🌍 Carte DX » sur une seule ligne.
 - **0.44.21** — Dashboard : 👁 SUIVRE L'OPÉRATEUR de nouveau aligné sous PRENDRE LA MAIN ; le bouton 🌐 de la langue se met à sa gauche, sous votre indicatif.
 - **0.44.20** — Nouvelle page Carte DX (/cluster, menu DX Cluster ▾ → 🌍 Carte DX) : spots de votre cluster sur une carte du monde (nuit, ligne grise, trajets des spotters) et dans un tableau ; filtres bandes, modes, continents du DX et du spotter, POTA / SOTA / WWFF / IOTA, skimmers, âge ; statut au carnet du club (nouveau pays, bande, mode, confirmé, déjà contacté) ; un clic sur un spot met le TRX sur sa fréquence et son mode ; envoi de spots au cluster du club ; lien vers cluster.op0p.be ; traduite dans les 6 langues.

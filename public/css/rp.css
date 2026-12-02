@@ -115,8 +115,10 @@ button, input, select { font: inherit; color: inherit; }
   border: 1px solid var(--v2-vfo-header-border);
 }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-/* 2e ligne du haut : SUIVRE L'OPÉRATEUR aligné sous PRENDRE LA MAIN, le reste (taille, fenêtre, installer, HELP) à droite */
-.tb-row2 { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* Barre du haut sur une seule ligne : après DX CLUSTER, 🌐 la langue et SUIVRE L'OPÉRATEUR, puis STATS, taille, fenêtre,
+   installer et HELP poussés à droite ; si la fenêtre est trop étroite, ce groupe passe en entier à la ligne suivante */
+.topbar > .tb-right { flex: 1 1 auto; min-width: 0; }
+.tb-row2 { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tb-r2l { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tb-r2r { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-wrap: nowrap; justify-content: flex-end; }
 .tb-r2l .ctab-follow { margin: 0; }
