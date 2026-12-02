@@ -21,7 +21,7 @@
     eqsl: 'eQSL : changez le mot de passe sur eQSL.cc.',
     lotw: 'LoTW : mot de passe du site à refaire sur lotw.arrl.org ; le certificat n’est jamais dans Ultimate Remote (gardez la sauvegarde .tbk de TQSL ; perdu = nouveau certificat à demander à l’ARRL).'
   };
-  const keepNote = (s) => '<p class="lg-keep">🔒 <b>Vous seul connaissez ces identifiants.</b> Ultimate Remote les garde sur le serveur sans <b>jamais les réafficher</b>, ni à vous ni à personne : <b>perdus, ils ne peuvent pas être récupérés</b> par Remote Station. Notez-les en lieu sûr. En cas de perte : ' + (s ? KEEP[s] : Object.values(KEEP).join(' ')) + '</p>';
+  const keepNote = (s) => '<p class="lg-keep">🔒 <b>Vous seul connaissez ces identifiants.</b> Ultimate Remote les garde sur le serveur sans <b>jamais les réafficher</b>, ni à vous ni à personne : <b>perdus, ils ne peuvent pas être récupérés</b> par Ultimate Remote. Notez-les en lieu sûr. En cas de perte : ' + (s ? [KEEP[s]] : Object.values(KEEP)).map((x) => '<span>' + x + '</span>').join(' ') + '</p>'; // une phrase par service : traduite à part
   const SYNC = { lotw: 'Synchronisation LoTW', eqsl: 'Synchronisation eQSL', clublog: 'Synchronisation ClubLog', qrz: 'Synchronisation QRZ' };
   const SHORT = { lotw: 'LoTW', eqsl: 'eQSL', clublog: 'CL', qrz: 'QRZ' };
   const MODES = ['SSB', 'USB', 'LSB', 'CW', 'AM', 'FM', 'RTTY', 'FT8', 'FT4', 'FT2', 'JT65', 'JTTY', 'SSTV', 'PSK31', 'WSPR', 'C4FM', 'FREEDV', 'DATA'];
@@ -1688,7 +1688,7 @@
       // Club Log
       '<div data-p="clublog" class="lg-pp">' + common('clublog', cfg.clublog, true) +
       textField('Adresse e-mail', 'clublog.email', cfg.clublog.email, '', 'type="email" maxlength="200"') +
-      secretField('Mot de passe', 'clublog', 'password', cfg, 'Un <b>mot de passe d’application</b> (Club Log → Settings → App Passwords) est conseillé.') +
+      secretField('Mot de passe', 'clublog', 'password', cfg, '<b>Un mot de passe d’application</b> (Club Log → Settings → App Passwords) est conseillé.') +
       secretField('Jeton Club Log (cl_…) ou clé API', 'clublog', 'api', cfg, '<b>Conseillé : un jeton</b> (Club Log → Settings → API → Tokens → Create token), qui commence par <b>cl_</b>. Avec un jeton, l’e-mail et le mot de passe ne servent plus, et il ne vaut que pour les indicatifs <b>de ce compte</b> Club Log (jamais prêté aux indicatifs des membres). Ancienne méthode : clé API du logiciel demandée à support@clublog.org, avec e-mail et mot de passe d’application.') +
       '<p class="lg-note">Club Log reçoit les QSO par lots (jeton : 100 QSO par requête), pas de temporisation. Un refus d’accès (erreur 401/403) arrête les envois jusqu’au prochain « OK » de cette fenêtre ; après plusieurs refus, Club Log bloque l’adresse du serveur une heure.</p>' + testRow('clublog') + '</div>' +
       // eQSL

@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.42** — Traductions : rappel du spectre BF, menu DX Cluster, réglages des TRX (Niveau NB / DNR, Fréquence CONTOUR / APF…), notes des modes numériques, fenêtre Configuration des carnets en ligne ; menu Synchronisation sur une ligne par entrée
 - **0.44.41** — Page Propagation : carte Ultimate Remote à gauche, titre « Propagation et météo spatiale » au centre
 - **0.44.40** — Bouton PROPAGATION : ouvre la page Propagation, maintenant complète (indices, bandes depuis votre locator, carte, prévision de trajet HF, VHF, Lune, étoiles filantes, courbes, hamqsl jour / nuit), reliée au dashboard ; intitulé MODES devant les onglets des modes
 - **0.44.39** — Dashboard : s'ouvre de nouveau sur le carnet ; bouton PROPAGATION à droite de LOG QSO (même style que LOGBOOKS) pour afficher la propagation au centre ; plus d'onglet MODES
