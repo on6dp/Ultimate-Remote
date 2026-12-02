@@ -1,5 +1,5 @@
 /*
- * propdash.js — onglet « Modes » du dashboard : la propagation (affichée à l'arrivée) : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
+ * propdash.js — la propagation au centre du dashboard (bouton PROPAGATION, à droite de LOG QSO) : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
  * ou celui de la station du club par défaut ; gardé dans ce navigateur).
  *  - indices solaires et géomagnétiques (SPW.tiles : SFI, Kp, A, rayons X, Bz, vent solaire, protons, échelles NOAA…) ;
  *  - ionosonde la plus proche du locator (KC2G / GIRO) : foF2, MUF 3 000 km, et pour chaque bande HF : F2 à 3 000 km

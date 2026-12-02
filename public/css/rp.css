@@ -4162,3 +4162,7 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .tune-panel.one-row.tight .toolbar .btn:not(#stepKeys .btn) { padding-inline: 6px; }
 .tune-panel.one-row.tight .plan-btn { padding-inline: 8px; }
 .tune-panel > .band-row > .band-warn { top: -14px; padding: 1px 10px; font-size: 12px; line-height: 17px; }
+/* PROPAGATION (0.44.39) : à droite de LOG QSO, même style que LOGBOOKS (cadre cyan) */
+#centerPanel > .ctabs .ctab.ctab-prop { margin-left: 8px; padding: 0 14px !important; border: 1.5px solid var(--v2-accent-cyan, #00d4ff) !important; color: var(--v2-accent-cyan-bright, #7fe9ff) !important; background: rgba(0, 212, 255, .08); letter-spacing: .8px; }
+#centerPanel > .ctabs .ctab.ctab-prop:hover { background: rgba(0, 212, 255, .18); color: #fff !important; }
+#centerPanel > .ctabs .ctab.ctab-prop[aria-selected='true'] { background: rgba(0, 212, 255, .28); color: #fff !important; box-shadow: 0 0 8px rgba(0, 212, 255, .45); }
