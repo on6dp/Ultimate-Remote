@@ -4174,3 +4174,21 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 /* Carnet : intitulés des colonnes plus grands (11 px) ; une colonne n'est jamais plus étroite que son intitulé (logbook.js, fitHeads) */
 .lg-table th { font-size: 11px; letter-spacing: .3px; white-space: nowrap; }
 .lg-table th .lg-flt { font-size: 11px; }
+/* Skimmer QO-100 d'OK1CDJ (0.44.45) : bouton 🛰 SKIMMER de la page FT8 · FT4 · FT2 et son cadre, par-dessus la droite des
+   listes de messages (largeur réglable par la poignée de gauche) */
+.dg-qosk { margin-left: 4px; font-weight: 800; }
+.dg-qosk[hidden] { display: none; }
+.dg-qosk.on { border-color: #e0b020; color: #ffd75a; }
+.dg-qosk[aria-pressed="true"] { border-color: #e0b020; color: #ffd75a; background: rgba(224, 176, 32, .16); }
+.ft-qosk { position: absolute; right: 0; bottom: 0; height: 100%; width: min(var(--qo-w, 680px), 88%); z-index: 7; display: flex; flex-direction: column;
+  background: var(--v2-panel-bg, #0e131b); border: 1.5px solid #e0b020; border-radius: 10px; box-shadow: -6px 0 18px rgba(0, 0, 0, .55); }
+.ft-qosk[hidden] { display: none; }
+.ft-qosk > .dg-h { flex: 0 0 auto; padding-left: 14px; }
+.ft-qosk .qs-note { color: #ffd75a; text-transform: none; letter-spacing: 0; }
+.ft-qosk iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; border-radius: 0 0 9px 9px; background: #fff; }
+.ft-qosk .qs-grip { position: absolute; left: -5px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; z-index: 3; }
+.ft-qosk .qs-grip::after { content: ''; position: absolute; left: 2px; top: 50%; height: 64px; margin-top: -32px; width: 5px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+.ft-qosk .qs-grip:hover::after { background: #00d4ff; }
+.ft-qosk .qs-vgrip { position: absolute; left: 0; right: 0; top: -5px; height: 9px; cursor: ns-resize; z-index: 3; }
+.ft-qosk .qs-vgrip::after { content: ''; position: absolute; top: 2px; left: 50%; width: 64px; margin-left: -32px; height: 5px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+.ft-qosk .qs-vgrip:hover::after { background: #00d4ff; }

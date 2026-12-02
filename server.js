@@ -220,6 +220,31 @@ function sendJson(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// Sites d'autres auteurs affichés tels quels dans un cadre de nos pages (rien n'est copié ni relayé)
+const FRAME_SITES = { qo100: 'https://qo100.ok1cdj.com/' };
+const frameMemo = {};
+/** true : le site accepte d'être affiché dans une autre page ; false : il le refuse ; null : site injoignable (inconnu) */
+function frameCheck(k, host) {
+  const c = frameMemo[k];
+  if (c && c.p) return c.p;
+  if (c && Date.now() - c.at < (c.ok == null ? 10 * 60000 : 6 * 3600000)) return Promise.resolve(c.ok);
+  const p = (async () => {
+    let ok = null;
+    try {
+      const r = await fetch(FRAME_SITES[k], { redirect: 'follow', signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'UltimateRemote/' + VERSION + ' (frame check)' } });
+      const xfo = String(r.headers.get('x-frame-options') || '').toLowerCase();
+      const fa = /frame-ancestors\s+([^;]*)/i.exec(String(r.headers.get('content-security-policy') || ''));
+      const faOk = !fa || /(^|\s)(\*|https:|https:\/\/\*)(\s|$)/.test(fa[1]) || (host && fa[1].toLowerCase().indexOf(host.toLowerCase().split(':')[0]) >= 0);
+      if (r.ok) ok = !/deny|sameorigin/.test(xfo) && !!faOk;
+      try { if (r.body) await r.body.cancel(); } catch (e) { /* */ }
+    } catch (e) { ok = null; }
+    frameMemo[k] = { at: Date.now(), ok };
+    return ok;
+  })();
+  frameMemo[k] = Object.assign({}, c || { at: 0, ok: null }, { p });
+  return p;
+}
+
 // HTTPS direct (serveur Windows sans nginx) : "tls": { "cert": "cert.pem", "key": "key.pem" } dans config.json
 function makeServer(handler) {
   const t = cfg.tls;
@@ -273,6 +298,13 @@ const server = makeServer((req, res) => {
       drm: { rx: DRM.available(), tx: DRM.txAvailable() }, // SSTV numérique : programmes DRM présents sur ce serveur
       version: VERSION
     });
+  }
+  // Page d'un autre site proposée dans un cadre (skimmer QO-100 d'OK1CDJ) : accepte-t-elle d'être affichée dans une
+  // autre page ? (en-têtes X-Frame-Options et CSP frame-ancestors, relus au plus toutes les 6 h ; rien d'autre n'est lu)
+  if (p === '/api/frameok') {
+    const k = new URL(req.url, 'http://x').searchParams.get('site') || '';
+    if (!FRAME_SITES[k]) return sendJson(res, 404, {});
+    return frameCheck(k, String(req.headers.host || '')).then((ok) => sendJson(res, 200, { ok, url: FRAME_SITES[k] }));
   }
   // Agent LoTW : programme et script d'installation Linux (publics : aucun secret dedans)
   if (p === '/agent/agent-lotw.js' || p === '/agent/install-agent-lotw.sh') {

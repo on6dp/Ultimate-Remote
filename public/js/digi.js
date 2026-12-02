@@ -98,6 +98,102 @@
     l.hidden = !(inside || qoEntries('FT8').length);
     c.checked = qoOn;
     l.classList.toggle('on', qoOn);
+    const sk = $('dgQoSk');
+    if (sk && sk.hidden !== l.hidden) { sk.hidden = l.hidden; if (!sk.hidden) qsAsk(); qsLayout(); }
+    if (sk) sk.classList.toggle('on', qoOn);
+  }
+  // Skimmer QO-100 d'OK1CDJ (bouton 🛰 SKIMMER, à côté de la case QO-100) : son site tel quel, dans un cadre par-dessus
+  // la droite des listes de messages ou dans une fenêtre séparée. Rien n'est copié ni relayé : le serveur dit seulement
+  // si le site accepte d'être affiché dans une autre page (/api/frameok) ; sinon, fenêtre séparée.
+  const QS_URL = 'https://qo100.ok1cdj.com/';
+  const QS = { open: store.get('qoskOn', '') === '1', ok: undefined, asked: false, w: Number(store.get('qoskW', '')) || 0, h: Number(store.get('qoskH', '')) || 0, ro: null };
+  function qsAsk() {
+    if (QS.asked) return;
+    QS.asked = true;
+    const was = QS.open;
+    fetch('/api/frameok?site=qo100', { cache: 'no-store' }).then((r) => r.json()).then((j) => { QS.ok = j ? j.ok : null; }).catch(() => { QS.ok = null; }).then(() => {
+      if (QS.ok === false && was && QS.open && api) api.say('Le site d’OK1CDJ refuse d’être affiché dans une autre page : 🛰 SKIMMER l’ouvre dans une fenêtre séparée.', 'warn', 7000);
+      qsLayout();
+    });
+  }
+  const qsWin = () => popWin('/qo100.html', 'rs-qo100', 1280, 860);
+  function qsLayout() {
+    const p = $('dgQoPane'), b = $('dgQoSk');
+    if (!p || !b) return;
+    const show = !b.hidden && QS.open && QS.ok !== false;
+    b.setAttribute('aria-pressed', String(show));
+    if (!show) { if (!p.hidden || p.firstChild) { p.hidden = true; p.textContent = ''; } return; }
+    const fp = p.closest('.ctab-pane');
+    if (!p.firstChild && fp && fp.hidden) return; // page FT cachée (dashboard, autre onglet) : rien n'est chargé
+    if (QS.w) p.style.setProperty('--qo-w', QS.w + 'px');
+    const note = QS.ok == null ? 'Page vide ? ↗ Fenêtre' : '';
+    if (p.firstChild) { const n = p.querySelector('.qs-note'); if (n) n.textContent = note; p.hidden = false; qsFit(); return; }
+    p.innerHTML = '<i class="qs-grip" title="Glisser à gauche ou à droite : largeur du skimmer (double-clic : largeur d’origine)"></i>' +
+      '<i class="qs-vgrip" title="Glisser vers le haut ou le bas : hauteur du skimmer, par-dessus le bas de la cascade (double-clic : hauteur d’origine)"></i>' +
+      '<div class="dg-h"><span>QO-100 · skimmer OK1CDJ</span><span class="dg-note qs-note"></span><span class="dg-hb">' +
+      '<button class="dg-mini" type="button" data-qwin title="Le skimmer dans une fenêtre séparée (place et taille gardées)">↗ Fenêtre</button>' +
+      '<button class="dg-mini" type="button" data-qx title="Fermer le skimmer">✕</button></span></div>';
+    p.querySelector('.qs-note').textContent = note;
+    const f = document.createElement('iframe');
+    f.src = QS_URL;
+    f.title = 'QO-100 skimmer (OK1CDJ)';
+    f.referrerPolicy = 'no-referrer';
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
+    p.appendChild(f);
+    p.hidden = false;
+    p.querySelector('[data-qx]').addEventListener('click', () => { QS.open = false; store.set('qoskOn', ''); qsLayout(); });
+    p.querySelector('[data-qwin]').addEventListener('click', () => { if (qsWin()) { QS.open = false; store.set('qoskOn', ''); qsLayout(); } });
+    // Largeur : poignée au bord gauche (le cadre ne reçoit pas la souris pendant le glissement)
+    const grip = p.querySelector('.qs-grip');
+    const setW = (w, save) => {
+      if (!w) { QS.w = 0; p.style.removeProperty('--qo-w'); } else { QS.w = Math.round(Math.max(320, Math.min(1600, w))); p.style.setProperty('--qo-w', QS.w + 'px'); }
+      if (save) store.set('qoskW', QS.w || '');
+    };
+    grip.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      f.style.pointerEvents = 'none';
+      const x0 = e.clientX, zf = (window.RSZOOM && window.RSZOOM.z()) || 1, w0 = p.getBoundingClientRect().width / zf;
+      const mv = (ev) => setW(w0 + (x0 - ev.clientX) / zf, false);
+      const up = (ev) => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); f.style.pointerEvents = ''; setW(w0 + (x0 - ev.clientX) / zf, true); };
+      grip.addEventListener('pointermove', mv);
+      grip.addEventListener('pointerup', up);
+      grip.addEventListener('pointercancel', up);
+    });
+    grip.addEventListener('dblclick', () => setW(0, true));
+    // Hauteur : poignée du haut ; le cadre peut monter par-dessus le bas de la cascade, jamais plus haut
+    const vg = p.querySelector('.qs-vgrip');
+    vg.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      vg.setPointerCapture(e.pointerId);
+      f.style.pointerEvents = 'none';
+      const y0 = e.clientY, zf = (window.RSZOOM && window.RSZOOM.z()) || 1, h0 = p.getBoundingClientRect().height / zf;
+      const setH = (ev, save) => { QS.h = Math.round(Math.max(160, Math.min(2000, h0 + (y0 - ev.clientY) / zf))); qsFit(); if (save) store.set('qoskH', QS.h); };
+      const mv = (ev) => setH(ev, false);
+      const up = (ev) => { vg.removeEventListener('pointermove', mv); vg.removeEventListener('pointerup', up); vg.removeEventListener('pointercancel', up); f.style.pointerEvents = ''; setH(ev, true); };
+      vg.addEventListener('pointermove', mv);
+      vg.addEventListener('pointerup', up);
+      vg.addEventListener('pointercancel', up);
+    });
+    vg.addEventListener('dblclick', () => { QS.h = 0; store.set('qoskH', ''); qsFit(); });
+    if (!QS.ro && window.ResizeObserver && p.parentElement) { QS.ro = new ResizeObserver(() => qsFit()); QS.ro.observe(p.parentElement); }
+    qsFit();
+  }
+  // Hauteur du cadre : au moins celle des listes ; s'il en faut plus (QS.h, 440 px par défaut), il monte par-dessus le
+  // bas de la cascade, au plus jusqu'en haut de celle-ci
+  function qsFit() {
+    const p = $('dgQoPane');
+    if (!p || p.hidden || !p.parentElement) return;
+    const cols = p.parentElement, row = cols.parentElement && cols.parentElement.querySelector(':scope > .ft-wfrow');
+    const zf = (window.RSZOOM && window.RSZOOM.z()) || 1, cr = cols.getBoundingClientRect();
+    const ch = cr.height / zf, up = row ? Math.max(0, (cr.top - row.getBoundingClientRect().top) / zf) : 0;
+    p.style.height = Math.round(Math.max(ch, Math.min(QS.h || 440, ch + up))) + 'px';
+  }
+  function qsClick(e) {
+    if (e.shiftKey || QS.ok === false) { qsWin(); return; }
+    QS.open = !QS.open;
+    store.set('qoskOn', QS.open ? '1' : '');
+    qsLayout();
   }
   /** QSO enregistré depuis cette page : marqué QO-100 (le serveur note la montée 2400,xxx à la place de la FI) */
   function qoMark(qso) {
@@ -266,6 +362,7 @@
       <select id="dgDial" aria-label="Fréquence d'appel"></select>
       <button class="btn dg-back" type="button" id="dgQsy" title="Revenir sur cette fréquence (VFO A, en DATA-U)" aria-label="Revenir sur cette fréquence (VFO A, en DATA-U)">↺</button>
       <label class="dg-qo" id="dgQoL" hidden title="QSO par le satellite QO-100 : le TRX est sur la FI du convertisseur 2,4 GHz (ex. 432,540 MHz) ; le carnet note la fréquence de montée 2400,xxx MHz, la descente 10489,xxx MHz et SAT / QO-100 (LoTW). Coché tout seul quand le TRX arrive sur la FI d’un convertisseur"><input type="checkbox" id="dgQo"> QO-100</label>
+      <button class="btn dg-qosk" type="button" id="dgQoSk" hidden aria-pressed="false" title="Skimmer QO-100 d’OK1CDJ (qo100.ok1cdj.com) : stations FT8, FT4 et CW entendues sur le transpondeur par le WebSDR du BATC, carte et flux en direct. Clic : affiché à droite des listes de messages ; Maj + clic : fenêtre séparée">🛰 SKIMMER</button>
       <span class="dg-split">
         <span class="dg-f rx">RX <b id="dgRxF2">1500</b> Hz</span>
         <button class="btn" type="button" id="dgTxRx" title="Émettre sur la fréquence de réception">TX ← RX</button>
@@ -366,6 +463,8 @@
       </div>
       <!-- Pays DXCC en FT8 / FT4 / FT2 par bande (mono VFO : 3e colonne ; double réception : panneau par-dessus, bouton 🌍 DXCC) -->
       <div class="dg-col ft-dxcc" id="dgDx" hidden></div>
+      <!-- Skimmer QO-100 d'OK1CDJ (bouton 🛰 SKIMMER) : le site tel quel, par-dessus la droite des listes -->
+      <div class="ft-qosk" id="dgQoPane" hidden></div>
       <!-- FTDX101 en double réception : les mêmes colonnes pour le récepteur SUB (VFO-B) -->
       <div class="dg-col ft-colb dual-colb" hidden>
         <div class="dg-h"><span><i class="ft-sd b">VFO-B · </i>Activité de bande</span><span class="dg-sig" id="dgSigB" title="Signal reçu (S-mètre du TRX) : point S, puissance en dBm (S9 = −73 dBm, 6 dB par point S, selon l’étalonnage du S-mètre du TRX) et écart en dB par rapport à S9"></span><button class="dg-mini" type="button" id="dgClearB">Effacer</button></div>
@@ -1097,6 +1196,7 @@
   let lastModeTab = 'ftx';
   function showTab(t) {
     setTimeout(ctlRow, 0); // réglages de la cascade : sur la ligne de la bande (FT, un récepteur) ou dessous
+    setTimeout(qsLayout, 0); // skimmer QO-100 : son cadre n'est chargé que sur la page FT affichée
     if (!document.querySelector('#centerPanel .ctab[data-tab="' + t + '"]')) t = POPUP ? 'ftx' : 'events';
     const rtEnter = t === 'rtty' && (tab !== 'rtty' || !rtSeen) && !detached;
     tab = t;
@@ -7967,6 +8067,7 @@
       $('dgClearB').addEventListener('click', () => { histB.length = 0; redrawAll(); });
       $('dgClearRx').addEventListener('click', () => { rxCut.A = Date.now(); redrawRx(); });
       if ($('dgDxBtn')) $('dgDxBtn').addEventListener('click', dxToggle);
+      if ($('dgQoSk')) $('dgQoSk').addEventListener('click', qsClick);
       if ($('dgAlBtn')) { $('dgAlBtn').setAttribute('aria-pressed', String(!!AL.on)); $('dgAlBtn').addEventListener('click', alPanel); }
       setTimeout(dxLayout, 0);
       $('dgClearRxB').addEventListener('click', () => { rxCut.B = Date.now(); redrawRx('B'); });
