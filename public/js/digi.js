@@ -763,6 +763,7 @@
     bar.textContent = '';
     for (const [id, label] of TABS) {
       if (id === 'events' && POPUP) continue;
+      if (id === 'sync' && !POPUP) continue; // dashboard : pas de SYNCHRO (elle est sur la page TRX DIGI, dans la barre de chaque VFO)
       if (id === 'log' && !logHere() && !LOGP) continue; // carnet : onglet du dashboard, ou fenêtre à part (face avant)
       if (id === 'gap') { const g = document.createElement('span'); g.className = 'ctab-gap'; bar.appendChild(g); continue; }
       const b = document.createElement('button');
@@ -1053,6 +1054,20 @@
     const t = 'Ultimate Remote — ' + (call ? call + ' - ' : '') + hd[0];
     if (document.title !== t) document.title = t;
   }
+  // Dashboard : TX CALL à droite de DÉCONNEXION ; si la ligne est trop courte (écran moins large), sur la 2e ligne,
+  // à droite de 👁 SUIVRE L'OPÉRATEUR (la barre du haut ne passe pas à 3 lignes)
+  function placeTbTxc() {
+    const sel = document.getElementById('txCallSel'), lo = document.getElementById('logout');
+    const txc = sel && sel.closest('label');
+    if (!txc || !lo) return;
+    txc.classList.add('tb-txc');
+    if (txc.previousElementSibling !== lo) lo.after(txc);
+    if (txc.offsetTop > lo.offsetTop + lo.offsetHeight / 2) {
+      const r2 = document.getElementById('tbR2L');
+      if (r2) r2.appendChild(txc);
+    }
+  }
+  if (!POPUP) window.addEventListener('resize', () => { clearTimeout(placeTbTxc.t); placeTbTxc.t = setTimeout(placeTbTxc, 150); });
   let lastModeTab = 'ftx';
   function showTab(t) {
     setTimeout(ctlRow, 0); // réglages de la cascade : sur la ligne de la bande (FT, un récepteur) ou dessous
@@ -1063,7 +1078,7 @@
     drawHead();
     // Ligne Correspondant : reports en dB (FT8 / FT4 / FT2, WSPR, JT65) ou RST 599 (RTTY, CW, SSTV, JTTY)
     const mb = document.getElementById('msgs');
-    // Dashboard, onglets Modes et Logbooks : pas de ligne QSO (la fiche du carnet a déjà indicatif et reports ; TX call à droite de SYNCHRO)
+    // Dashboard, onglets Propagation et Logbooks : pas de ligne QSO (la fiche du carnet a déjà indicatif et reports ; TX call dans la barre du haut)
     if (mb && !POPUP) mb.classList.toggle('qso-off', t === 'log' || t === 'events');
     if (mb && ['ftx', 'wspr', 'jt65'].indexOf(t) >= 0) mb.dataset.rk = 'db';
     else if (mb && ['rtty', 'cw', 'sstv', 'jtty'].indexOf(t) >= 0) mb.dataset.rk = 'rst';
@@ -1149,11 +1164,12 @@
       applySpan();
       sizeCanvas();
     }
-    // TX call : sur la ligne des onglets, juste après SYNCHRO (le même pour tous les modes)
-    // (dashboard : son « TX call » de la ligne QSO est déplacé là ; ailleurs : celui de la barre FT)
+    // TX call (le même pour tous les modes) — dashboard : dans la barre du haut, à droite de DÉCONNEXION ;
+    // ailleurs : sur la ligne des onglets, juste après SYNCHRO (celui de la barre FT)
     const dsel = !POPUP && document.getElementById('txCallSel');
-    const txc = dsel ? dsel.closest('label') : $('dgTxcWrap'), syt = document.querySelector('#centerPanel .ctab[data-tab="sync"]');
-    if (txc && syt && txc.previousElementSibling !== syt) { txc.classList.add('ctab-txc'); if (dsel) txc.classList.add('dash-txc'); syt.after(txc); }
+    const txc = dsel ? dsel.closest('label') : $('dgTxcWrap');
+    if (dsel) placeTbTxc();
+    else { const syt = document.querySelector('#centerPanel .ctab[data-tab="sync"]'); if (txc && syt && txc.previousElementSibling !== syt) { txc.classList.add('ctab-txc'); syt.after(txc); } }
     if (dsel && $('dgTxcWrap')) $('dgTxcWrap').hidden = true; // dashboard : un seul TX CALL, le sien (celui de la page reste caché)
     if (pane === 'sync') drawSync();
     sendView();

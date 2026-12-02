@@ -2269,7 +2269,8 @@
       }
       if (m.t === 'mic_profile' || m.t === 'trxeq' || m.t === 'trxeq_values') { if (VX()) VX().onMessage(m); return; }
       // Propagation : bandeau de la barre Step / Bandes (le message suit aussi son chemin vers les autres pages)
-      if (m.t === 'prop') { window.RSPROP = m; if (window.SPW) SPW.strip($('spw'), m); if (window.RSPROPD) RSPROPD.prop(m); }
+      // (le bandeau à droite de STEP / BANDES montre maintenant les bandes, dessinées par propdash.js)
+      if (m.t === 'prop') { window.RSPROP = m; if (window.RSPROPD) RSPROPD.prop(m); }
       if ((m.t === 'cl_all' || m.t === 'cl_add') && window.RSPROPD) RSPROPD.spots(m);
       if (m.t === 'pd_where' && window.RSPROPD) RSPROPD.where(m);
       if (DG() && DG().onMessage(m)) return;
@@ -2658,13 +2659,15 @@
       mn.style.setProperty('--dxc-room', Math.max(120, Math.max(above, below) - fixed) + 'px');
     }
   };
-  // Onglet « Modes » (propagation) : spots enrichis du cluster (continent du DX, position du spotter) tant qu'il est affiché ;
+  // Onglet « Propagation » et bandeau des bandes : spots enrichis du cluster (continent du DX, position du spotter) tant qu'il est affiché ;
   // abonnement renouvelé chaque minute, oublié par le serveur 3 min après (jamais coupé ici : la Carte DX peut s'en servir)
   (function propSub() {
-    let was = false, last = 0;
+    let was = false, wasP = false, last = 0;
     setInterval(() => {
-      const v = !!(window.RSPROPD && RSPROPD.visible());
-      if (v && !was && window.RSPROPD) RSPROPD.shown();
+      // Onglet Propagation affiché, ou bandeau des bandes visible (il lui faut aussi les spots)
+      const p = !!(window.RSPROPD && RSPROPD.visible()), v = p || !!(window.RSPROPD && RSPROPD.miniVisible());
+      if (p && !wasP) RSPROPD.shown();
+      wasP = p;
       if (v && (!was || Date.now() - last > 55000) && typeof send === 'function') { send({ t: 'cl_sub', on: true, all: !was }); last = Date.now(); }
       was = v;
     }, 2000);
@@ -2836,7 +2839,15 @@
     showLogin('');
   }
   setInterval(() => { if (st && st.ptt && st.ptt.active) render(); }, 500);
-  setInterval(() => { if (window.RSPROP && window.SPW) SPW.strip($('spw'), window.RSPROP); }, 60000); // soleil : jour / ligne grise / nuit
   // Bandeau de propagation : clic ou Entrée → page Propagation (fenêtre à part)
-  { const sp = $('spw'); if (sp) { const go = () => window.open('/prop', 'rs-prop', 'width=1280,height=860'); sp.addEventListener('click', go); sp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); }); } }
+  // Bandeau des bandes (à droite de STEP / BANDES) : clic = onglet Propagation, sur le cadre « Bandes depuis »
+  { const sp = $('spw'); if (sp) {
+    const go = () => {
+      const t = document.querySelector('#ctabs .ctab[data-tab="events"]');
+      if (!t) return window.open('/prop', 'rs-prop', 'width=1280,height=860');
+      t.click();
+      setTimeout(() => { const c = document.querySelector('#propDash .pd-bb'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 80);
+    };
+    sp.addEventListener('click', go); sp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  } }
 })();

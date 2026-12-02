@@ -33,7 +33,9 @@
 .pd-bt th, .pd-vt th { text-align: left; padding: 2px 6px 3px; color: #94a3b8; font-size: 10.5px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; border-bottom: 1.5px solid #2b3b4e; white-space: nowrap; }
 .pd-bt td, .pd-vt td { padding: 2px 6px; border-bottom: 1px solid #141e2a; white-space: nowrap; }
 .pd-bt td.b { font-weight: 900; color: #fff; }
-.pd-bt .ct { text-align: center; width: 34px; font-weight: 800; color: #fff; border-radius: 4px; }
+.pd-bt .ct { text-align: center; font-weight: 800; color: #fff; border-radius: 4px; }
+/* Bande, F2, NVIS, hamqsl : juste la largeur du contenu ; la place qui reste va aux colonnes des continents */
+.pd-bt th:not(.ct), .pd-bt td:not(.ct) { width: 1%; padding-right: 14px; }
 .pd-s { display: inline-block; padding: 0 6px; line-height: 15px; border-radius: 6px; font-size: 10.5px; font-weight: 800; border: 1.5px solid #2b3b4e; color: #c8d3e0; }
 .pd-s.g { border-color: #3ecf6e; color: #3ecf6e; } .pd-s.o { border-color: #f2a33a; color: #f2a33a; } .pd-s.r { border-color: #ff5c5c; color: #ff8a8a; }
 .pd-vt td:first-child { color: #fff; }
@@ -92,3 +94,11 @@
 .pd-bars .y .n { color: #ffcc00; }
 .pd-bars .x .n { color: #c8d3e0; }
 .pd-bars .l { font-size: 10.5px; font-weight: 700; color: #9fb0c2; text-align: center; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
+/* Indices : le cadre bleu et les cases sombres du bandeau des pages des modes, sur une ligne quand elle suffit */
+.pd-c.pd-tiles { display: flex; flex-wrap: wrap; background: linear-gradient(90deg, #1b3a66 0%, #14305a 45%, #102748 100%); border: 1px solid #2c5185; border-radius: 10px; padding: 5px 6px; gap: 6px; }
+.pd-tiles .pd-t { flex: 1 1 auto; }
+.pd-tiles .pd-t, .pd-tiles .pd-t.g, .pd-tiles .pd-t.o, .pd-tiles .pd-t.r { background: rgba(6, 12, 22, .62); border: 1px solid #3a5f93; border-radius: 8px; padding: 4px 8px; }
+.pd-tiles .pd-t:hover { border-color: #6f9ad6; }
+.pd-tiles .pd-t .l { color: #c9d4e0; font-size: 9.5px; letter-spacing: .4px; }
+.pd-tiles .pd-t b { font-size: 15px; }
+.pd-tiles .pd-t .s { font-size: 10px; color: #c8d3e0; }

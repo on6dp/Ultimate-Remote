@@ -261,8 +261,9 @@
     if (!el) return;
     $('pdBBg').textContent = myGrid().slice(0, 4) || '—';
     root.querySelectorAll('#pdBBm [data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === bMode)));
-    if (!L) { el.innerHTML = ''; nt.textContent = 'Locator ?'; return; }
+    if (!L) { el.innerHTML = ''; nt.textContent = 'Locator ?'; drawMini(null); return; }
     const rows = bMode === 'dx' ? barsDx() : barsNow(L);
+    drawMini(rows || barsNow(L), rows ? bMode : 'now');
     if (!rows) {
       el.innerHTML = '';
       nt.innerHTML = 'Choisissez une destination dans « Prévision de trajet HF » (case VERS ou un bouton W1, JA, VK…).';
@@ -273,6 +274,28 @@
     nt.innerHTML = bMode === 'dx'
       ? 'Prévision pour ' + new Date().getUTCHours() + ' h UTC vers <b>' + esc(TO.n || TO.q) + '</b> : estimation d’après la MUF du trajet (voir « Prévision de trajet HF »)'
       : 'D’après les spots réels du DX cluster (skimmers compris) des 15 dernières minutes, à moins de 2 000 km de <b>' + esc(myGrid()) + '</b> · <span>mis à jour ' + utc(Date.now()) + ' UTC</span>';
+  }
+  // Bandeau du dashboard (à droite de STEP / BANDES, à la place des indices) : les mêmes barres, en petit ;
+  // place étroite (écran moins large) : sans les mots, puis sans l'en-tête
+  function fitMini() {
+    const el = $('spw');
+    if (!el || el.hidden) return;
+    const w = el.clientWidth;
+    el.classList.toggle('spb-s', w < 640);
+    el.classList.toggle('spb-xs', w < 380);
+  }
+  if (window.ResizeObserver && $('spw')) new ResizeObserver(fitMini).observe($('spw'));
+  function drawMini(rows, mode) {
+    const el = $('spw');
+    if (!el) return;
+    el.classList.add('spw-bands');
+    if (!rows) { el.hidden = true; return; }
+    const g = myGrid().slice(0, 4);
+    el.innerHTML = '<div class="spb-h"><span>Bandes</span><b>' + esc(g) + '</b><small>' + (mode === 'dx' ? 'prévision DX' : 'maintenant') + '</small></div>' +
+      rows.map((x) => '<div class="spb-c ' + x.c + '" title="' + esc(x.t) + '"><div class="tr"><div class="fi" style="height:' + Math.round(x.v * 100) + '%"></div></div><b>' + x.b.replace(/m$/, '') + '</b><span>' + esc(x.l) + '</span></div>').join('');
+    fitMini();
+    el.title = 'Bandes depuis ' + g + (mode === 'dx' ? ' : prévision vers ' + (TO.n || TO.q) : ' : spots des 15 dernières minutes') + ' — clic : onglet Propagation';
+    el.hidden = false;
   }
   const VB = [['6m', 50000, 54000], ['4m', 70000, 71000], ['2m', 144000, 148000], ['70cm', 430000, 440000], ['23cm', 1240000, 1300000]];
   function drawVhf() {
@@ -411,14 +434,6 @@
     if (!gr || !gr.offsetParent) return;
     const cs = getComputedStyle(gr), row = parseFloat(cs.gridAutoRows) || 4, gap = 8;
     const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
-    // Indices : lignes équilibrées (13 cases sur 2 lignes de 7, plutôt que 10 + 3)
-    const t = $('pdTiles');
-    if (t && t.children.length) {
-      const n = t.children.length, w = t.clientWidth - 10;
-      const maxC = Math.max(1, Math.floor((w + 5) / (122 + 5))), rows = Math.ceil(n / maxC);
-      const tc = 'repeat(' + Math.ceil(n / rows) + ', minmax(0, 1fr))';
-      if (t.style.gridTemplateColumns !== tc) t.style.gridTemplateColumns = tc;
-    }
     gr.querySelectorAll(':scope > .pd-c').forEach((c) => {
       if (c.classList.contains('pd-w2')) { const gc = cols >= 2 ? 'span 2' : 'auto'; if (c.style.gridColumn !== gc) c.style.gridColumn = gc; }
       // offsetHeight : en pixels CSS de la page, comme les rangées (getBoundingClientRect compte le zoom AUTO 130 %…)
@@ -446,7 +461,7 @@
     $('pdUpd').textContent = 'Mis à jour ' + (r.at ? utc(r.at) : M.at ? utc(M.at) : '—') + ' UTC';
     // Indices (calculés pour ce locator : soleil, MUF de l'ionosonde la plus proche)
     const m2 = Object.assign({}, M, { grid: g, rt: Object.assign({}, r, io ? { muf: io.muf, fof2: io.f2, mufSt: io.n } : {}) });
-    $('pdTiles').innerHTML = S.tiles(m2).map((x) => '<div class="pd-t ' + (x.c || '') + '" title="' + esc(x.n || '') + '"><span class="l">' + esc(x.l) + '</span><b>' + esc(x.v) + (x.u ? '<small> ' + esc(x.u) + '</small>' : '') + '</b>' + (x.t ? '<span class="s"><i></i>' + esc(x.t) + '</span>' : '') + '</div>').join('');
+    $('pdTiles').innerHTML = S.tiles(m2).map((x) => '<div class="pd-t ' + (x.c || '') + '" title="' + esc(x.l + (x.n ? '\n' + x.n : '')) + '"><span class="l">' + esc(x.s || x.l) + '</span><b>' + esc(x.v) + (x.u ? '<small> ' + esc(x.u) + '</small>' : '') + '</b>' + (x.t ? '<span class="s"><i></i>' + esc(x.t) + '</span>' : '') + '</div>').join('');
     // Bandes
     const day = L ? sunEl(L.lat, L.lon, now) > -6 : true;
     const hq = {};
@@ -493,10 +508,13 @@
 
   function visible() { return !!(root && root.offsetParent !== null && document.visibilityState !== 'hidden'); }
   let tmr = 0;
-  const later = () => { if (!tmr) tmr = setTimeout(() => { tmr = 0; if (visible()) draw(); }, 3000); };
-  setInterval(() => { if (visible()) draw(); }, 60000);
+  // Onglet caché : seulement les barres (le bandeau du dashboard reste à jour)
+  const refresh = () => { if (visible()) draw(); else if (built && M) drawBars(); };
+  const later = () => { if (!tmr) tmr = setTimeout(() => { tmr = 0; refresh(); }, 3000); };
+  setInterval(refresh, 60000);
+  const miniVisible = () => { const e = $('spw'); return !!(e && !e.hidden && e.offsetParent !== null && document.visibilityState !== 'hidden'); };
   window.RSPROPD = {
-    prop(m) { M = m; if (visible() || !built) draw(); },
+    prop(m) { M = m; if (visible() || !built) draw(); else drawBars(); },
     spots(m) {
       if (m.t === 'cl_all') SPOTS.clear();
       for (const s of m.list || []) if (s && s.call && !s.x) SPOTS.set(s.call + '|' + s.f, s);
@@ -505,6 +523,7 @@
       later();
     },
     visible,
+    miniVisible,
     where(m) {
       if (!m || m.q !== TO.q) return;
       const qk = QUICK.find((x) => x[1] === m.q);

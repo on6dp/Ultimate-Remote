@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.34** — Dashboard : bandeau à droite de STEP / BANDES = les bandes depuis votre locator (clic : onglet Propagation) ; indices de l'onglet Propagation aux couleurs de l'ancien bandeau, sur une ligne ; tableau des bandes plus serré ; SYNCHRO retiré du dashboard (reste sur TRX DIGI) ; TX CALL à droite de DÉCONNEXION
 - **0.44.33** — Propagation : cadre « Bandes depuis JO20 », une barre par bande — Maintenant (spots réels du DX cluster des 15 dernières minutes autour de votre locator) ou Prévision vers le DX (trajet choisi, heure actuelle)
 - **0.44.32** — Dashboard : s'ouvre sur l'onglet Propagation (ex-Modes) à la place du carnet, LOGBOOKS pour le carnet ; cadres de la propagation emboîtés sans trou (mur de briques), indices sur deux lignes équilibrées, grille des bandes par heure sur toute la largeur ; onglets un peu plus serrés
 - **0.44.31** — Propagation : prévision de trajet HF heure par heure depuis votre locator (MUF, FOT, LUF, grille des bandes, destinations rapides), VHF près de chez vous (6 m à 23 cm, distances et modes), Lune / EME, étoiles filantes ; titre des onglets « Ultimate Remote »
