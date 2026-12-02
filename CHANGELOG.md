@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.37** — Dashboard : l'onglet reprend le nom MODES (toujours affiché à l'arrivée) ; titre PROPAGATION devant la case LOCATOR
 - **0.44.36** — Dashboard : ligne BANDES au-dessus de STEP ; boutons des bandes et des pas avec les mêmes caractères et la même largeur, alignés
 - **0.44.35** — Dashboard : bandeau à droite de STEP / BANDES retiré ; la ligne BANDES passe à droite de LOCK quand l'écran est assez large (une seule ligne) ; onglet Propagation : cadre D-RAP retiré, une image qui ne vient pas cache son cadre
 - **0.44.34** — Dashboard : bandeau à droite de STEP / BANDES = les bandes depuis votre locator (clic : onglet Propagation) ; indices de l'onglet Propagation aux couleurs de l'ancien bandeau, sur une ligne ; tableau des bandes plus serré ; SYNCHRO retiré du dashboard (reste sur TRX DIGI) ; TX CALL à droite de DÉCONNEXION

@@ -225,7 +225,7 @@
   let needHist = true;   // demander l'historique des décodages à la prochaine annonce
   let clockOff = 0;      // écart horloge du serveur − horloge de ce PC (ms)
   let bestRtt = Infinity;
-  // Dashboard : il s'ouvre sur la propagation (onglet « Propagation ») ; le carnet est sous l'onglet Logbooks ;
+  // Dashboard : il s'ouvre sur la propagation (onglet « Modes ») ; le carnet est sous l'onglet Logbooks ;
   // les modes ont chacun leur page (TRX SSB, TRX CW, TRX DIGI)
   let tab = POPUP ? store.get('ptab', 'ftx') : 'events';
   const FT_MODES = ['FT8', 'FT4', 'FT2'];
@@ -250,7 +250,7 @@
   // ------------------------------------------------------------------ construction des onglets et des fenêtres
   // Même code pour le centre du dashboard et pour la fenêtre séparée (digi.html, sans l'onglet Activité).
   const TABS = [
-    ['events', 'Propagation'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['log', 'Logbooks'], ['sync', 'Synchro']
+    ['events', 'Modes'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['log', 'Logbooks'], ['sync', 'Synchro']
   ];
   const MODE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'jtty', 'cw', 'sstv', 'sync'];
   const WF_TABS = ['ftx', 'jt65', 'rtty', 'wspr', 'jtty', 'cw', 'sstv']; // onglets avec cascade
