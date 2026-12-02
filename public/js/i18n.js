@@ -85,7 +85,12 @@
     if (cur == null) return;
     const s = OA.get(el) || {};
     if (s[a] && s[a][1] === cur) return;
-    const t = tr(cur.trim());
+    let t = tr(cur.trim());
+    // Infobulle faite de morceaux « … — … » (ex. titre de colonne + aide pour la déplacer) : chaque morceau traduit à part
+    if (t == null && cur.indexOf(' — ') > 0) {
+      const parts = cur.trim().split(' — '), tp = parts.map((p) => tr(p));
+      if (tp.some((x) => x != null)) t = parts.map((p, i) => (tp[i] == null ? p : tp[i])).join(' — ');
+    }
     if (t == null) { if (s[a]) delete s[a]; return; }
     s[a] = [cur, t];
     OA.set(el, s);

@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.44** — Carnet : colonne Frequ (au lieu de MHz), Réf. et Contest à droite de QRZ ; traductions : titres restés en anglais (Station meters, RF front end…) et infobulles de la Carte DX, TRX CW / SSB, FreeDV, face avant et page Station
 - **0.44.43** — Traductions : les infobulles (texte au survol des boutons) du dashboard, des VFO, de la voix, de la clé, de la propagation, du carnet et des modes numériques ; carnet : intitulés de colonnes plus grands, jamais coupés
 - **0.44.42** — Traductions : rappel du spectre BF, menu DX Cluster, réglages des TRX (Niveau NB / DNR, Fréquence CONTOUR / APF…), notes des modes numériques, fenêtre Configuration des carnets en ligne ; menu Synchronisation sur une ligne par entrée
 - **0.44.41** — Page Propagation : carte Ultimate Remote à gauche, titre « Propagation et météo spatiale » au centre

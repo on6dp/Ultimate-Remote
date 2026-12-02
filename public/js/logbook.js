@@ -183,7 +183,7 @@
     <div class="lg-tw">
       <table class="lg-table">
         <colgroup>${LG_COLS.map(([k]) => '<col data-c="' + k + '">').join('')}</colgroup>
-        <thead><tr><th>Date</th><th>UTC</th><th>Indicatif</th><th>Bande</th><th class="r">MHz</th><th>Mode</th><th>Env.</th><th title="Contest : échange envoyé (n° de série, zone… selon le règlement)">TX #</th><th>Reçu</th><th title="Contest : échange reçu (n° de série, zone… selon le règlement)">RX #</th><th class="grow">Nom</th><th class="lg-qth">QTH</th><th title="Locator (Maidenhead) du correspondant">Locator</th><th class="lg-cty" title="Pays DXCC (fichier cty.dat)">DXCC</th><th title="Préfixe principal de l'entité DXCC (ex. ON pour la Belgique, LA pour la Norvège)">Préfixe</th><th title="Indicatif sous lequel le QSO a été fait (celui de TX CALL du dashboard)">TX call</th><th title="Opérateur : indicatif personnel du membre qui a fait le QSO (même sous l'indicatif du club)">OP</th><th title="Références IOTA, WWFF, POTA, BOTA, LLOTA, SOTA, DME, DCI, DAI, ARLHS du correspondant ; ▲ = référence de la station (activation)">Réf.</th><th title="Contest pendant lequel le QSO a été fait (identifiant Cabrillo) ; au survol : échange envoyé / reçu">Contest</th>
+        <thead><tr><th>Date</th><th>UTC</th><th>Indicatif</th><th>Bande</th><th class="r" title="Fréquence (MHz)">Frequ</th><th>Mode</th><th>Env.</th><th title="Contest : échange envoyé (n° de série, zone… selon le règlement)">TX #</th><th>Reçu</th><th title="Contest : échange reçu (n° de série, zone… selon le règlement)">RX #</th><th class="grow">Nom</th><th class="lg-qth">QTH</th><th title="Locator (Maidenhead) du correspondant">Locator</th><th class="lg-cty" title="Pays DXCC (fichier cty.dat)">DXCC</th><th title="Préfixe principal de l'entité DXCC (ex. ON pour la Belgique, LA pour la Norvège)">Préfixe</th><th title="Indicatif sous lequel le QSO a été fait (celui de TX CALL du dashboard)">TX call</th><th title="Opérateur : indicatif personnel du membre qui a fait le QSO (même sous l'indicatif du club)">OP</th><th title="Références IOTA, WWFF, POTA, BOTA, LLOTA, SOTA, DME, DCI, DAI, ARLHS du correspondant ; ▲ = référence de la station (activation)">Réf.</th><th title="Contest pendant lequel le QSO a été fait (identifiant Cabrillo) ; au survol : échange envoyé / reçu">Contest</th>
           <th class="c" title="LoTW (★ = confirmé)">LoTW</th><th class="c">eQSL</th><th class="c" title="Club Log">CL</th><th class="c">QRZ</th><th class="lg-fill"></th></tr></thead>
         <tbody id="lgBody"><tr><td colspan="24" class="lg-empty">Chargement du carnet…</td></tr></tbody>
       </table>
@@ -448,15 +448,18 @@
   // ------------------------------------------------------------------ ordre des colonnes (choix de chacun, gardé dans ce navigateur)
   // Glisser l'intitulé d'une colonne (bouton gauche enfoncé) vers un autre endroit ; double-clic sur un intitulé : ordre d'origine
   const NAT = LG_COLS.map(([k]) => k);
-  let colOrd = NAT.slice();
+  // Ordre par défaut (0.44.44) : Réf. et Contest après QRZ (le tableau est construit dans l'ordre NAT, puis réordonné)
+  const DEF = NAT.filter((k) => k !== 'refs' && k !== 'ctst' && k !== 'fill').concat(['refs', 'ctst', 'fill']);
+  let colOrd = DEF.slice();
   try {
     const o = JSON.parse(localStorage.getItem('rs.lgord') || 'null');
     // Ordre gardé d'une version sans les colonnes d'échange de contest : elles sont ajoutées après Env. et Reçu
     if (Array.isArray(o)) for (const [k, after] of [['stx', 'env'], ['srx', 'recu']]) if (o.indexOf(k) < 0 && o.indexOf(after) >= 0) o.splice(o.indexOf(after) + 1, 0, k);
-    if (Array.isArray(o) && o.length === NAT.length && NAT.every((k) => o.indexOf(k) >= 0)) colOrd = o;
+    if (Array.isArray(o) && o.length === NAT.length && NAT.every((k) => o.indexOf(k) >= 0) && !o.every((k, i) => k === NAT[i])) colOrd = o;
   } catch (e) { /* */ }
   colOrd = colOrd.filter((k) => k !== 'fill').concat(['fill']); // la colonne de remplissage reste au bout
   const isNat = () => colOrd.every((k, i) => k === NAT[i]);
+  const isDef = () => colOrd.every((k, i) => k === DEF[i]);
   // En-tête et largeurs : éléments repérés par data-c ; lignes du carnet (dessinées dans l'ordre d'origine) : réordonnées
   function applyOrder(rowsOnly) {
     if (!root) return;
@@ -474,8 +477,8 @@
     th.classList.add('lg-movable');
     th.title = (th.title ? th.title + ' — ' : '') + 'glisser l’intitulé pour déplacer la colonne ; double-clic : ordre d’origine des colonnes';
     th.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.lg-rz, .lg-flt') || isNat()) return;
-      colOrd = NAT.slice(); try { localStorage.removeItem('rs.lgord'); } catch (er) { /* */ }
+      if (e.target.closest('.lg-rz, .lg-flt') || isDef()) return;
+      colOrd = DEF.slice(); try { localStorage.removeItem('rs.lgord'); } catch (er) { /* */ }
       applyOrder(); drawList();
     });
     th.addEventListener('pointerdown', (e) => {
