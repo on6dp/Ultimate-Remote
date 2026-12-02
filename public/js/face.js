@@ -8175,6 +8175,15 @@
         }
         return;
       }
+      if (e.target.closest('[data-dxmap]')) {
+        e.preventDefault();
+        show(false);
+        if (DXC.map && !DXC.map.closed) { try { DXC.map.focus(); } catch (x) { /* */ } return; }
+        const W = Math.min(1500, screen.availWidth), H = Math.min(960, screen.availHeight);
+        DXC.map = window.open('/cluster', 'rs-cluster', 'popup=yes,' + (window.RSWINPOS ? RSWINPOS.feat('rs-cluster', W, H) : 'width=' + W + ',height=' + H));
+        if (!DXC.map) window.open('/cluster', '_blank');
+        return;
+      }
       const a = e.target.closest('[data-dxc]');
       if (a) {
         e.preventDefault();
@@ -8732,7 +8741,10 @@
       if (st) inst.onState(st);
     },
     detach(inst) { if (digiHost.inst === inst) releaseDigi(); },
-    closePopup() { const w = digiHost.win; releaseDigi(); if (w && !w.closed) try { w.close(); } catch (e) {} }
+    closePopup() { const w = digiHost.win; releaseDigi(); if (w && !w.closed) try { w.close(); } catch (e) {} },
+    // Page Carte DX (/cluster) : un spot cliqué cale le TRX comme un spot de dx.op0p.be
+    qsy: (khz, mode, call) => dxcSpot({ type: 'rs-qsy', freq: khz, mode, call }),
+    target: () => activeSide()
   };
 
   // Carte de bande : la colonne de droite (#fcBm) est déplacée telle quelle dans une fenêtre à elle (bouton ⧉ de son en-tête)

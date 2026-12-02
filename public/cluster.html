@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte DX — Remote Station</title>
+<meta name="theme-color" content="#0b1018">
+<link rel="stylesheet" href="/css/rp-tokens.css">
+<link rel="stylesheet" href="/css/rp.css">
+<link rel="stylesheet" href="/css/cluster.css">
+<script src="/js/zoom.js"></script>
+<script src="/js/i18n-ui.js"></script>
+<script src="/js/i18n.js"></script>
+</head>
+<body class="cwp-body cl-body">
+  <!-- Carte DX : les spots du DX cluster (celui choisi dans DX Cluster ▾ du dashboard), filtrés, sur une carte du monde
+       et dans un tableau ; un clic sur un spot met le TRX du club sur sa fréquence et son mode (avec la main).
+       Elle utilise la connexion du dashboard (ou de la face avant) qui l'a ouverte : menu DX Cluster ▾ → 🌍 Carte DX. -->
+  <header class="cwp-head cl-head">
+    <h1>🌍 Carte DX <small>Remote Station</small></h1>
+    <span class="cl-src" id="clSrc" title="Cluster telnet dont viennent les spots (le vôtre : menu DX Cluster ▾ du dashboard)"><i class="cl-dot"></i><b>Cluster</b> <span id="clSrcT">—</span></span>
+    <span class="cl-trx" id="clTrx" title="Fréquence et mode du VFO que les spots règlent">—</span>
+    <span class="rs-ctlw" id="clChip"></span>
+    <span class="cl-hsp"></span>
+    <span id="clLang" class="cl-langa"></span>
+    <a class="btn cl-ext" id="clExt" href="https://cluster.op0p.be" target="rs-dxc-cluster-op0p-be" rel="opener" title="Le cluster web du club (OP0P), relié lui aussi au TRX quand il est ouvert depuis le dashboard">cluster.op0p.be ↗</a>
+    <a class="btn cl-help" href="/aide#carte-dx" target="_blank" rel="noopener">AIDE</a>
+    <button class="ctab-detach cwp-back" type="button" id="clBack" title="Fermer cette page et revenir à la page qui l’a ouverte">RETOUR</button>
+  </header>
+  <div class="spw spw-page" id="spw" role="link" tabindex="0" hidden></div>
+  <p class="cwp-orphan" id="clOrphan" hidden>Cette page doit être ouverte depuis le dashboard ou la face avant : menu <b>DX Cluster ▾</b> → <b>🌍 Carte DX</b>. Si le dashboard a été fermé, rouvrez-le : cette page s’y raccrochera.</p>
+
+  <div class="cl-wrap">
+    <aside class="cl-side">
+      <section class="cl-box" id="clFilt" aria-label="Filtres">
+        <div class="cl-bh"><b>Filtres</b><button type="button" class="cl-lnk" id="clReset" title="Tout afficher : toutes les bandes, tous les modes, tous les continents">Tout remettre</button></div>
+        <div class="cl-g"><span class="cl-gl">Bandes</span><div class="cl-chips" id="clBands"></div></div>
+        <div class="cl-g"><span class="cl-gl">Modes</span><div class="cl-chips" id="clModes"></div></div>
+        <div class="cl-g"><span class="cl-gl">Continent du DX</span><div class="cl-chips" id="clDxc"></div></div>
+        <div class="cl-g"><span class="cl-gl" title="Continent de la station qui a fait le spot : « EU » = ce qui s’entend en Europe">Continent du spotter</span><div class="cl-chips" id="clDec"></div></div>
+        <div class="cl-g"><span class="cl-gl">Programmes</span><div class="cl-chips" id="clProg"></div></div>
+        <div class="cl-g">
+          <label class="cl-gl" for="clSt">Carnet du club</label>
+          <select id="clSt" class="cl-sel">
+            <option value="">Tous les spots</option>
+            <option value="new">Nouveaux pays seulement</option>
+            <option value="nb">Nouveaux pays et nouvelles bandes</option>
+            <option value="nm">Nouveaux pays, bandes et modes</option>
+            <option value="unconf">Pas encore confirmés sur la bande</option>
+            <option value="notdup">Pas encore contactés (bande et mode)</option>
+          </select>
+          <small class="cl-note" id="clStNote"></small>
+        </div>
+        <div class="cl-g cl-g2">
+          <label class="cl-gl" for="clAge">Âge</label>
+          <select id="clAge" class="cl-sel cl-sel-s"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+          <label class="cl-ck" title="Spots du Reverse Beacon Network (skimmers CW / RTTY)"><input type="checkbox" id="clSkim"> <b>Skimmers</b></label>
+        </div>
+        <div class="cl-g">
+          <label class="cl-gl" for="clQ">Chercher</label>
+          <input id="clQ" class="cl-in" type="search" placeholder="Indicatif, préfixe, pays, commentaire…" autocomplete="off" spellcheck="false">
+        </div>
+      </section>
+
+    </aside>
+
+    <main class="cl-main">
+      <section class="cl-box cl-mapbox" id="clMapBox" aria-label="Carte du monde">
+        <div class="cl-bh">
+          <b>Carte</b>
+          <span class="cl-stat" id="clStat"></span>
+          <span class="cl-hsp"></span>
+          <label class="cl-ck" title="Une ligne de chaque spotter vers la station entendue : les chemins ouverts en ce moment"><input type="checkbox" id="clPaths"> <b>Trajets des spotters</b></label>
+          <label class="cl-ck" title="Nuit et ligne grise (lever et coucher du soleil), mises à jour toutes les minutes"><input type="checkbox" id="clGrey"> <b>Ligne grise</b></label>
+          <span class="cl-seg" id="clMapSz" role="group" aria-label="Taille de la carte"><button type="button" data-sz="0">Cachée</button><button type="button" data-sz="1">Petite</button><button type="button" data-sz="2">Grande</button></span>
+        </div>
+        <div class="cl-map" id="clMapW">
+          <svg id="clMap" viewBox="0 24 720 276" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du monde : spots du DX cluster par pays"></svg>
+          <div class="cl-tip" id="clTip" hidden></div>
+          <div class="cl-info" id="clInfo" hidden></div>
+        </div>
+        <div class="cl-legend" id="clLegend"></div>
+      </section>
+
+      <section class="cl-box cl-tbox" aria-label="Spots">
+        <div class="cl-bh">
+          <b>Spots</b>
+          <span class="cl-stat" id="clCount"></span>
+          <span class="cl-hsp"></span>
+          <span class="cl-hint">Un clic sur un spot : le TRX y va (fréquence et mode), avec la main.</span>
+          <button type="button" class="cl-spbtn" id="clSpBtn" aria-haspopup="dialog" aria-expanded="false" title="Annoncer une station au DX cluster du club">📣 Envoyer un spot</button>
+        </div>
+        <div class="cl-pop" id="clSpotBox" role="dialog" aria-label="Envoyer un spot" hidden>
+          <div class="cl-bh"><b>Envoyer un spot</b><button type="button" class="cl-x" id="clSpX" title="Fermer" aria-label="Fermer">✕</button></div>
+          <div class="cl-g cl-sp">
+            <label><span class="cl-gl">DX</span><input id="clSpCall" class="cl-in" maxlength="15" autocomplete="off" spellcheck="false" placeholder="Indicatif"></label>
+            <label><span class="cl-gl">kHz</span><span class="cl-fw"><input id="clSpF" class="cl-in" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="14025.0"><button type="button" class="cl-mini" id="clSpTrx" title="Fréquence actuelle du TRX">TRX</button></span></label>
+            <label class="cl-sp-c"><span class="cl-gl">Commentaire</span><input id="clSpCmt" class="cl-in" maxlength="30" autocomplete="off" placeholder="CW 599, TNX QSO…"></label>
+            <label class="cl-ck cl-sp-c" title="Le spot part sous le TX call choisi dans le dashboard (ON5VL, OR0L…) au lieu de votre indicatif"><input type="checkbox" id="clSpTx"> <b>Sous le TX call</b> <span id="clSpTxC"></span></label>
+            <button type="button" class="cl-go cl-sp-c" id="clSpGo">ENVOYER LE SPOT</button>
+            <small class="cl-note cl-sp-c" id="clSpNote">Au cluster du club (op0p.be:8000), sous votre indicatif : visible aussi sur cluster.op0p.be. Un spot toutes les 20 secondes au plus.</small>
+          </div>
+        </div>
+        <div class="cl-tw">
+          <table class="cl-t" id="clTab">
+            <thead><tr>
+              <th data-sort="t" title="Trier par heure (les plus récents en haut)">UTC</th>
+              <th data-sort="f" title="Trier par fréquence">kHz</th>
+              <th data-sort="c" title="Trier par indicatif">DX</th>
+              <th>Pays</th>
+              <th>Cont.</th>
+              <th>Mode</th>
+              <th data-sort="s" title="Trier par statut dans le carnet du club (nouveaux pays en haut)">Carnet</th>
+              <th>Réf.</th>
+              <th>Spotter</th>
+              <th>Commentaire</th>
+            </tr></thead>
+            <tbody id="clBody"></tbody>
+          </table>
+          <p class="cl-empty" id="clEmpty" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <p class="dg-toast" id="clToast" role="status" aria-live="polite"></p>
+<script src="/js/winpos.js"></script>
+<script src="/js/ctlchip.js"></script>
+<script src="/js/clusterpage.js"></script>
+<script src="/js/spw.js"></script>
+<script src="/js/clocks.js"></script>
+<script>SPW.attach(document.getElementById('spw'));</script>
+</body>
+</html>

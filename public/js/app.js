@@ -2454,7 +2454,10 @@
       sendCtl(c, v);
       return '';
     },
-    closePopup() { const w = digiHost.win; releasePopup(); if (w && !w.closed) try { w.close(); } catch (e) {} }
+    closePopup() { const w = digiHost.win; releasePopup(); if (w && !w.closed) try { w.close(); } catch (e) {} },
+    // Page Carte DX (/cluster) : un spot cliqué cale le TRX comme un spot de dx.op0p.be (main, VFO, mode, onglet du mode)
+    qsy: (khz, mode, call) => onSpot({ type: 'rs-qsy', freq: khz, mode, call }),
+    target: () => target
   };
   if (window.RSLOG) window.RSLOG.init(digiApi); // onglet « Logs » (monté par digi.js)
   // Carnet en grand dans sa propre fenêtre (/log.html, 2e clic sur LOGBOOKS) : raccroché à cette page, même connexion ;
@@ -2637,7 +2640,16 @@
   setInterval(dxcPaint, 2000);
   const dxcShow = (on) => { $('dxcMenu').hidden = !on; $('dxcBtn').setAttribute('aria-expanded', String(on)); if (on) dxcPaint(); };
   $('dxcBtn').addEventListener('click', (e) => { e.stopPropagation(); dxcShow($('dxcMenu').hidden); });
+  // Carte DX de la Remote Station (/cluster) : fenêtre raccrochée à ce dashboard (même connexion, même main)
+  let dxMapWin = null;
+  function openDxMap() {
+    if (dxMapWin && !dxMapWin.closed) { try { dxMapWin.focus(); } catch (x) { /* */ } return; }
+    const W = Math.min(1500, screen.availWidth), H = Math.min(960, screen.availHeight);
+    dxMapWin = window.open('/cluster', 'rs-cluster', 'popup=yes,' + (window.RSWINPOS ? RSWINPOS.feat('rs-cluster', W, H) : 'width=' + W + ',height=' + H));
+    if (!dxMapWin) window.open('/cluster', '_blank');
+  }
   $('dxcMenu').addEventListener('click', (e) => {
+    if (e.target.closest('[data-dxmap]')) { e.preventDefault(); openDxMap(); dxcShow(false); return; }
     const a = e.target.closest('[data-dxc]');
     if (a) {
       e.preventDefault();

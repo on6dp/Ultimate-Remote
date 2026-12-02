@@ -35,3 +35,18 @@
 ^décodeur (\S+) s · serveur bloqué (\S+) s · trou audio (\S+) s · charge (\S+) / (\d+) cœurs$	decoder $1 s · server stalled $2 s · audio gap $3 s · load $4 / $5 cores	decoder $1 s · server geblokkeerd $2 s · audiogat $3 s · belasting $4 / $5 kernen	Decoder $1 s · Server blockiert $2 s · Audiolücke $3 s · Last $4 / $5 Kerne	decodificador $1 s · servidor bloqueado $2 s · hueco de audio $3 s · carga $4 / $5 núcleos	decodificatore $1 s · server bloccato $2 s · buco audio $3 s · carico $4 / $5 core
 ^serveur bloqué : jamais · trou audio station : aucun · carnet (\d+) QSO \((.*)\)$	server stalled: never · station audio gap: none · logbook $1 QSO ($2)	server geblokkeerd: nooit · audiogat station: geen · logboek $1 QSO ($2)	Server blockiert: nie · Audiolücke Station: keine · Logbuch $1 QSO ($2)	servidor bloqueado: nunca · hueco de audio de la estación: ninguno · libro $1 QSO ($2)	server bloccato: mai · buco audio stazione: nessuno · registro $1 QSO ($2)
 ^Données de propagation indisponibles \((.*)\)$	Propagation data unavailable ($1)	Propagatiegegevens niet beschikbaar ($1)	Ausbreitungsdaten nicht verfügbar ($1)	Datos de propagación no disponibles ($1)	Dati di propagazione non disponibili ($1)
+^(\d+) pays · (\d+) dernières minutes$	$1 countries · last $2 minutes	$1 landen · laatste $2 minuten	$1 Länder · letzte $2 Minuten	$1 países · últimos $2 minutos	$1 paesi · ultimi $2 minuti
+^(\d+) spots? sur (\d+)$	$1 spots of $2	$1 spots van $2	$1 Spots von $2	$1 spots de $2	$1 spot su $2
+^Statut d[’']après le carnet du club sous (\S+) \(TX call en service\)$	Status from the club logbook under $1 (TX call in use)	Status volgens het clublogboek onder $1 (TX call in gebruik)	Status laut Club-Logbuch unter $1 (TX call in Betrieb)	Estado según el libro del club con $1 (TX call en uso)	Stato secondo il registro del club con $1 (TX call in uso)
+^Depuis ([A-R]{2}\d{2}\S*)$	From $1	Vanaf $1	Ab $1	Desde $1	Da $1
+^([\d\s\u202f\u00a0]+) km · azimut (\d+)° \(long : (\d+)°\)$	$1 km · bearing $2° (long path: $3°)	$1 km · richting $2° (lang pad: $3°)	$1 km · Richtung $2° (langer Weg: $3°)	$1 km · rumbo $2° (largo: $3°)	$1 km · azimut $2° (lungo: $3°)
+^(\w\w) · zone CQ (\d+)$	$1 · CQ zone $2	$1 · CQ-zone $2	$1 · CQ-Zone $2	$1 · zona CQ $2	$1 · zona CQ $2
+^(\S+) : VFO ([AB]) sur ([\d\s\u202f\u00a0,]+) kHz en (\S+)$	$1: VFO $2 on $3 kHz in $4	$1: VFO $2 op $3 kHz in $4	$1: VFO $2 auf $3 kHz in $4	$1: VFO $2 en $3 kHz en $4	$1: VFO $2 su $3 kHz in $4
+^(\S+) : VFO ([AB]) sur ([\d\s\u202f\u00a0,]+) kHz$	$1: VFO $2 on $3 kHz	$1: VFO $2 op $3 kHz	$1: VFO $2 auf $3 kHz	$1: VFO $2 en $3 kHz	$1: VFO $2 su $3 kHz
+^(\S+) ([\d\s\u202f\u00a0,]+) kHz : prenez la main pour que le TRX y aille$	$1 $2 kHz: take control so the TRX goes there	$1 $2 kHz: neem de controle zodat de TRX erheen gaat	$1 $2 kHz: übernehmen Sie die Kontrolle, damit der TRX dorthin geht	$1 $2 kHz: tome el control para que el TRX vaya allí	$1 $2 kHz: prendete il controllo perché il TRX ci vada
+^Aucun spot reçu pour l[’']instant \((.+)\)$	No spot received yet ($1)	Nog geen spot ontvangen ($1)	Noch kein Spot empfangen ($1)	Aún no se ha recibido ningún spot ($1)	Nessuno spot ricevuto per ora ($1)
+^(.+) · connecté$	$1 · connected	$1 · verbonden	$1 · verbunden	$1 · conectado	$1 · connesso
+^(.+) · déconnecté$	$1 · disconnected	$1 · verbroken	$1 · getrennt	$1 · desconectado	$1 · disconnesso
+^(.+) · connexion$	$1 · connecting	$1 · verbinden	$1 · Verbindungsaufbau	$1 · conectando	$1 · connessione
+^(.+) · arrêté$	$1 · stopped	$1 · gestopt	$1 · gestoppt	$1 · detenido	$1 · fermato
+^(.+) · non configuré$	$1 · not configured	$1 · niet ingesteld	$1 · nicht eingerichtet	$1 · no configurado	$1 · non configurato

@@ -1,0 +1,55 @@
+# Carte DX (/cluster), 0.44.20
+🌍 Carte DX	🌍 DX Map	🌍 DX-kaart	🌍 DX-Karte	🌍 Mapa DX	🌍 Mappa DX
+Carte DX	DX Map	DX-kaart	DX-Karte	Mapa DX	Mappa DX
+Remote Station : spots, carte du monde, nouveaux pays du carnet	Remote Station: spots, world map, new countries from the log	Remote Station: spots, wereldkaart, nieuwe landen uit het logboek	Remote Station: Spots, Weltkarte, neue Länder laut Logbuch	Remote Station: spots, mapa mundial, países nuevos del libro	Remote Station: spot, mappa del mondo, nuovi paesi dal registro
+Cluster	Cluster	Cluster	Cluster	Cluster	Cluster
+Tout remettre	Reset all	Alles herstellen	Alles zurücksetzen	Restablecer todo	Ripristina tutto
+Continent du DX	DX continent	Continent van de DX	Kontinent des DX	Continente del DX	Continente del DX
+Continent du spotter	Spotter continent	Continent van de spotter	Kontinent des Spotters	Continente del spotter	Continente dello spotter
+Programmes	Programs	Programma's	Programme	Programas	Programmi
+Carnet du club	Club logbook	Clublogboek	Club-Logbuch	Libro del club	Registro del club
+Tous les spots	All spots	Alle spots	Alle Spots	Todos los spots	Tutti gli spot
+Nouveaux pays seulement	New countries only	Alleen nieuwe landen	Nur neue Länder	Solo países nuevos	Solo paesi nuovi
+Nouveaux pays et nouvelles bandes	New countries and new bands	Nieuwe landen en nieuwe banden	Neue Länder und neue Bänder	Países y bandas nuevos	Paesi e bande nuovi
+Nouveaux pays, bandes et modes	New countries, bands and modes	Nieuwe landen, banden en modi	Neue Länder, Bänder und Betriebsarten	Países, bandas y modos nuevos	Paesi, bande e modi nuovi
+Pas encore confirmés sur la bande	Not yet confirmed on the band	Nog niet bevestigd op de band	Auf dem Band noch nicht bestätigt	Aún no confirmados en la banda	Non ancora confermati sulla banda
+Pas encore contactés (bande et mode)	Not yet worked (band and mode)	Nog niet gewerkt (band en mode)	Noch nicht gearbeitet (Band und Betriebsart)	Aún no trabajados (banda y modo)	Non ancora collegati (banda e modo)
+Âge	Age	Leeftijd	Alter	Antigüedad	Età
+Skimmers	Skimmers	Skimmers	Skimmer	Skimmers	Skimmer
+Indicatif, préfixe, pays, commentaire…	Call, prefix, country, comment…	Roepnaam, prefix, land, commentaar…	Rufzeichen, Präfix, Land, Kommentar…	Indicativo, prefijo, país, comentario…	Nominativo, prefisso, paese, commento…
+Autres	Other	Andere	Andere	Otras	Altre
+Carte	Map	Kaart	Karte	Mapa	Mappa
+Trajets des spotters	Spotter paths	Paden van de spotters	Wege der Spotter	Trayectos de los spotters	Percorsi degli spotter
+Ligne grise	Grey line	Grijze lijn	Graulinie	Línea gris	Linea grigia
+Cachée	Hidden	Verborgen	Ausgeblendet	Oculta	Nascosta
+Petite	Small	Klein	Klein	Pequeña	Piccola
+Grande	Large	Groot	Groß	Grande	Grande
+Nouveau pays	New country	Nieuw land	Neues Land	País nuevo	Paese nuovo
+Nouvelle bande	New band	Nieuwe band	Neues Band	Banda nueva	Banda nuova
+Nouveau mode	New mode	Nieuwe mode	Neue Betriebsart	Modo nuevo	Modo nuovo
+Pays fait	Country worked	Land gewerkt	Land gearbeitet	País trabajado	Paese collegato
+Confirmé	Confirmed	Bevestigd	Bestätigt	Confirmado	Confermato
+Déjà contacté	Already worked	Al gewerkt	Schon gearbeitet	Ya trabajado	Già collegato
+Couleur : bande du dernier spot · chiffre : nombre de spots du pays	Colour: band of the latest spot · number: spots from the country	Kleur: band van de laatste spot · cijfer: aantal spots van het land	Farbe: Band des letzten Spots · Zahl: Spots aus dem Land	Color: banda del último spot · cifra: spots del país	Colore: banda dell'ultimo spot · cifra: spot del paese
+Station du club	Club station	Clubstation	Klubstation	Estación del club	Stazione del club
+Un clic sur un spot : le TRX y va (fréquence et mode), avec la main.	Click a spot: the TRX goes there (frequency and mode), when you have control.	Klik op een spot: de TRX gaat erheen (frequentie en mode), met de controle.	Klick auf einen Spot: der TRX geht dorthin (Frequenz und Betriebsart), mit der Kontrolle.	Clic en un spot: el TRX va allí (frecuencia y modo), con el control.	Clic su uno spot: il TRX ci va (frequenza e modo), con il controllo.
+📣 Envoyer un spot	📣 Send a spot	📣 Spot versturen	📣 Spot senden	📣 Enviar un spot	📣 Invia uno spot
+Envoyer un spot	Send a spot	Spot versturen	Spot senden	Enviar un spot	Invia uno spot
+ENVOYER LE SPOT	SEND THE SPOT	SPOT VERSTUREN	SPOT SENDEN	ENVIAR EL SPOT	INVIA LO SPOT
+Sous le TX call	Under the TX call	Onder de TX call	Unter dem TX call	Con el TX call	Con il TX call
+CW 599, TNX QSO…	CW 599, TNX QSO…	CW 599, TNX QSO…	CW 599, TNX QSO…	CW 599, TNX QSO…	CW 599, TNX QSO…
+Au cluster du club (op0p.be:8000), sous votre indicatif : visible aussi sur cluster.op0p.be. Un spot toutes les 20 secondes au plus.	To the club cluster (op0p.be:8000), under your call: also shown on cluster.op0p.be. At most one spot every 20 seconds.	Naar de clubcluster (op0p.be:8000), onder uw roepnaam: ook te zien op cluster.op0p.be. Hoogstens één spot per 20 seconden.	An den Klub-Cluster (op0p.be:8000), unter Ihrem Rufzeichen: auch auf cluster.op0p.be sichtbar. Höchstens ein Spot alle 20 Sekunden.	Al cluster del club (op0p.be:8000), con su indicativo: visible también en cluster.op0p.be. Como máximo un spot cada 20 segundos.	Al cluster del club (op0p.be:8000), con il vostro nominativo: visibile anche su cluster.op0p.be. Al massimo uno spot ogni 20 secondi.
+Envoi de spots réservé aux comptes autorisés à émettre.	Sending spots is reserved for accounts allowed to transmit.	Spots versturen is voorbehouden aan accounts die mogen zenden.	Spots senden nur für Konten mit Sendeerlaubnis.	Enviar spots está reservado a las cuentas autorizadas a transmitir.	L'invio di spot è riservato agli account autorizzati a trasmettere.
+Spots coupés sur ce serveur (instance de test).	Spots disabled on this server (test instance).	Spots uitgeschakeld op deze server (testinstantie).	Spots auf diesem Server abgeschaltet (Testinstanz).	Spots desactivados en este servidor (instancia de prueba).	Spot disattivati su questo server (istanza di prova).
+Réf.	Ref.	Ref.	Ref.	Ref.	Rif.
+Cont.	Cont.	Cont.	Kont.	Cont.	Cont.
+Spotter	Spotter	Spotter	Spotter	Spotter	Spotter
+Commentaire	Comment	Commentaar	Kommentar	Comentario	Commento
+Continent	Continent	Continent	Kontinent	Continente	Continente
+Soleil là-bas	Sun there	Zon daar	Sonne dort	Sol allí	Sole laggiù
+Seulement ce pays	This country only	Alleen dit land	Nur dieses Land	Solo este país	Solo questo paese
+Pas de liaison avec le dashboard.	No link with the dashboard.	Geen verbinding met het dashboard.	Keine Verbindung zum Dashboard.	Sin enlace con el dashboard.	Nessun collegamento con la dashboard.
+Aucun spot avec ces filtres : « Tout remettre » pour tout afficher.	No spot with these filters: “Reset all” to show everything.	Geen spot met deze filters: „Alles herstellen” om alles te tonen.	Kein Spot mit diesen Filtern: „Alles zurücksetzen“ zeigt alles.	Ningún spot con estos filtros: «Restablecer todo» para verlo todo.	Nessuno spot con questi filtri: «Ripristina tutto» per vedere tutto.
+Réglage bloqué pendant l’émission.	Setting blocked while transmitting.	Instelling geblokkeerd tijdens het zenden.	Einstellung während des Sendens gesperrt.	Ajuste bloqueado durante la transmisión.	Regolazione bloccata durante la trasmissione.
+Cette page doit être ouverte depuis le dashboard ou la face avant : menu	This page must be opened from the dashboard or the front panel: menu	Deze pagina moet worden geopend vanuit het dashboard of het frontpaneel: menu	Diese Seite muss vom Dashboard oder der Frontplatte aus geöffnet werden: Menü	Esta página debe abrirse desde el dashboard o el panel frontal: menú	Questa pagina va aperta dalla dashboard o dal pannello frontale: menu
+. Si le dashboard a été fermé, rouvrez-le : cette page s’y raccrochera.	If the dashboard was closed, reopen it: this page will link to it again.	Als het dashboard gesloten is, open het opnieuw: deze pagina koppelt er weer aan.	Wurde das Dashboard geschlossen, öffnen Sie es wieder: diese Seite verbindet sich erneut.	Si se cerró el dashboard, ábralo de nuevo: esta página se volverá a enlazar.	Se la dashboard è stata chiusa, riapritela: questa pagina si ricollegherà.

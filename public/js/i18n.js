@@ -49,6 +49,8 @@
     if (t == null) return null;
     // Texte d'origine en capitales (PRENDRE LA MAIN) : traduction en capitales
     if (core === core.toUpperCase() && core !== core.toLowerCase() && /\p{Ll}/u.test(t)) t = t.toUpperCase();
+    // Texte d'origine qui commence par une capitale (« Tous les spots ») : la traduction aussi (« All spots »)
+    else if (/^\p{Lu}/u.test(core) && /^\p{Ll}/u.test(t)) t = t.charAt(0).toUpperCase() + t.slice(1);
     return t;
   }
   function tr(src) {
@@ -150,7 +152,7 @@
   }
 
   // ------------------------------------------------------------------ bouton 🌐
-  const FOLLOW = ['dgFollow', 'ssFollow', 'followBtn', 'cwFollow'];
+  const FOLLOW = ['dgFollow', 'ssFollow', 'followBtn', 'cwFollow', 'clLang'];
   function button() {
     const fol = FOLLOW.map((id) => document.getElementById(id)).find((x) => x && x.offsetParent !== null) || FOLLOW.map((id) => document.getElementById(id)).find(Boolean);
     let w = document.getElementById('rsLangW');

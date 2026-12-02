@@ -211,7 +211,7 @@ const TYPES = {
 function qsyOrigins() {
   return (Array.isArray(cfg.qsyOrigins) ? cfg.qsyOrigins : DEFAULTS.qsyOrigins).map(String).filter((o) => /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o));
 }
-const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/stats': '/stats.html', '/prop': '/prop.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html' };
+const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html' };
 
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -1354,7 +1354,12 @@ function clusterOpen(key) {
         ent.timer = null;
         const list = ent.batch; ent.batch = [];
         const msg = JSON.stringify({ t: 'spot', list, state: ent.c.state, host: e.name });
-        for (const c of ops) if (c.open && connClusterKey(c) === key) c.send(msg);
+        let rich = null;
+        for (const c of ops) {
+          if (!c.open || connClusterKey(c) !== key) continue;
+          c.send(msg);
+          if (clSubbed(c)) c.send(rich || (rich = JSON.stringify({ t: 'cl_add', list: list.map(clRich), key })));
+        }
       }, 1500);
     }
   });
@@ -1367,6 +1372,41 @@ function clusterOpen(key) {
 function sendClusterSpots(conn) {
   const key = connClusterKey(conn), ent = clusterOpen(key), e = clusterList().find((x) => x.key === key);
   send(conn, { t: 'spots', list: ent ? ent.c.list() : [], state: ent ? ent.c.state : 'non configuré', host: e ? e.name : '', key });
+  if (clSubbed(conn)) clSendAll(conn);
+}
+// Page « Carte DX » (/cluster) : les spots du cluster de ce membre avec, pour chacun, le pays DXCC (préfixe, nom),
+// le continent, la zone CQ et la position du correspondant et du spotter (cty.dat, à partir de l'indicatif seulement).
+// Envoyés seulement aux pages abonnées (cl_sub, renouvelé par la page toutes les minutes ; oublié après 3 min).
+const clInfo = new Map(); // indicatif → [préfixe DXCC, pays, continent, lat, lon, zone CQ] ou null
+function clWho(call) {
+  const c = String(call || '').toUpperCase().replace(/-(#|\d{1,2})$/, '').replace(/#$/, '');
+  let v = clInfo.get(c);
+  if (v === undefined) {
+    const d = DXCC.peekDxcc(c);
+    v = d ? [d.pfx, d.name, d.cont, Math.round(d.lat * 10) / 10, Math.round(d.lon * 10) / 10, d.cq || 0] : null;
+    if (clInfo.size > 20000) clInfo.clear();
+    clInfo.set(c, v);
+  }
+  return v;
+}
+function clRich(sp) {
+  const d = clWho(sp.call), s = clWho(sp.de);
+  const o = { f: sp.f, call: sp.call, de: sp.de, cmt: sp.cmt, at: sp.at };
+  if (sp.skim) o.skim = 1;
+  if (d) { o.p = d[0]; o.n = d[1]; o.c = d[2]; o.la = d[3]; o.lo = d[4]; o.cq = d[5]; }
+  if (s) { o.dc = s[2]; o.dla = s[3]; o.dlo = s[4]; }
+  return o;
+}
+const clSubbed = (c) => !!(c && c.clSub && Date.now() - c.clSub < 180000);
+function clSendAll(conn) {
+  const key = connClusterKey(conn), ent = clusterOpen(key), e = clusterList().find((x) => x.key === key);
+  const g = String(myGridFor(txCallFor(conn.user)) || cfg.stationGrid || '');
+  const ll = /^[A-R]{2}\d{2}/i.test(g) ? DXCC.gridLL(g.slice(0, 6)) : null;
+  send(conn, {
+    t: 'cl_all', key, host: e ? e.name + ' (' + e.host + ':' + e.port + ')' : '', state: ent ? ent.c.state : 'non configuré',
+    list: ent ? ent.c.list().map(clRich) : [], home: ll ? { grid: g.toUpperCase(), lat: ll.lat, lon: ll.lon } : null,
+    tx: !!(conn.user.tx && !conn.user.rxOnly), spotOff: cfg.clusterSpot === false
+  });
 }
 function clusterStart() {
   if (!String(cfg.clusterHost || '').trim()) return;
@@ -4841,6 +4881,13 @@ function onOperator(conn, m) {
     }
     case 'cluster_spot': return clusterSpot(conn, m.call, m.khz, m.cmt, m.asTx === true);
     case 'cluster_pick': return clusterPick(conn, String(m.key || ''));
+    case 'cl_sub': {
+      // Page Carte DX : abonnement (on) renouvelé toutes les minutes ; au premier, la liste complète et le carnet
+      const was = clSubbed(conn);
+      conn.clSub = m.on === false ? 0 : Date.now();
+      if (conn.clSub && (!was || m.all === true)) { clSendAll(conn); sendWorked(false, conn); }
+      return;
+    }
     case 'mode_list': {
       // Derniers QSO d'un mode (page RTTY : cadre LOG RTTY) : hors contest (contest vide) ou ceux d'un contest ;
       // le carnet général reste la seule base
