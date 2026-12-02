@@ -2269,7 +2269,6 @@
       }
       if (m.t === 'mic_profile' || m.t === 'trxeq' || m.t === 'trxeq_values') { if (VX()) VX().onMessage(m); return; }
       // Propagation : bandeau de la barre Step / Bandes (le message suit aussi son chemin vers les autres pages)
-      // (le bandeau à droite de STEP / BANDES montre maintenant les bandes, dessinées par propdash.js)
       if (m.t === 'prop') { window.RSPROP = m; if (window.RSPROPD) RSPROPD.prop(m); }
       if ((m.t === 'cl_all' || m.t === 'cl_add') && window.RSPROPD) RSPROPD.spots(m);
       if (m.t === 'pd_where' && window.RSPROPD) RSPROPD.where(m);
@@ -2659,13 +2658,13 @@
       mn.style.setProperty('--dxc-room', Math.max(120, Math.max(above, below) - fixed) + 'px');
     }
   };
-  // Onglet « Propagation » et bandeau des bandes : spots enrichis du cluster (continent du DX, position du spotter) tant qu'il est affiché ;
+  // Onglet « Propagation » : spots enrichis du cluster (continent du DX, position du spotter) tant qu'il est affiché ;
   // abonnement renouvelé chaque minute, oublié par le serveur 3 min après (jamais coupé ici : la Carte DX peut s'en servir)
   (function propSub() {
     let was = false, wasP = false, last = 0;
     setInterval(() => {
-      // Onglet Propagation affiché, ou bandeau des bandes visible (il lui faut aussi les spots)
-      const p = !!(window.RSPROPD && RSPROPD.visible()), v = p || !!(window.RSPROPD && RSPROPD.miniVisible());
+      // Onglet Propagation affiché
+      const p = !!(window.RSPROPD && RSPROPD.visible()), v = p;
       if (p && !wasP) RSPROPD.shown();
       wasP = p;
       if (v && (!was || Date.now() - last > 55000) && typeof send === 'function') { send({ t: 'cl_sub', on: true, all: !was }); last = Date.now(); }
@@ -2840,14 +2839,24 @@
   }
   setInterval(() => { if (st && st.ptt && st.ptt.active) render(); }, 500);
   // Bandeau de propagation : clic ou Entrée → page Propagation (fenêtre à part)
-  // Bandeau des bandes (à droite de STEP / BANDES) : clic = onglet Propagation, sur le cadre « Bandes depuis »
-  { const sp = $('spw'); if (sp) {
-    const go = () => {
-      const t = document.querySelector('#ctabs .ctab[data-tab="events"]');
-      if (!t) return window.open('/prop', 'rs-prop', 'width=1280,height=860');
-      t.click();
-      setTimeout(() => { const c = document.querySelector('#propDash .pd-bb'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 80);
+  // STEP et BANDES sur une seule ligne quand la place suffit (la ligne des bandes à droite de LOCK), sinon deux lignes
+  (function fitTune() {
+    const p = document.querySelector('.tune-panel'), tb = p && p.querySelector(':scope > .toolbar'), br = p && p.querySelector(':scope > .band-row');
+    if (!p || !tb || !br) return;
+    let fr = 0;
+    // Essai sur une ligne (boutons des bandes un peu plus serrés) : gardé si rien ne déborde, sinon retour à deux lignes
+    // (mesuré avant l'affichage : pas de clignotement)
+    const fit = () => {
+      fr = 0;
+      if (!p.offsetParent) return;
+      p.classList.add('one-row');
+      const bk = $('bandKeys');
+      const over = (e) => e && e.scrollWidth > e.clientWidth + 1;
+      if (over(br) || over(tb) || over(bk) || br.offsetTop > tb.offsetTop + tb.offsetHeight / 2) p.classList.remove('one-row');
     };
-    sp.addEventListener('click', go); sp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  } }
+    const later = () => { if (!fr) fr = requestAnimationFrame(fit); };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(later); ro.observe(p); ro.observe(tb); ro.observe($('bandKeys') || br); }
+    window.addEventListener('resize', later);
+    setTimeout(later, 500); setTimeout(later, 2500);
+  })();
 })();

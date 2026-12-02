@@ -4128,33 +4128,11 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .tb-right .tb-txc select { height: 24px; padding: 0 6px; font: 800 12px/1 system-ui, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #fff; background: var(--v2-bg-darker, #0d141d); border: 1px solid #8a8f00; border-radius: 7px; }
 .tb-right .tb-txc select:disabled { opacity: .8; }
 .tb-right .tb-txc select option { color: #fff; font-weight: 800; background: #0d141d; }
-/* Bandeau à droite de STEP / BANDES : les bandes (propdash.js, drawMini) à la place des indices, même cadre bleu */
-.tune-panel > .spw.spw-bands { flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 4px; }
-.spw-bands .spb-h, .spw-bands .spb-c { border: 1px solid #3a5f93; border-radius: 8px; background: rgba(6, 12, 22, .62); }
-.spw-bands:hover .spb-h, .spw-bands:hover .spb-c { border-color: #6f9ad6; }
-.spw-bands .spb-h { flex: none; display: flex; flex-direction: column; justify-content: center; padding: 0 9px; line-height: 1.15; }
-.spw-bands .spb-h span { font-size: 9.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #c9d4e0; }
-.spw-bands .spb-h b { font-size: 15px; font-weight: 900; color: #ffcc00; }
-.spw-bands .spb-h small { font-size: 10px; font-weight: 700; color: #9fb0c2; white-space: nowrap; }
-.spw-bands .spb-c { flex: 1 1 0; min-width: 40px; max-width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 3px 4px 2px; }
-.spw-bands .spb-c .tr { align-self: stretch; height: 24px; display: flex; align-items: flex-end; border-radius: 4px; background: #172231; overflow: hidden; }
-.spw-bands .spb-c .fi { width: 100%; border-radius: 4px; background: #22d3ee; }
-.spw-bands .spb-c.y .fi { background: #ffcc00; }
-.spw-bands .spb-c.x .fi { background: #3a4656; }
-.spw-bands .spb-c b { margin-top: 2px; font-size: 12.5px; font-weight: 900; line-height: 1.15; color: #22d3ee; }
-.spw-bands .spb-c.y b { color: #ffcc00; }
-.spw-bands .spb-c.x b { color: #c8d3e0; }
-.spw-bands .spb-c span { max-width: 100%; font-size: 9.5px; font-weight: 700; line-height: 1.2; color: #c9d4e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Bandeau des bandes à l'étroit : sans les mots (spb-s), puis sans l'en-tête (spb-xs) ; le survol donne le détail */
-.spw-bands.spb-s .spb-c span, .spw-bands.spb-s .spb-h small, .spw-bands.spb-s .spb-h span { display: none; }
-.spw-bands.spb-s .spb-c { min-width: 22px; padding: 4px 2px 3px; }
-.spw-bands.spb-s .spb-c .tr { height: 38px; }
-.spw-bands.spb-s .spb-h { padding: 0 6px; }
-.spw-bands.spb-xs .spb-h { display: none; }
-.spw-bands.spb-xs { gap: 2px; padding-inline: 4px; }
-.spw-bands.spb-xs .spb-c { min-width: 14px; border-radius: 5px; }
-.spw-bands.spb-xs .spb-c b { font-size: 10px; letter-spacing: -.3px; }
-.spw-bands.spb-xs .spb-c { flex: 1 1 0; min-width: 0; padding: 3px 1px 2px; }
-.spw-bands.spb-xs .spb-c b { max-width: 100%; overflow: hidden; font-size: 9px; letter-spacing: -.5px; }
-.spw-bands.spb-xs .spb-c { border: 0; padding: 3px 0 2px; }
-.spw-bands.spb-xs .spb-c b { overflow: visible; font-size: 9px; letter-spacing: -.6px; }
+/* STEP et BANDES sur une seule ligne quand il y a la place (classe one-row posée par app.js, fitTune) :
+   la ligne des bandes prend la place de l'ancien bandeau, à droite de LOCK */
+.tune-panel.one-row > .band-row { grid-column: 2; grid-row: 1; flex-wrap: nowrap; align-self: center; min-width: 0; overflow: hidden; gap: 6px 8px; }
+.tune-panel.one-row #bandKeys { flex-wrap: nowrap; gap: 3px; min-width: 0; }
+.tune-panel.one-row #bandKeys .btn { min-width: 36px; padding-inline: 4px; flex: 0 1 auto; }
+.tune-panel.one-row > .band-row > .tl, .tune-panel.one-row > .band-row > .plan-btn { flex: none; }
+.tune-panel.one-row > .band-row > .band-warn { flex: 1 1 100%; }
+.tune-panel.one-row > .band-row:has(> .band-warn:not([hidden])) { flex-wrap: wrap; }

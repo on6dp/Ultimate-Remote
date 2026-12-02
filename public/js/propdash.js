@@ -8,7 +8,7 @@
  *    à moins de 2 000 km du locator, par bande et par continent du DX ;
  *  - carte : nuit et ligne grise, cercle d'un bond F2 (3 000 km), MUF de toutes les ionosondes ;
  *  - courbes Kp (24 h, 7 jours) et historique du serveur (SFI, taches, MUF max, Kp max, A) ;
- *  - images du jour : Soleil (NASA SDO), absorption D-RAP et aurore (NOAA SWPC).
+ *  - images du jour : Soleil (NASA SDO) et aurore (NOAA SWPC) ; une image qui ne vient pas cache son cadre.
  * Données : message « prop » (lib/prop.js) et spots enrichis « cl_all » / « cl_add » (abonnement cl_sub tant que
  * l'onglet est affiché). window.RSPROPD = { prop, spots, visible }.
  */
@@ -261,9 +261,8 @@
     if (!el) return;
     $('pdBBg').textContent = myGrid().slice(0, 4) || '—';
     root.querySelectorAll('#pdBBm [data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === bMode)));
-    if (!L) { el.innerHTML = ''; nt.textContent = 'Locator ?'; drawMini(null); return; }
+    if (!L) { el.innerHTML = ''; nt.textContent = 'Locator ?'; return; }
     const rows = bMode === 'dx' ? barsDx() : barsNow(L);
-    drawMini(rows || barsNow(L), rows ? bMode : 'now');
     if (!rows) {
       el.innerHTML = '';
       nt.innerHTML = 'Choisissez une destination dans « Prévision de trajet HF » (case VERS ou un bouton W1, JA, VK…).';
@@ -274,28 +273,6 @@
     nt.innerHTML = bMode === 'dx'
       ? 'Prévision pour ' + new Date().getUTCHours() + ' h UTC vers <b>' + esc(TO.n || TO.q) + '</b> : estimation d’après la MUF du trajet (voir « Prévision de trajet HF »)'
       : 'D’après les spots réels du DX cluster (skimmers compris) des 15 dernières minutes, à moins de 2 000 km de <b>' + esc(myGrid()) + '</b> · <span>mis à jour ' + utc(Date.now()) + ' UTC</span>';
-  }
-  // Bandeau du dashboard (à droite de STEP / BANDES, à la place des indices) : les mêmes barres, en petit ;
-  // place étroite (écran moins large) : sans les mots, puis sans l'en-tête
-  function fitMini() {
-    const el = $('spw');
-    if (!el || el.hidden) return;
-    const w = el.clientWidth;
-    el.classList.toggle('spb-s', w < 640);
-    el.classList.toggle('spb-xs', w < 380);
-  }
-  if (window.ResizeObserver && $('spw')) new ResizeObserver(fitMini).observe($('spw'));
-  function drawMini(rows, mode) {
-    const el = $('spw');
-    if (!el) return;
-    el.classList.add('spw-bands');
-    if (!rows) { el.hidden = true; return; }
-    const g = myGrid().slice(0, 4);
-    el.innerHTML = '<div class="spb-h"><span>Bandes</span><b>' + esc(g) + '</b><small>' + (mode === 'dx' ? 'prévision DX' : 'maintenant') + '</small></div>' +
-      rows.map((x) => '<div class="spb-c ' + x.c + '" title="' + esc(x.t) + '"><div class="tr"><div class="fi" style="height:' + Math.round(x.v * 100) + '%"></div></div><b>' + x.b.replace(/m$/, '') + '</b><span>' + esc(x.l) + '</span></div>').join('');
-    fitMini();
-    el.title = 'Bandes depuis ' + g + (mode === 'dx' ? ' : prévision vers ' + (TO.n || TO.q) : ' : spots des 15 dernières minutes') + ' — clic : onglet Propagation';
-    el.hidden = false;
   }
   const VB = [['6m', 50000, 54000], ['4m', 70000, 71000], ['2m', 144000, 148000], ['70cm', 430000, 440000], ['23cm', 1240000, 1300000]];
   function drawVhf() {
@@ -377,10 +354,9 @@
       '<section class="pd-c"><h3>VHF et ionosphère</h3><div id="pdVhf"></div></section>' +
       '<section class="pd-c pd-img"><h3>Soleil <small>NASA SDO, 193 Å</small></h3><a href="https://sdo.gsfc.nasa.gov/data/" target="_blank" rel="noopener"><img alt="Le Soleil vu par SDO (193 Å)" referrerpolicy="no-referrer" data-src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg"></a></section>' +
       '<section class="pd-c pd-img"><h3>Taches solaires <small>NASA SDO, HMI</small></h3><a href="https://sdo.gsfc.nasa.gov/data/" target="_blank" rel="noopener"><img alt="Le Soleil en lumière visible (SDO HMI)" referrerpolicy="no-referrer" data-src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg"></a></section>' +
-      '<section class="pd-c pd-img"><h3>Absorption HF (D-RAP) <small>NOAA SWPC</small></h3><a href="https://www.swpc.noaa.gov/products/d-region-absorption-predictions-d-rap" target="_blank" rel="noopener"><img alt="Absorption de la couche D (D-RAP)" referrerpolicy="no-referrer" data-src="https://services.swpc.noaa.gov/images/animations/d-rap/global/d-rap/latest.png"></a></section>' +
       '<section class="pd-c pd-img"><h3>Aurore (hémisphère nord) <small>NOAA SWPC</small></h3><a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener"><img alt="Prévision d’aurore, hémisphère nord" referrerpolicy="no-referrer" data-src="https://services.swpc.noaa.gov/images/aurora-forecast-northern-hemisphere.jpg"></a></section>' +
       '</div>' +
-      '<p class="pd-src">Sources : <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> (Kp, vent solaire, Bz, rayons X, protons, D-RAP, aurore) · ' +
+      '<p class="pd-src">Sources : <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> (Kp, vent solaire, Bz, rayons X, protons, aurore) · ' +
       '<a href="https://prop.kc2g.com/" target="_blank" rel="noopener">KC2G</a> / GIRO (ionosondes : foF2, MUF 3 000 km) · <a href="https://www.hamqsl.com/solar.html" target="_blank" rel="noopener">N0NBH hamqsl.com</a> (SFI, taches, A, conditions) · ' +
       '<a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA SDO</a> · spots du DX cluster · fond de carte Natural Earth. Les colonnes « F2 » et « NVIS » sont une estimation simple d’après l’ionosonde la plus proche.</p>';
     const inp = $('pdGrid');
@@ -415,8 +391,9 @@
     $('pdQk').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { to.value = b.dataset.q; setTo(b.dataset.q); } });
     if (TO.q) setTimeout(() => askWhere(TO.q), 500);
     root.querySelectorAll('img[data-src]').forEach((im) => {
-      im.addEventListener('error', () => { im.closest('.pd-img').classList.add('off'); });
-      im.addEventListener('load', () => { im.closest('.pd-img').classList.remove('off'); });
+      // Image qui ne vient pas : le cadre disparaît (il revient au prochain essai réussi, tous les quarts d'heure)
+      im.addEventListener('error', () => { const c = im.closest('.pd-img'); c.classList.add('off'); c.hidden = true; });
+      im.addEventListener('load', () => { const c = im.closest('.pd-img'); c.classList.remove('off'); c.hidden = false; });
     });
     loadImgs();
     // Cadres en « mur de briques » : chaque cadre prend la hauteur de son contenu, les trous sont comblés
@@ -508,13 +485,11 @@
 
   function visible() { return !!(root && root.offsetParent !== null && document.visibilityState !== 'hidden'); }
   let tmr = 0;
-  // Onglet caché : seulement les barres (le bandeau du dashboard reste à jour)
-  const refresh = () => { if (visible()) draw(); else if (built && M) drawBars(); };
+  const refresh = () => { if (visible()) draw(); };
   const later = () => { if (!tmr) tmr = setTimeout(() => { tmr = 0; refresh(); }, 3000); };
   setInterval(refresh, 60000);
-  const miniVisible = () => { const e = $('spw'); return !!(e && !e.hidden && e.offsetParent !== null && document.visibilityState !== 'hidden'); };
   window.RSPROPD = {
-    prop(m) { M = m; if (visible() || !built) draw(); else drawBars(); },
+    prop(m) { M = m; if (visible() || !built) draw(); },
     spots(m) {
       if (m.t === 'cl_all') SPOTS.clear();
       for (const s of m.list || []) if (s && s.call && !s.x) SPOTS.set(s.call + '|' + s.f, s);
@@ -523,7 +498,6 @@
       later();
     },
     visible,
-    miniVisible,
     where(m) {
       if (!m || m.q !== TO.q) return;
       const qk = QUICK.find((x) => x[1] === m.q);
