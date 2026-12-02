@@ -594,7 +594,10 @@ window.RS_I18N_UI = [
 ["Aucun spot avec ces filtres : « Tout remettre » pour tout afficher.", "No spot with these filters: “Reset all” to show everything.", "Geen spot met deze filters: „Alles herstellen” om alles te tonen.", "Kein Spot mit diesen Filtern: „Alles zurücksetzen“ zeigt alles.", "Ningún spot con estos filtros: «Restablecer todo» para verlo todo.", "Nessuno spot con questi filtri: «Ripristina tutto» per vedere tutto."],
 ["Réglage bloqué pendant l’émission.", "Setting blocked while transmitting.", "Instelling geblokkeerd tijdens het zenden.", "Einstellung während des Sendens gesperrt.", "Ajuste bloqueado durante la transmisión.", "Regolazione bloccata durante la trasmissione."],
 ["Cette page doit être ouverte depuis le dashboard ou la face avant : menu", "This page must be opened from the dashboard or the front panel: menu", "Deze pagina moet worden geopend vanuit het dashboard of het frontpaneel: menu", "Diese Seite muss vom Dashboard oder der Frontplatte aus geöffnet werden: Menü", "Esta página debe abrirse desde el dashboard o el panel frontal: menú", "Questa pagina va aperta dalla dashboard o dal pannello frontale: menu"],
-[". Si le dashboard a été fermé, rouvrez-le : cette page s’y raccrochera.", "If the dashboard was closed, reopen it: this page will link to it again.", "Als het dashboard gesloten is, open het opnieuw: deze pagina koppelt er weer aan.", "Wurde das Dashboard geschlossen, öffnen Sie es wieder: diese Seite verbindet sich erneut.", "Si se cerró el dashboard, ábralo de nuevo: esta página se volverá a enlazar.", "Se la dashboard è stata chiusa, riapritela: questa pagina si ricollegherà."]
+[". Si le dashboard a été fermé, rouvrez-le : cette page s’y raccrochera.", "If the dashboard was closed, reopen it: this page will link to it again.", "Als het dashboard gesloten is, open het opnieuw: deze pagina koppelt er weer aan.", "Wurde das Dashboard geschlossen, öffnen Sie es wieder: diese Seite verbindet sich erneut.", "Si se cerró el dashboard, ábralo de nuevo: esta página se volverá a enlazar.", "Se la dashboard è stata chiusa, riapritela: questa pagina si ricollegherà."],
+["Programme (POTA, SOTA, WWFF…) : position de la référence", "Program (POTA, SOTA, WWFF…): position of the reference", "Programma (POTA, SOTA, WWFF…): positie van de referentie", "Programm (POTA, SOTA, WWFF…): Position der Referenz", "Programa (POTA, SOTA, WWFF…): posición de la referencia", "Programma (POTA, SOTA, WWFF…): posizione del riferimento"],
+["Programmes reconnus dans les commentaires des spots du cluster.", "Programs recognised in the comments of the cluster spots.", "Programma's herkend in de commentaren van de clusterspots.", "Programme in den Kommentaren der Cluster-Spots erkannt.", "Programas reconocidos en los comentarios de los spots del cluster.", "Programmi riconosciuti nei commenti degli spot del cluster."],
+["Spot", "Spot", "Spot", "Spot", "Spot", "Spot"]
 ];
 window.RS_I18N_RULES = [
 ["^(\\d+) essais$", "$1 tries", "$1 pogingen", "$1 Versuche", "$1 intentos", "$1 tentativi"],
@@ -647,5 +650,6 @@ window.RS_I18N_RULES = [
 ["^(.+) · déconnecté$", "$1 · disconnected", "$1 · verbroken", "$1 · getrennt", "$1 · desconectado", "$1 · disconnesso"],
 ["^(.+) · connexion$", "$1 · connecting", "$1 · verbinden", "$1 · Verbindungsaufbau", "$1 · conectando", "$1 · connessione"],
 ["^(.+) · arrêté$", "$1 · stopped", "$1 · gestopt", "$1 · gestoppt", "$1 · detenido", "$1 · fermato"],
-["^(.+) · non configuré$", "$1 · not configured", "$1 · niet ingesteld", "$1 · nicht eingerichtet", "$1 · no configurado", "$1 · non configurato"]
+["^(.+) · non configuré$", "$1 · not configured", "$1 · niet ingesteld", "$1 · nicht eingerichtet", "$1 · no configurado", "$1 · non configurato"],
+["^Aussi lus chez : (.+)$", "Also read from: $1", "Ook gelezen bij: $1", "Auch gelesen bei: $1", "También leídos en: $1", "Letti anche da: $1"]
 ];

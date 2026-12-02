@@ -50,3 +50,4 @@
 ^(.+) · connexion$	$1 · connecting	$1 · verbinden	$1 · Verbindungsaufbau	$1 · conectando	$1 · connessione
 ^(.+) · arrêté$	$1 · stopped	$1 · gestopt	$1 · gestoppt	$1 · detenido	$1 · fermato
 ^(.+) · non configuré$	$1 · not configured	$1 · niet ingesteld	$1 · nicht eingerichtet	$1 · no configurado	$1 · non configurato
+^Aussi lus chez : (.+)$	Also read from: $1	Ook gelezen bij: $1	Auch gelesen bei: $1	También leídos en: $1	Letti anche da: $1

@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.24** — Carte DX : spots des programmes lus chez eux pendant qu'une Carte DX est ouverte — POTA (pota.app), WWFF (Spotline) et, par Spothole, SOTA, GMA, LLOTA, WWBOTA, HEMA, ZLOTA, WOTA… ; référence, nom et position (losange sur la carte, fiche au clic), une seule ligne par station ; pastilles GMA, LLOTA, WWBOTA, HEMA et Autres.
 - **0.44.23** — Dashboard : le bandeau du haut tient sur une seule ligne (🌐 langue et SUIVRE L'OPÉRATEUR après DX CLUSTER, STATS, taille, FENÊTRE, INSTALLER et HELP à droite) ; il passe sur deux lignes seulement si la fenêtre est trop étroite.
 - **0.44.22** — Menu DX Cluster ▾ : « 🌍 Carte DX » sur une seule ligne.
 - **0.44.21** — Dashboard : 👁 SUIVRE L'OPÉRATEUR de nouveau aligné sous PRENDRE LA MAIN ; le bouton 🌐 de la langue se met à sa gauche, sous votre indicatif.

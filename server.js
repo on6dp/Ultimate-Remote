@@ -1398,13 +1398,36 @@ function clRich(sp) {
   return o;
 }
 const clSubbed = (c) => !!(c && c.clSub && Date.now() - c.clSub < 180000);
+// Spots des programmes (POTA, WWFF lus chez eux ; SOTA, GMA, LLOTA, WWBOTA, HEMA… par Spothole), lus seulement pendant
+// qu'une page Carte DX est ouverte ; mêmes champs que les spots du cluster, plus le programme, la référence et son nom
+// (« xota »: false dans config.json pour couper ; « xotaSources »: { "pota": false… } pour une source)
+const XOTA = require('./lib/xota.js');
+const xota = cfg.xota === false ? null : new XOTA.Xota({
+  version: VERSION, log: (m) => console.log(m),
+  sources: cfg.xotaSources && typeof cfg.xotaSources === 'object' ? cfg.xotaSources : {},
+  urls: cfg.xotaUrls && typeof cfg.xotaUrls === 'object' ? cfg.xotaUrls : {},
+  onSpots: (list) => {
+    let msg = null;
+    for (const c of ops) if (c.open && clSubbed(c)) c.send(msg || (msg = JSON.stringify({ t: 'cl_add', list: list.map(xotaRich) })));
+  },
+  onState: (st) => { for (const c of ops) if (c.open && clSubbed(c)) send(c, { t: 'cl_xs', xota: st }); }
+});
+function xotaRich(s) {
+  const d = clWho(s.call), w = clWho(s.de);
+  const o = { x: 1, f: s.f, call: s.call, de: s.de, cmt: s.cmt, at: s.at, exp: s.exp, m: s.m, prog: s.prog, ref: s.ref, rn: s.rn, src: s.src };
+  if (d) { o.p = d[0]; o.n = d[1]; o.c = d[2]; o.cq = d[5]; o.la = d[3]; o.lo = d[4]; }
+  if (s.la != null) { o.la = s.la; o.lo = s.lo; o.xl = 1; } // position de la référence (parc, sommet…)
+  if (w) { o.dc = w[2]; o.dla = w[3]; o.dlo = w[4]; }
+  return o;
+}
 function clSendAll(conn) {
   const key = connClusterKey(conn), ent = clusterOpen(key), e = clusterList().find((x) => x.key === key);
   const g = String(myGridFor(txCallFor(conn.user)) || cfg.stationGrid || '');
   const ll = /^[A-R]{2}\d{2}/i.test(g) ? DXCC.gridLL(g.slice(0, 6)) : null;
   send(conn, {
     t: 'cl_all', key, host: e ? e.name + ' (' + e.host + ':' + e.port + ')' : '', state: ent ? ent.c.state : 'non configuré',
-    list: ent ? ent.c.list().map(clRich) : [], home: ll ? { grid: g.toUpperCase(), lat: ll.lat, lon: ll.lon } : null,
+    list: (ent ? ent.c.list().map(clRich) : []).concat(xota ? xota.list().map(xotaRich) : []), home: ll ? { grid: g.toUpperCase(), lat: ll.lat, lon: ll.lon } : null,
+    xota: xota ? xota.status() : null,
     tx: !!(conn.user.tx && !conn.user.rxOnly), spotOff: cfg.clusterSpot === false
   });
 }
@@ -4885,6 +4908,7 @@ function onOperator(conn, m) {
       // Page Carte DX : abonnement (on) renouvelé toutes les minutes ; au premier, la liste complète et le carnet
       const was = clSubbed(conn);
       conn.clSub = m.on === false ? 0 : Date.now();
+      if (conn.clSub && xota) xota.want();
       if (conn.clSub && (!was || m.all === true)) { clSendAll(conn); sendWorked(false, conn); }
       return;
     }

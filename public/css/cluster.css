@@ -150,3 +150,9 @@
   .cl-tw { max-height: 70vh; }
 }
 .cl-chip[hidden] { display: none; }
+.cl-map .mk path.b { stroke: #0a1420; stroke-width: .6; }
+.cl-map .mk path.r { fill: none; stroke-width: 1.3; }
+.cl-map .mk.xk.hl path.b, .cl-map .mk.xk:hover path.b { stroke: #fff; stroke-width: 1; }
+.cl-map .mk.xk.sel path.b { stroke: #00d4ff; stroke-width: 1.4; }
+.cl-legend i.dot.dia { border-radius: 1px; transform: rotate(45deg); width: 8px; height: 8px; }
+.cl-t .skim.xs { color: #3ddc84; }

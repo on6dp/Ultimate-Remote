@@ -27,7 +27,9 @@
   const LOGBAND = { 'QO-100': '13cm' }; // bande des QSO dans le carnet (montée 2,4 GHz)
   const MODES = [['CW', 'CW'], ['PH', 'Phonie'], ['DIGI', 'Numérique']];
   const CONTS = ['EU', 'AF', 'AS', 'NA', 'SA', 'OC', 'AN'];
-  const PROGS = ['POTA', 'SOTA', 'WWFF', 'IOTA'];
+  const PROGS = ['POTA', 'SOTA', 'WWFF', 'IOTA', 'GMA', 'LLOTA', 'WWBOTA', 'HEMA'];
+  const KNOWN = new Set(PROGS);
+  const progHas = (s, v) => (s.rx || s.r).some((r) => r[0] === v || (v === 'AUTRES' && !KNOWN.has(r[0])));
   // Fréquences FT8 / FT4 habituelles (kHz) et segments CW / phonie IARU Région 1 : mode d'un spot sans mode écrit
   const FT8F = [1840, 3573, 5357, 7074, 10136, 14074, 18100, 21074, 24915, 28074, 50313, 50323, 70154, 144174];
   const FT4F = [3575.5, 7047.5, 10140, 14080, 18104, 21140, 24919, 28180, 50318, 144170];
@@ -60,6 +62,8 @@
     if ((m = c.match(/\b[A-Z0-9]{1,3}\/[A-Z]{2}-\d{3}\b/))) r.push(['SOTA', m[0]]); else if (/\bSOTA\b/.test(c)) r.push(['SOTA', '']);
     if ((m = c.match(/\b(?:AF|AN|AS|EU|NA|OC|SA)-\d{3}\b/))) r.push(['IOTA', m[0]]); else if (/\bIOTA\b/.test(c)) r.push(['IOTA', '']);
     if ((m = c.match(/\b(?!(?:AF|AN|AS|EU|NA|OC|SA)-)[A-Z0-9]{1,3}-\d{4,5}\b/))) r.push(['POTA', m[0]]); else if (/\bPOTA\b/.test(c)) r.push(['POTA', '']);
+    for (const k of ['GMA', 'LLOTA', 'WWBOTA', 'HEMA']) if (new RegExp('\\b' + k + '\\b').test(c)) r.push([k, '']);
+    if (/\bBOTA\b/.test(c) && !r.some((x) => x[0] === 'WWBOTA')) r.push(['WWBOTA', '']);
     return r;
   }
   // Statut dans le carnet du club (sous le TX call en service) : priorité pour la couleur des pays sur la carte
@@ -120,6 +124,17 @@
   const SRC = { host: '', state: '', home: null, tx: false, spotOff: false, key: '' };
   function addSpot(s) {
     if (!s || !s.call || !(s.f > 0)) return;
+    if (s.x) {
+      // Spot lu chez le programme (POTA, WWFF, ou par Spothole : SOTA, GMA, LLOTA…) : mode, référence et position donnés
+      s.key = 'X|' + s.prog + '|' + s.call + '|' + s.ref;
+      s.b = bandOf(s.f);
+      const m = String(s.m || '').toUpperCase();
+      const mc = m ? [m === 'PHONE' ? 'SSB' : m, m === 'CW' ? 'CW' : /^(SSB|USB|LSB|AM|FM|PHONE|FREEDV|RADE)$/.test(m) ? 'PH' : 'DIGI'] : modeOf(s);
+      s.m = mc[0]; s.k = mc[1];
+      s.r = [[s.prog, s.ref]].concat(refsOf(s.cmt).filter((r) => r[0] !== s.prog));
+      spots.set(s.key, s);
+      return;
+    }
     s.key = s.call + '|' + s.f;
     s.b = bandOf(s.f);
     const mc = modeOf(s);
@@ -129,7 +144,8 @@
   }
   function prune() {
     const lim = Date.now() - 65 * 60000;
-    for (const [k, s] of spots) if (s.at < lim) spots.delete(k);
+    const now = Date.now();
+    for (const [k, s] of spots) if (s.at < lim || (s.x && s.exp < now)) spots.delete(k);
   }
   setInterval(() => { prune(); redraw(); }, 30000);
 
@@ -170,6 +186,7 @@
       spots.clear();
       (m.list || []).forEach(addSpot);
       SRC.host = m.host || ''; SRC.state = m.state || ''; SRC.home = m.home || null; SRC.tx = !!m.tx; SRC.spotOff = !!m.spotOff; SRC.key = m.key || '';
+      drawXota(m.xota);
       drawSrc(); drawSpotBox(); drawBase();
       redraw();
     } else if (m.t === 'cl_add') {
@@ -178,9 +195,18 @@
     } else if (m.t === 'spot' || m.t === 'spots') {
       if (m.state) { SRC.state = m.state; drawSrc(); }
       if (m.t === 'spots' && m.key && SRC.key && m.key !== SRC.key) api.send({ t: 'cl_sub', on: true, all: true }); // autre cluster choisi
-    } else if (m.t === 'worked') onWorked(m);
+    } else if (m.t === 'cl_xs') drawXota(m.xota);
+    else if (m.t === 'worked') onWorked(m);
     else if (m.t === 'hello') setTimeout(() => api.send({ t: 'cl_sub', on: true, all: true }), 300); // dashboard reconnecté
     else if (m.t === 'notice' && /^Spot/.test(String(m.msg || ''))) toast(m.msg, m.level === 'error' ? 'warn' : '', 7000);
+  }
+  // Sources des spots des programmes (POTA, WWFF, Spothole) et leur état
+  function drawXota(xo) {
+    const el = $('clXota');
+    if (!xo || !Object.keys(xo).length) { el.textContent = 'Programmes reconnus dans les commentaires des spots du cluster.'; el.title = ''; return; }
+    const N = { pota: 'POTA', wwff: 'WWFF', spothole: 'Spothole (SOTA, GMA, LLOTA, WWBOTA, HEMA…)' };
+    el.textContent = 'Aussi lus chez : ' + Object.keys(xo).map((k) => (N[k] || k) + (xo[k] && xo[k] !== 'ok' ? ' ⚠' : '')).join(', ') + '.';
+    el.title = Object.keys(xo).map((k) => (N[k] || k) + ' : ' + (xo[k] === 'ok' ? 'lu' : xo[k] || 'en attente')).join('\n');
   }
   function drawSrc() {
     const ok = SRC.state === 'connecté';
@@ -215,7 +241,7 @@
   chips($('clModes'), MODES, 'modes');
   chips($('clDxc'), CONTS, 'dxc');
   chips($('clDec'), CONTS, 'dec');
-  chips($('clProg'), PROGS, 'prog');
+  chips($('clProg'), PROGS.concat([['AUTRES', 'Autres']]), 'prog');
   for (const el of ['clBands', 'clModes', 'clDxc', 'clDec', 'clProg']) $(el).title = 'Clic : seulement celle-ci (2ᵉ clic : toutes) ; Ctrl + clic : en ajouter ou en retirer une';
   $('clSt').value = F.st;
   $('clAge').value = String(F.age);
@@ -250,7 +276,7 @@
     if (skip !== 'modes' && F.modes.length && F.modes.indexOf(s.k || '?') < 0) return false;
     if (skip !== 'dxc' && F.dxc.length && F.dxc.indexOf(s.c || '?') < 0) return false;
     if (skip !== 'dec' && F.dec.length && F.dec.indexOf(s.dc || '?') < 0) return false;
-    if (skip !== 'prog' && F.prog.length && !s.r.some((r) => F.prog.indexOf(r[0]) >= 0)) return false;
+    if (skip !== 'prog' && F.prog.length && !F.prog.some((v) => progHas(s, v))) return false;
     if (F.st && W.m && !ST_OK[F.st](status(s))) return false;
     if (F.q) {
       const q = F.q;
@@ -347,7 +373,23 @@
   const groups = new Map(); // préfixe → { p, n, la, lo, c, list: [spots] }
   function draw() {
     const now = Date.now();
-    const all = Array.from(spots.values());
+    // Une station lue chez son programme (POTA…) et aussi annoncée par le cluster (même indicatif, ± 1,5 kHz) : une seule ligne,
+    // celle du programme (référence, nom, position)
+    const xc = new Map();
+    for (const s of spots.values()) if (s.x && s.exp >= now) { const l = xc.get(s.call); if (l) l.push(s.f); else xc.set(s.call, [s.f]); }
+    let all = Array.from(spots.values()).filter((s) => (s.x ? s.exp >= now : !(xc.get(s.call) || []).some((f) => Math.abs(f - s.f) <= 1.5)));
+    // Même station dans plusieurs programmes à la fois (POTA + WWFF…), même fréquence : une ligne avec toutes ses références
+    const xm = new Map(), drop = new Set();
+    for (const s of all) if (s.x) s.rx = null;
+    for (const s of all.filter((x) => x.x).sort((a, b) => b.at - a.at)) {
+      const l = xm.get(s.call) || [];
+      const o = l.find((x) => Math.abs(x.f - s.f) <= 1.5);
+      if (!o) { l.push(s); xm.set(s.call, l); continue; }
+      const have = o.rx || o.r;
+      o.rx = have.concat(s.r.filter((r) => !have.some((q) => q[0] === r[0] && q[1] === r[1])));
+      drop.add(s);
+    }
+    if (drop.size) all = all.filter((s) => !drop.has(s));
     const vis = all.filter((s) => pass(s, now));
     // Compteurs des pastilles (avec les autres filtres)
     const cnt = (key, val) => all.filter((s) => pass(s, now, key) && val(s)).length;
@@ -362,7 +404,7 @@
     setN('clDxc', 'dxc', (s) => s.c || '?');
     setN('clDec', 'dec', (s) => s.dc || '?');
     $('clProg').querySelectorAll('.cl-chip[data-v]').forEach((b) => {
-      const n = cnt('prog', (s) => s.r.some((r) => r[0] === b.dataset.v));
+      const n = cnt('prog', (s) => progHas(s, b.dataset.v));
       b.querySelector('small').textContent = n ? String(n) : '';
       b.classList.toggle('zero', !n);
     });
@@ -389,7 +431,7 @@
     const MAX = 400;
     tb.innerHTML = vis.slice(0, MAX).map((s) => {
       const st = status(s), d = new Date(s.at);
-      const ref = s.r.map((r) => r[1] || r[0]).join(' ');
+      const ref = (s.rx || s.r).map((r) => (r[1] ? r[0] + ' ' + r[1] : r[0])).join(' · ');
       return '<tr data-k="' + esc(s.key) + '" class="st-' + (st || 'x') + (selSpot === s.key ? ' sel' : '') + (tk && Math.abs(tk - s.f) < 0.6 ? ' trx' : '') + '" style="--bc:' + (BCOL[s.b] || BCOL['?']) + '">' +
         '<td class="t">' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + '</td>' +
         '<td class="f">' + fmtK(s.f) + '</td>' +
@@ -398,8 +440,9 @@
         '<td>' + esc(s.c || '') + '</td>' +
         '<td class="m">' + esc(s.m || '—') + '</td>' +
         '<td class="s">' + (st ? '<i class="cl-b ' + st + '" style="--sc:' + ST[st][1] + '">' + esc(ST[st][0]) + '</i>' : '') + '</td>' +
-        '<td class="r">' + esc(ref) + '</td>' +
-        '<td class="de">' + esc(s.de) + (s.dc ? '<small>' + esc(s.dc) + '</small>' : '') + (s.skim ? '<span class="skim" title="Spot d’un skimmer (Reverse Beacon Network)">RBN</span>' : '') + '</td>' +
+        '<td class="r"' + (s.rn ? ' title="' + esc(s.rn) + '"' : '') + '>' + esc(ref) + '</td>' +
+        '<td class="de">' + esc(s.de) + (s.dc ? '<small>' + esc(s.dc) + '</small>' : '') + (s.skim ? '<span class="skim" title="Spot d’un skimmer (Reverse Beacon Network)">RBN</span>' : '') +
+        (s.x ? '<span class="skim xs" title="Spot lu chez ' + esc(s.src) + '">via ' + esc(s.src) + '</span>' : '') + '</td>' +
         '<td class="c" title="' + esc(s.cmt) + '">' + esc(s.cmt) + '</td></tr>';
     }).join('');
     const em = $('clEmpty');
@@ -410,8 +453,10 @@
   function drawMap(vis) {
     if (F.msz === 0) return;
     groups.clear();
+    const xs = []; // spots des programmes avec la position de leur référence : un losange chacun
     for (const s of vis) {
       if (s.la == null) continue;
+      if (s.xl) { xs.push(s); continue; }
       const k = s.p || s.la + ',' + s.lo;
       let g = groups.get(k);
       if (!g) groups.set(k, (g = { p: s.p, n: s.n, c: s.c, cq: s.cq, la: s.la, lo: s.lo, list: [], best: '' }));
@@ -429,6 +474,13 @@
       out.push('<g class="mk' + (sel === (g.p || '') ? ' sel' : '') + '" data-p="' + esc(g.p || '') + '">' + ring +
         '<circle class="b" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (BCOL[last.b] || BCOL['?']) + '"/>' +
         (g.list.length > 1 ? '<text x="' + x.toFixed(1) + '" y="' + (y + 1.9).toFixed(1) + '" text-anchor="middle">' + g.list.length + '</text>' : '') + '</g>');
+    }
+    // Programmes (POTA, SOTA, WWFF…) : un losange à la position de la référence (parc, sommet…), couleur de la bande
+    for (const s of xs) {
+      const x = X(s.lo), y = Y(s.la), st = status(s);
+      const dia = (r) => 'M' + x.toFixed(1) + ' ' + (y - r).toFixed(1) + 'L' + (x + r).toFixed(1) + ' ' + y.toFixed(1) + 'L' + x.toFixed(1) + ' ' + (y + r).toFixed(1) + 'L' + (x - r).toFixed(1) + ' ' + y.toFixed(1) + 'Z';
+      const ring = st === 'NEW' || st === 'NB' || st === 'NM' ? '<path class="r" d="' + dia(5.4) + '" stroke="' + ST[st][1] + '"/>' : '';
+      out.push('<g class="mk xk' + (selSpot === s.key && !sel ? ' sel' : '') + '" data-k="' + esc(s.key) + '">' + ring + '<path class="b" d="' + dia(3.4) + '" fill="' + (BCOL[s.b] || BCOL['?']) + '"/></g>');
     }
     $('clMk').innerHTML = out.join('');
     // Trajets des spotters vers les stations entendues (chemins ouverts)
@@ -458,6 +510,8 @@
   function drawInfo() {
     const box = $('clInfo');
     const g = sel ? groups.get(sel) : null;
+    const xs = !g && selSpot ? spots.get(selSpot) : null;
+    if (xs && xs.x) return drawInfoX(xs);
     if (!g) { box.hidden = true; return; }
     const now = Date.now();
     const da = SRC.home ? distAz([SRC.home.lat, SRC.home.lon], [g.la, g.lo]) : null;
@@ -474,8 +528,26 @@
       '<div class="acts"><button type="button" data-flt="1">Seulement ce pays</button></div>';
     box.hidden = false;
   }
+  // Fiche d'un spot de programme (losange) : référence, son nom, distance depuis la station, statut au carnet
+  function drawInfoX(s) {
+    const box = $('clInfo'), now = Date.now();
+    const da = SRC.home && s.la != null ? distAz([SRC.home.lat, SRC.home.lon], [s.la, s.lo]) : null;
+    const el = s.la != null ? sunEl(s.la, s.lo, now) : 0;
+    const st = status(s), d = new Date(s.at);
+    box.innerHTML = '<button type="button" class="x" data-x="1" title="Fermer" aria-label="Fermer">✕</button>' +
+      '<h3>' + esc(s.call) + '<small>' + esc(s.prog + (s.ref ? ' ' + s.ref : '')) + '</small></h3>' +
+      '<dl>' + (s.rn ? '<dt>Référence</dt><dd>' + esc(s.rn) + '</dd>' : '') +
+      '<dt>Pays</dt><dd>' + esc((s.n || '?') + (s.p ? ' (' + s.p + ')' : '') + (s.c ? ' · ' + s.c : '')) + '</dd>' +
+      (da ? '<dt>Depuis ' + esc(SRC.home.grid) + '</dt><dd>' + da[0].toLocaleString('fr-BE') + ' km · azimut ' + da[1] + '° (long : ' + ((da[1] + 180) % 360) + '°)</dd>' : '') +
+      '<dt>Soleil là-bas</dt><dd>' + (el > 0 ? 'Jour' : el > -6 ? 'Ligne grise' : 'Nuit') + '</dd>' +
+      '<dt>Carnet</dt><dd>' + (st ? '<i class="cl-b ' + st + '" style="--sc:' + ST[st][1] + '">' + esc(ST[st][0]) + '</i>' : '—') + '</dd>' +
+      '<dt>Spot</dt><dd>' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ' UTC · ' + esc(s.de || '—') + ' · via ' + esc(s.src) + '</dd>' +
+      (s.cmt ? '<dt>Commentaire</dt><dd>' + esc(s.cmt) + '</dd>' : '') + '</dl>' +
+      '<ul><li><button type="button" data-k="' + esc(s.key) + '" style="--bc:' + (BCOL[s.b] || BCOL['?']) + '" title="Mettre le TRX sur ' + esc(s.call) + '"><b>' + esc(s.call) + '</b><span class="f">' + fmtK(s.f) + '</span><span>' + esc(s.m || '') + '</span></button></li></ul>';
+    box.hidden = false;
+  }
   $('clInfo').addEventListener('click', (e) => {
-    if (e.target.closest('[data-x]')) { sel = null; $('clInfo').hidden = true; redraw(); return; }
+    if (e.target.closest('[data-x]')) { sel = null; selSpot = null; $('clInfo').hidden = true; redraw(); return; }
     const b = e.target.closest('button[data-k]');
     if (b) return qsy(spots.get(b.dataset.k));
     if (e.target.closest('[data-flt]')) {
@@ -487,11 +559,17 @@
   const tip = $('clTip');
   $('clMk').addEventListener('mousemove', (e) => {
     const mk = e.target.closest('.mk');
-    const g = mk ? groups.get(mk.dataset.p) || null : null;
-    if (!g) { tip.hidden = true; return; }
-    const list = g.list.slice().sort((a, b) => b.at - a.at);
-    tip.innerHTML = '<b>' + esc(g.n || '?') + '</b> <span class="x">' + esc(g.p || '') + ' · ' + esc(g.c || '') + '</span><br>' +
-      list.slice(0, 8).map((s) => '<b>' + esc(s.call) + '</b> ' + fmtK(s.f) + ' ' + esc(s.m || '')).join('<br>') + (list.length > 8 ? '<br><span class="x">… et ' + (list.length - 8) + ' autres</span>' : '');
+    const xs = mk && mk.dataset.k ? spots.get(mk.dataset.k) : null;
+    const g = mk && !xs ? groups.get(mk.dataset.p) || null : null;
+    if (!g && !xs) { tip.hidden = true; return; }
+    if (xs) {
+      tip.innerHTML = '<b>' + esc(xs.call) + '</b> ' + fmtK(xs.f) + ' ' + esc(xs.m || '') + '<br><b>' + esc(xs.prog + (xs.ref ? ' ' + xs.ref : '')) + '</b>' +
+        (xs.rn ? ' <span class="x">' + esc(xs.rn) + '</span>' : '') + '<br><span class="x">' + esc((xs.n || '') + (xs.c ? ' · ' + xs.c : '')) + '</span>';
+    } else {
+      const list = g.list.slice().sort((a, b) => b.at - a.at);
+      tip.innerHTML = '<b>' + esc(g.n || '?') + '</b> <span class="x">' + esc(g.p || '') + ' · ' + esc(g.c || '') + '</span><br>' +
+        list.slice(0, 8).map((s) => '<b>' + esc(s.call) + '</b> ' + fmtK(s.f) + ' ' + esc(s.m || '')).join('<br>') + (list.length > 8 ? '<br><span class="x">… et ' + (list.length - 8) + ' autres</span>' : '');
+    }
     const W0 = $('clMapW').getBoundingClientRect();
     tip.hidden = false;
     let x = e.clientX - W0.left + 14, y = e.clientY - W0.top + 12;
@@ -502,7 +580,8 @@
   $('clMk').addEventListener('mouseleave', () => { tip.hidden = true; });
   svg.addEventListener('click', (e) => {
     const mk = e.target.closest('.mk');
-    if (!mk) { if (sel) { sel = null; redraw(); } return; }
+    if (!mk) { if (sel || selSpot) { sel = null; selSpot = null; redraw(); } return; }
+    if (mk.dataset.k) { sel = null; selSpot = mk.dataset.k; tip.hidden = true; redraw(); return; }
     sel = mk.dataset.p || null;
     selSpot = null;
     tip.hidden = true;
@@ -523,11 +602,12 @@
   $('clBody').addEventListener('mouseover', (e) => {
     const tr = e.target.closest('tr[data-k]');
     const s = tr ? spots.get(tr.dataset.k) : null;
-    const p = s && s.p;
+    const p = s ? (s.xl ? 'k:' + s.key : s.p) : null;
     if (p === hl) return;
     hl = p;
     $('clMk').querySelectorAll('.mk.hl').forEach((x) => x.classList.remove('hl'));
-    if (p) { const m = $('clMk').querySelector('.mk[data-p="' + CSS.escape(p) + '"]'); if (m) { m.classList.add('hl'); m.parentNode.appendChild(m); } }
+    const m = !p ? null : s.xl ? $('clMk').querySelector('.mk[data-k="' + CSS.escape(s.key) + '"]') : $('clMk').querySelector('.mk[data-p="' + CSS.escape(p) + '"]');
+    if (m) { m.classList.add('hl'); m.parentNode.appendChild(m); }
   });
   function qsy(s) {
     if (!s) return;
@@ -601,6 +681,7 @@
   // ------------------------------------------------------------------ légende
   $('clLegend').innerHTML = ['NEW', 'NB', 'NM'].map((k) => '<span><i style="--sc:' + ST[k][1] + '"></i>' + esc(ST[k][0]) + '</span>').join('') +
     '<span><i class="dot" style="--sc:#64748b"></i>Couleur : bande du dernier spot · chiffre : nombre de spots du pays</span>' +
+    '<span><i class="dot dia" style="--sc:#4ade80"></i>Programme (POTA, SOTA, WWFF…) : position de la référence</span>' +
     '<span><i class="dot" style="--sc:#ffe600"></i>Station du club</span>';
 
   link();
