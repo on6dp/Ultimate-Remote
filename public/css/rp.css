@@ -4171,3 +4171,6 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 /* Menus du carnet (Synchronisation ▾…) : chaque entrée sur une ligne, le menu s'élargit (langues aux mots plus longs) */
 .lg-mlist { width: max-content; max-width: min(520px, 92vw); }
 .lg-mlist button { white-space: nowrap; }
+/* Carnet : intitulés des colonnes plus grands (11 px) ; une colonne n'est jamais plus étroite que son intitulé (logbook.js, fitHeads) */
+.lg-table th { font-size: 11px; letter-spacing: .3px; white-space: nowrap; }
+.lg-table th .lg-flt { font-size: 11px; }

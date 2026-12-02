@@ -394,8 +394,25 @@
     const ths = Array.from(root.querySelectorAll('.lg-table thead th'));
     ths.forEach((th, i) => { th.dataset.c = (LG_COLS[i] || [])[0] || ''; });
     const store = () => { try { localStorage.setItem('rs.lgcols', JSON.stringify(saved)); } catch (e) { /* */ } };
-    const apply = () => cols.forEach((c, i) => { const [k, w] = LG_COLS[i]; const v = saved[k] || w; c.style.width = v ? v + 'px' : ''; });
+    // Largeurs : celle choisie (ou d'origine), jamais plus étroite que l'intitulé de la colonne (traduit compris)
+    const fitHeads = () => {
+      const zf = (window.RSZOOM && window.RSZOOM.z()) || 1;
+      for (const th of root.querySelectorAll('.lg-table thead th[data-c]')) {
+        const k = th.dataset.c, col = k && k !== 'fill' ? root.querySelector('.lg-table col[data-c="' + k + '"]') : null;
+        if (!col || !th.offsetParent) continue;
+        const extra = th.scrollWidth - th.clientWidth;
+        if (extra > 0) col.style.width = Math.ceil((parseFloat(col.style.width) || th.clientWidth / zf) + extra / zf + 2) + 'px';
+      }
+    };
+    let fhT = 0;
+    const fitLater = () => { clearTimeout(fhT); fhT = setTimeout(fitHeads, 120); };
+    const apply = () => { cols.forEach((c, i) => { const [k, w] = LG_COLS[i]; const v = saved[k] || w; c.style.width = v ? v + 'px' : ''; }); fitLater(); };
     apply();
+    { const th0 = root.querySelector('.lg-table thead');
+      if (th0 && window.MutationObserver) new MutationObserver(fitLater).observe(th0, { subtree: true, childList: true, characterData: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLater);
+      window.addEventListener('resize', fitLater);
+      setTimeout(fitLater, 1500); }
     ths.forEach((th, i) => {
       const [k, w] = LG_COLS[i] || [];
       if (!k || !w) return;

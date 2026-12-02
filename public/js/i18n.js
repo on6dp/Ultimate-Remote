@@ -63,7 +63,7 @@
 
   // ------------------------------------------------------------------ remplacement dans la page
   const SKIP = 'script,style,textarea,code,pre,[contenteditable],[data-noi18n]';
-  const ATTRS = ['placeholder', 'label'];
+  const ATTRS = ['placeholder', 'label', 'title']; // title : les infobulles (0.44.43)
   const O = new Map();   // nœud texte → texte d'origine (français)
   const W = new Map();   // nœud texte → texte écrit par nous
   const OA = new Map();  // élément → { attribut: [origine, écrit] }
