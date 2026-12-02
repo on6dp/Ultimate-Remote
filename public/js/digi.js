@@ -225,7 +225,7 @@
   let needHist = true;   // demander l'historique des décodages à la prochaine annonce
   let clockOff = 0;      // écart horloge du serveur − horloge de ce PC (ms)
   let bestRtt = Infinity;
-  // Dashboard : il s'ouvre sur le carnet (Logbooks) ; la propagation est derrière le bouton PROPAGATION (à droite de LOG QSO) ;
+  // Dashboard : il s'ouvre sur le carnet (Logbooks) ; le bouton PROPAGATION (à droite de LOG QSO) ouvre la page Propagation ;
   // les modes ont chacun leur page (TRX SSB, TRX CW, TRX DIGI)
   let tab = POPUP ? store.get('ptab', 'ftx') : (window.RSLOG ? 'log' : 'events');
   const FT_MODES = ['FT8', 'FT4', 'FT2'];
@@ -761,6 +761,14 @@
   function buildDom() {
     const bar = $('ctabs');
     bar.textContent = '';
+    // Dashboard : intitulé MODES devant les modes (comme BANDES et STEP ; un clic sur un mode ouvre sa page)
+    if (!POPUP) {
+      const l = document.createElement('span');
+      l.className = 'ctab-lbl';
+      l.textContent = 'Modes';
+      l.title = 'Modes : un clic sur un mode ouvre sa page (TRX DIGI, TRX SSB, TRX CW, FreeDV)';
+      bar.appendChild(l);
+    }
     for (const [id, label] of TABS) {
       if (id === 'events') continue; // dashboard : bouton PROPAGATION, ajouté plus bas à droite de LOG QSO ; fenêtre séparée : rien
       if (id === 'sync' && !POPUP) continue; // dashboard : pas de SYNCHRO (elle est sur la page TRX DIGI, dans la barre de chaque VFO)
@@ -777,15 +785,22 @@
       // Log QSO (ligne Correspondant) : juste à droite de l'onglet Logbooks, avant Synchro
       if (id === 'log') { const lq = document.getElementById('dxLog'); if (lq) { lq.classList.add('ctab-log'); bar.appendChild(lq); } }
     }
-    // PROPAGATION (dashboard) : à droite de LOG QSO, même style que LOGBOOKS ; affiche la propagation au centre
+    // PROPAGATION (dashboard) : à droite de LOG QSO, même style ; ouvre la page Propagation (/prop) dans sa fenêtre,
+    // reliée à ce dashboard (spots du cluster, recherche d'indicatif) ; un nouveau clic la ramène devant
     if (!POPUP) {
       const b = document.createElement('button');
-      b.className = 'ctab ctab-prop';
+      b.className = 'ctab-log ctab-propb';
       b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.dataset.tab = 'events';
+      b.id = 'propBtn';
       b.textContent = 'Propagation';
-      b.title = 'Propagation depuis votre locator : indices, bandes, carte, prévision de trajet, VHF, Lune… (LOGBOOKS : retour au carnet)';
+      b.title = 'Page Propagation (fenêtre séparée) : indices, bandes depuis votre locator, carte, prévision de trajet HF, VHF, Lune, étoiles filantes, courbes';
+      let pw = null;
+      b.addEventListener('click', () => {
+        if (pw && !pw.closed) { try { pw.focus(); } catch (x) { /* */ } return; }
+        const W = Math.min(1500, screen.availWidth), H = Math.min(960, screen.availHeight);
+        pw = window.open('/prop', 'rs-prop', 'popup=yes,' + (window.RSWINPOS ? RSWINPOS.feat('rs-prop', W, H) : 'width=' + W + ',height=' + H));
+        if (!pw) pw = window.open('/prop', '_blank');
+      });
       bar.appendChild(b);
     }
     // « Suivre l'opérateur » : l'onglet suit celui de l'opérateur qui a la main (formation à distance)

@@ -11,7 +11,6 @@
 <!-- Design inspiré de l'interface « bureau » de RigPlane Core (licence MIT) — voir TIERS.md -->
 <link rel="stylesheet" href="/css/rp-tokens.css">
 <link rel="stylesheet" href="/css/rp.css">
-<link rel="stylesheet" href="/css/propdash.css">
 <script src="/js/spotlog.js"></script>
 <script src="/js/winpos.js"></script>
   <script src="/js/zoom.js"></script>
@@ -205,7 +204,7 @@
         <h2 class="panel-h">Activités</h2><!-- titre masqué (rp.css) : les onglets sont en tête du cadre -->
         <!-- Onglets et fenêtres des modes numériques : construits par public/js/digi.js -->
         <div class="ctabs" role="tablist" aria-label="Fenêtres du centre" id="ctabs"></div>
-        <div class="panel-b ctab-pane" id="events" data-pane="events"><!-- Propagation pour votre locator (propdash.js) ; journal des activités gardé caché --><div class="pd" id="propDash"></div><div id="evLog" hidden><p class="ev-empty">Aucune activité pour l'instant.</p></div></div>
+        <div class="panel-b ctab-pane" id="events" data-pane="events"><!-- journal des activités gardé caché ; la propagation est sur la page /prop (bouton PROPAGATION) --><div id="evLog" hidden><p class="ev-empty">Aucune activité pour l'instant.</p></div></div>
       </section>
     </main>
 
@@ -306,8 +305,6 @@
 <script src="/js/voice.js"></script>
 <script src="/js/bandplan.js"></script>
 <script src="/js/spw.js"></script>
-<script src="/js/propcalc.js"></script>
-<script src="/js/propdash.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

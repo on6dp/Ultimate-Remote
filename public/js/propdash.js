@@ -1,5 +1,5 @@
 /*
- * propdash.js — la propagation au centre du dashboard (bouton PROPAGATION, à droite de LOG QSO) : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
+ * propdash.js — la page Propagation (/prop, ouverte par le bouton PROPAGATION du dashboard, à droite de LOG QSO) : la propagation des ondes, calculée pour un locator (case en haut : le vôtre,
  * ou celui de la station du club par défaut ; gardé dans ce navigateur).
  *  - indices solaires et géomagnétiques (SPW.tiles : SFI, Kp, A, rayons X, Bz, vent solaire, protons, échelles NOAA…) ;
  *  - ionosonde la plus proche du locator (KC2G / GIRO) : foF2, MUF 3 000 km, et pour chaque bande HF : F2 à 3 000 km
@@ -22,6 +22,13 @@
   const utc = (t) => (t ? p2(new Date(t).getUTCHours()) + ':' + p2(new Date(t).getUTCMinutes()) : '—');
   const root = $('propDash');
   if (!root) return;
+  // Page /prop : pas de titre ni de lien vers elle-même ; messages au serveur par le dashboard qui l'a ouverte (RSPD_SEND)
+  const PAGE = !!window.RSPD_PAGE;
+  const hostSend = (m) => {
+    if (window.RSPD_SEND) return window.RSPD_SEND(m);
+    if (window.RSHOST) return window.RSHOST.api.send(m);
+    throw new Error('pas de dashboard');
+  };
 
   let M = null; // dernier message « prop »
   const SPOTS = new Map(); // « INDICATIF|kHz » → spot enrichi (continent du DX, position du spotter)
@@ -175,14 +182,18 @@
     ['JA', 'PM95', 'Japon (Tokyo)'], ['VK', 'QF22', 'Australie (Melbourne)'], ['ZL', 'RF80', 'Nouvelle-Zélande'], ['UA9', 'NO14', 'Sibérie (Novossibirsk)']];
   const TO = { q: '', p: null, n: '', err: false };
   try { TO.q = localStorage.getItem('rs.pd.to') || ''; } catch (e) { /* */ }
-  const askWhere = (q) => { try { if (window.RSHOST) window.RSHOST.api.send({ t: 'pd_where', q }); } catch (e) { /* */ } };
+  // Un locator se calcule ici ; un indicatif ou un préfixe est cherché par le serveur (table DXCC), via le dashboard
+  const askWhere = (q) => {
+    if (GRID_RE.test(q)) { const g = S.gridLL(q); if (g) return setTimeout(() => window.RSPROPD.where({ q, la: g.lat, lo: g.lon, n: q, grid: 1 }), 0); }
+    try { hostSend({ t: 'pd_where', q }); } catch (e) { setTimeout(() => window.RSPROPD.where({ q, err: 1, nohost: 1 }), 0); }
+  };
   const PBANDS = [['80m', 3.65], ['40m', 7.1], ['30m', 10.12], ['20m', 14.2], ['17m', 18.12], ['15m', 21.2], ['12m', 24.94], ['10m', 28.5], ['6m', 50.2]];
   let LASTPATH = null; // dernier calcul de « Prévision de trajet HF » (pour les barres « Prévision vers le DX »)
   function drawPath() {
     const el = $('pdPath'), L = me();
     LASTPATH = null;
     if (!el || !PC) return;
-    if (TO.q && TO.err) { el.innerHTML = '<p class="pd-note warn">« ' + esc(TO.q) + ' » : ni locator ni indicatif connu.</p>'; return; }
+    if (TO.q && TO.err) { el.innerHTML = '<p class="pd-note warn">' + (TO.nohost ? '« ' + esc(TO.q) + ' » : un indicatif ou un préfixe se cherche par le dashboard. Ouvrez cette page avec le bouton PROPAGATION du dashboard, ou tapez un locator.' : '« ' + esc(TO.q) + ' » : ni locator ni indicatif connu.') + '</p>'; return; }
     if (!TO.p || !L) return;
     const ssn = M && M.data && M.data.ssn != null ? M.data.ssn : 80;
     const r = PC.path(L, TO.p, { ssn, ionos: (M && M.rt && M.rt.ionos) || [], now: Date.now() });
@@ -328,11 +339,11 @@
     if (built) return;
     built = true;
     root.innerHTML =
-      '<div class="pd-top"><b class="pd-h">Propagation</b>' +
+      '<div class="pd-top">' + (PAGE ? '' : '<b class="pd-h">Propagation</b>') +
       '<label class="pd-loc" title="Votre locator (QTH) : le soleil, l’ionosonde la plus proche, les bandes ouvertes et les ouvertures entendues sont calculés pour cet endroit. Vide : la station du club.">' +
       '<span>Locator</span><input id="pdGrid" maxlength="6" spellcheck="false" autocomplete="off" placeholder="JO20SM"></label>' +
       '<span class="pd-where" id="pdWhere"></span><span class="pd-sp"></span><span class="pd-upd" id="pdUpd"></span>' +
-      '<a class="pd-lnk" href="/prop" target="_blank" rel="noopener">Page Propagation ↗</a></div>' +
+      (PAGE ? '' : '<a class="pd-lnk" href="/prop" target="_blank" rel="noopener">Page Propagation ↗</a>') + '</div>' +
       '<div class="pd-grid">' +
       '<section class="pd-c pd-tiles" id="pdTiles"></section>' +
       '<section class="pd-c pd-w2 pd-bb"><div class="pd-bbh"><h3>Bandes depuis <b id="pdBBg"></b></h3><span class="pd-seg" id="pdBBm"><button type="button" data-m="now" title="Les spots réels des 15 dernières minutes autour de votre locator">Maintenant</button><button type="button" data-m="dx" title="La prévision de trajet vers la destination choisie plus bas (case VERS), pour l’heure actuelle">Prévision vers le DX</button></span></div>' +
@@ -352,6 +363,7 @@
       '<section class="pd-c"><h3>Flux solaire et taches <small>par jour</small></h3><div id="pdSfi"></div></section>' +
       '<section class="pd-c"><h3>MUF max, Kp max, indice A <small>par jour</small></h3><div id="pdHist"></div></section>' +
       '<section class="pd-c"><h3>VHF et ionosphère</h3><div id="pdVhf"></div></section>' +
+      '<section class="pd-c"><h3>Conditions HF (hamqsl) <small>jour et nuit</small></h3><div id="pdHq"></div></section>' +
       '<section class="pd-c pd-img"><h3>Soleil <small>NASA SDO, 193 Å</small></h3><a href="https://sdo.gsfc.nasa.gov/data/" target="_blank" rel="noopener"><img alt="Le Soleil vu par SDO (193 Å)" referrerpolicy="no-referrer" data-src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg"></a></section>' +
       '<section class="pd-c pd-img"><h3>Taches solaires <small>NASA SDO, HMI</small></h3><a href="https://sdo.gsfc.nasa.gov/data/" target="_blank" rel="noopener"><img alt="Le Soleil en lumière visible (SDO HMI)" referrerpolicy="no-referrer" data-src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg"></a></section>' +
       '<section class="pd-c pd-img"><h3>Aurore (hémisphère nord) <small>NOAA SWPC</small></h3><a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener"><img alt="Prévision d’aurore, hémisphère nord" referrerpolicy="no-referrer" data-src="https://services.swpc.noaa.gov/images/aurora-forecast-northern-hemisphere.jpg"></a></section>' +
@@ -475,6 +487,8 @@
     $('pdHist').innerHTML = chart([{ n: 'MUF max (MHz)', c: '#3ecf6e', pts: hist.map((x) => [x.t, x.muf]) }, { n: 'Kp max', c: '#ff5c5c', pts: hist.map((x) => [x.t, x.kp]) }, { n: 'Indice A', c: '#f2a33a', pts: hist.map((x) => [x.t, x.a]) }], { h: 140, label: 'MUF, Kp, A' });
     // VHF et ionosphère
     const d = M.data || {};
+    const cc = (v) => { const c = condFr(v); return '<span class="pd-s ' + c[1] + '">' + esc(c[0]) + '</span>'; };
+    $('pdHq').innerHTML = (d.bands || []).length ? '<table class="pd-vt"><tr><th>Bandes</th><th>Jour</th><th>Nuit</th></tr>' + d.bands.map((b) => '<tr><td><b>' + esc(b.name) + '</b></td><td>' + cc(b.day) + '</td><td>' + cc(b.night) + '</td></tr>').join('') + '</table>' : '<p class="pd-note">Pas encore de données.</p>';
     $('pdVhf').innerHTML = '<table class="pd-vt">' + (d.vhf || []).map((v) => '<tr><td><b>' + esc(String(v.name).replace(/-/g, ' ')) + '</b></td><td>' + esc(String(v.loc || '').replace(/_/g, ' ')) + '</td><td>' + esc(v.v) + '</td></tr>').join('') +
       '<tr><td><b>foF2</b></td><td>' + esc(io ? io.n : '—') + '</td><td>' + (io && io.f2 != null ? fr(io.f2, 1) + ' MHz' : '—') + '</td></tr>' +
       '<tr><td><b>MUF 3 000 km</b></td><td>' + esc(io ? io.n : '—') + '</td><td>' + (io ? fr(io.muf, 1) + ' MHz' : '—') + '</td></tr>' +
@@ -501,7 +515,7 @@
     where(m) {
       if (!m || m.q !== TO.q) return;
       const qk = QUICK.find((x) => x[1] === m.q);
-      if (m.err) { TO.err = true; TO.p = null; } else { TO.p = { lat: m.la, lon: m.lo }; TO.n = qk ? qk[2] : m.grid ? m.q : m.n; TO.x = qk ? ' (' + m.q + ')' : !m.grid && m.p ? ' (' + m.p + ')' : ''; }
+      if (m.err) { TO.err = true; TO.nohost = !!m.nohost; TO.p = null; } else { TO.p = { lat: m.la, lon: m.lo }; TO.n = qk ? qk[2] : m.grid ? m.q : m.n; TO.x = qk ? ' (' + m.q + ')' : !m.grid && m.p ? ' (' + m.p + ')' : ''; }
       drawPath(); drawBars();
     },
     shown() { if (M) draw(); loadImgs(); }

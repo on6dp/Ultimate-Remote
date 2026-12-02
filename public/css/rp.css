@@ -4162,7 +4162,9 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .tune-panel.one-row.tight .toolbar .btn:not(#stepKeys .btn) { padding-inline: 6px; }
 .tune-panel.one-row.tight .plan-btn { padding-inline: 8px; }
 .tune-panel > .band-row > .band-warn { top: -14px; padding: 1px 10px; font-size: 12px; line-height: 17px; }
-/* PROPAGATION (0.44.39) : à droite de LOG QSO, même style que LOGBOOKS (cadre cyan) */
-#centerPanel > .ctabs .ctab.ctab-prop { margin-left: 8px; padding: 0 14px !important; border: 1.5px solid var(--v2-accent-cyan, #00d4ff) !important; color: var(--v2-accent-cyan-bright, #7fe9ff) !important; background: rgba(0, 212, 255, .08); letter-spacing: .8px; }
-#centerPanel > .ctabs .ctab.ctab-prop:hover { background: rgba(0, 212, 255, .18); color: #fff !important; }
-#centerPanel > .ctabs .ctab.ctab-prop[aria-selected='true'] { background: rgba(0, 212, 255, .28); color: #fff !important; box-shadow: 0 0 8px rgba(0, 212, 255, .45); }
+/* PROPAGATION (0.44.40) : à droite de LOG QSO, même style ; ouvre la page /prop */
+.ctabs .ctab-propb { margin-left: 8px; }
+/* Intitulé MODES devant les onglets des modes (0.44.40) : cadre jaune comme l'ancien onglet MODES, pas cliquable */
+.ctabs .ctab-lbl { height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; align-self: center; padding: 0 12px; margin-right: 2px;
+  border: 1.5px solid var(--v2-accent-yellow, #ffe600); border-radius: 8px; color: var(--v2-accent-yellow, #ffe600); font-size: 11px; font-weight: 800;
+  letter-spacing: .8px; text-transform: uppercase; line-height: 1; cursor: default; user-select: none; }

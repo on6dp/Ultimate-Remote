@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.40** — Bouton PROPAGATION : ouvre la page Propagation, maintenant complète (indices, bandes depuis votre locator, carte, prévision de trajet HF, VHF, Lune, étoiles filantes, courbes, hamqsl jour / nuit), reliée au dashboard ; intitulé MODES devant les onglets des modes
 - **0.44.39** — Dashboard : s'ouvre de nouveau sur le carnet ; bouton PROPAGATION à droite de LOG QSO (même style que LOGBOOKS) pour afficher la propagation au centre ; plus d'onglet MODES
 - **0.44.38** — Dashboard : rappel « Changement de bande : TUNE obligatoire » 5 secondes, rouge gras clignotant, posé sur le bord du cadre (ne prend plus de place) ; BANDES et STEP sur une seule ligne dès que possible, au besoin avec des boutons un peu plus étroits
 - **0.44.37** — Dashboard : l'onglet reprend le nom MODES (toujours affiché à l'arrivée) ; titre PROPAGATION devant la case LOCATOR
