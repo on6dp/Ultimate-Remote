@@ -74,3 +74,21 @@
 .pd-vl td.cm { max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: #c8d3e0; }
 .pd-note.warn { color: #ffb84d; font-weight: 700; }
 .pd-vt td:last-child { white-space: normal; }
+/* « Bandes depuis JO20 » : une barre par bande (cyan = ouverte, jaune = moyenne / faible, gris = rien) */
+.pd-bbh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+.pd-bb h3 { margin: 0; font-size: 15px; letter-spacing: .2px; text-transform: none; color: #fff; }
+.pd-bb h3 b { color: #ffcc00; }
+.pd-seg { margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border: 1.5px solid #1f2c3b; border-radius: 9px; background: #0a1018; }
+.pd-seg button { font: 800 11.5px/1 system-ui, 'Segoe UI', Arial, sans-serif; color: #8fa1b5; background: none; border: 1.5px solid transparent; border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+.pd-seg button:hover { color: #fff; }
+.pd-seg button[aria-pressed='true'] { color: #fff; background: #1a2636; border-color: #2f4157; }
+.pd-bars { display: flex; gap: 6px; }
+.pd-bars .bc { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.pd-bars .tr { align-self: stretch; height: 96px; display: flex; align-items: flex-end; border-radius: 8px; background: #172231; overflow: hidden; }
+.pd-bars .fi { width: 100%; border-radius: 8px; background: #22d3ee; transition: height .5s ease; }
+.pd-bars .y .fi { background: #ffcc00; }
+.pd-bars .x .fi { background: #3a4656; }
+.pd-bars .n { margin-top: 4px; font-size: 14px; font-weight: 900; color: #22d3ee; }
+.pd-bars .y .n { color: #ffcc00; }
+.pd-bars .x .n { color: #c8d3e0; }
+.pd-bars .l { font-size: 10.5px; font-weight: 700; color: #9fb0c2; text-align: center; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }

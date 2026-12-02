@@ -69,3 +69,4 @@
 ^pic (\S+) \(dans (\d+) j\)$	peak $1 (in $2 d)	piek $1 (over $2 d)	Maximum $1 (in $2 Tagen)	pico $1 (en $2 d)	picco $1 (tra $2 g)
 ^pic (\S+) \(aujourd[’']hui\)$	peak $1 (today)	piek $1 (vandaag)	Maximum $1 (heute)	pico $1 (hoy)	picco $1 (oggi)
 ^pic (\S+)$	peak $1	piek $1	Maximum $1	pico $1	picco $1
+^Prévision pour (\d+) h UTC vers$	Forecast for $1:00 UTC to	Voorspelling voor $1 u UTC naar	Prognose für $1 Uhr UTC nach	Previsión para las $1 h UTC hacia	Previsione per le $1 UTC verso

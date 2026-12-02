@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.33** — Propagation : cadre « Bandes depuis JO20 », une barre par bande — Maintenant (spots réels du DX cluster des 15 dernières minutes autour de votre locator) ou Prévision vers le DX (trajet choisi, heure actuelle)
 - **0.44.32** — Dashboard : s'ouvre sur l'onglet Propagation (ex-Modes) à la place du carnet, LOGBOOKS pour le carnet ; cadres de la propagation emboîtés sans trou (mur de briques), indices sur deux lignes équilibrées, grille des bandes par heure sur toute la largeur ; onglets un peu plus serrés
 - **0.44.31** — Propagation : prévision de trajet HF heure par heure depuis votre locator (MUF, FOT, LUF, grille des bandes, destinations rapides), VHF près de chez vous (6 m à 23 cm, distances et modes), Lune / EME, étoiles filantes ; titre des onglets « Ultimate Remote »
 - **0.44.30** — Dashboard, onglet Modes : la propagation à la place du journal — calculée pour votre locator (case LOCATOR) : indices, bandes HF (F2 3 000 km, NVIS, hamqsl, ouvertures entendues près de chez vous par continent), carte (nuit, ligne grise, bonds F2, MUF des ionosondes), courbes Kp / SFI / MUF, VHF, images du Soleil, de l'absorption D-RAP et de l'aurore.

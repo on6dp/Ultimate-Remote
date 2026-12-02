@@ -673,7 +673,18 @@ window.RS_I18N_UI = [
 ["Orionides", "Orionids", "Orioniden", "Orioniden", "Oriónidas", "Orionidi"],
 ["Léonides", "Leonids", "Leoniden", "Leoniden", "Leónidas", "Leonidi"],
 ["Géminides", "Geminids", "Geminiden", "Geminiden", "Gemínidas", "Geminidi"],
-["Ursides", "Ursids", "Ursiden", "Ursiden", "Úrsidas", "Ursidi"]
+["Ursides", "Ursids", "Ursiden", "Ursiden", "Úrsidas", "Ursidi"],
+["Bandes depuis", "Bands from", "Banden vanaf", "Bänder ab", "Bandas desde", "Bande da"],
+["Prévision vers le DX", "Forecast to DX", "Voorspelling naar de DX", "Prognose zum DX", "Previsión hacia el DX", "Previsione verso il DX"],
+["Large", "Wide", "Breed", "Weit", "Amplia", "Ampia"],
+["Moyenne", "Fair", "Matig", "Mittel", "Regular", "Discreta"],
+["Faible", "Weak", "Zwak", "Schwach", "Débil", "Debole"],
+["Bonne", "Good", "Goed", "Gut", "Buena", "Buona"],
+["Excellente", "Excellent", "Uitstekend", "Sehr gut", "Excelente", "Ottima"],
+["Silence", "Quiet", "Stil", "Still", "Silencio", "Silenzio"],
+["D’après les spots réels du DX cluster (skimmers compris) des 15 dernières minutes, à moins de 2 000 km de", "From real DX cluster spots (skimmers included), last 15 minutes, within 2,000 km of", "Volgens echte DX-clusterspots (skimmers inbegrepen) van de laatste 15 minuten, binnen 2 000 km van", "Nach echten DX-Cluster-Spots (Skimmer inbegriffen) der letzten 15 Minuten, im Umkreis von 2 000 km um", "Según spots reales del DX cluster (skimmers incluidos) de los últimos 15 minutos, a menos de 2 000 km de", "Da spot reali del DX cluster (skimmer compresi) degli ultimi 15 minuti, entro 2 000 km da"],
+["estimation d’après la MUF du trajet (voir « Prévision de trajet HF »)", "estimate from the path MUF (see “HF path forecast”)", "schatting volgens de MUF van het pad (zie „HF-padvoorspelling”)", "Schätzung nach der MUF der Strecke (siehe „KW-Streckenprognose“)", "estimación según la MUF del trayecto (ver «Previsión de trayecto HF»)", "stima dalla MUF del percorso (vedi «Previsione di percorso HF»)"],
+["Choisissez une destination dans « Prévision de trajet HF » (case VERS ou un bouton W1, JA, VK…).", "Choose a destination in “HF path forecast” (TO box or a W1, JA, VK… button).", "Kies een bestemming in „HF-padvoorspelling” (vak NAAR of een knop W1, JA, VK…).", "Wählen Sie ein Ziel in „KW-Streckenprognose“ (Feld NACH oder eine Taste W1, JA, VK…).", "Elija un destino en «Previsión de trayecto HF» (casilla HACIA o un botón W1, JA, VK…).", "Scegliete una destinazione in «Previsione di percorso HF» (casella VERSO o un pulsante W1, JA, VK…)."]
 ];
 window.RS_I18N_RULES = [
 ["^(\\d+) essais$", "$1 tries", "$1 pogingen", "$1 Versuche", "$1 intentos", "$1 tentativi"],
@@ -745,5 +756,6 @@ window.RS_I18N_RULES = [
 ["^([\\d\\s]+) km · déclinaison (\\S+)°$", "$1 km · declination $2°", "$1 km · declinatie $2°", "$1 km · Deklination $2°", "$1 km · declinación $2°", "$1 km · declinazione $2°"],
 ["^pic (\\S+) \\(dans (\\d+) j\\)$", "peak $1 (in $2 d)", "piek $1 (over $2 d)", "Maximum $1 (in $2 Tagen)", "pico $1 (en $2 d)", "picco $1 (tra $2 g)"],
 ["^pic (\\S+) \\(aujourd[’']hui\\)$", "peak $1 (today)", "piek $1 (vandaag)", "Maximum $1 (heute)", "pico $1 (hoy)", "picco $1 (oggi)"],
-["^pic (\\S+)$", "peak $1", "piek $1", "Maximum $1", "pico $1", "picco $1"]
+["^pic (\\S+)$", "peak $1", "piek $1", "Maximum $1", "pico $1", "picco $1"],
+["^Prévision pour (\\d+) h UTC vers$", "Forecast for $1:00 UTC to", "Voorspelling voor $1 u UTC naar", "Prognose für $1 Uhr UTC nach", "Previsión para las $1 h UTC hacia", "Previsione per le $1 UTC verso"]
 ];

@@ -177,13 +177,16 @@
   try { TO.q = localStorage.getItem('rs.pd.to') || ''; } catch (e) { /* */ }
   const askWhere = (q) => { try { if (window.RSHOST) window.RSHOST.api.send({ t: 'pd_where', q }); } catch (e) { /* */ } };
   const PBANDS = [['80m', 3.65], ['40m', 7.1], ['30m', 10.12], ['20m', 14.2], ['17m', 18.12], ['15m', 21.2], ['12m', 24.94], ['10m', 28.5], ['6m', 50.2]];
+  let LASTPATH = null; // dernier calcul de « Prévision de trajet HF » (pour les barres « Prévision vers le DX »)
   function drawPath() {
     const el = $('pdPath'), L = me();
+    LASTPATH = null;
     if (!el || !PC) return;
     if (TO.q && TO.err) { el.innerHTML = '<p class="pd-note warn">« ' + esc(TO.q) + ' » : ni locator ni indicatif connu.</p>'; return; }
     if (!TO.p || !L) return;
     const ssn = M && M.data && M.data.ssn != null ? M.data.ssn : 80;
     const r = PC.path(L, TO.p, { ssn, ionos: (M && M.rt && M.rt.ionos) || [], now: Date.now() });
+    LASTPATH = r;
     const nowH = new Date().getUTCHours();
     const ymax = Math.max(32, ...r.hours.map((h) => h.muf)) * 1.05;
     const W = 720, H = 180, Lm = 34, B = 18, T = 6, Rm = 40;
@@ -209,6 +212,67 @@
       '<div class="pd-pw"><svg viewBox="0 0 ' + W + ' ' + H + '" class="pd-ch" role="img" aria-label="MUF, FOT et LUF du trajet heure par heure">' + g + '</svg>' + grid + '</div>' +
       '<div class="pd-leg"><span><i style="background:#3ecf6e"></i>MUF</span><span><i style="background:#00d4ff"></i>FOT (85 % de la MUF)</span><span><i style="background:#ff5c5c"></i>LUF estimée</span><span><i style="background:#2fae5f;height:9px;width:9px;border-radius:2px"></i>bande conseillée</span><span><i style="background:#b9832c;height:9px;width:9px;border-radius:2px"></i>possible</span></div>' +
       '<p class="pd-note">Estimation : nombre de taches ' + fr(ssn) + (cal.length ? ', calée sur l’ionosonde de ' + esc(cal.join(' / ')) : ', sans ionosonde proche des points de réflexion') + '. Heures UTC d’aujourd’hui ; la colonne jaune est l’heure actuelle.</p>';
+  }
+  // ------------------------------------------------------------------ barres « Bandes depuis JO20 »
+  // Maintenant : spots réels (DX cluster, skimmers compris) des 15 dernières minutes entre votre région (moins de 2 000 km)
+  // et le reste du monde, dans les deux sens. Prévision vers le DX : MUF / FOT / LUF du trajet choisi, à l'heure actuelle.
+  let bMode = 'now';
+  try { if (localStorage.getItem('rs.pd.bmode') === 'dx') bMode = 'dx'; } catch (e) { /* */ }
+  function barsNow(L) {
+    const now = Date.now(), per = {};
+    for (const s of SPOTS.values()) {
+      if (now - s.at > 15 * 60000 || s.x) continue;
+      const b = bandOf(s.f);
+      if (!b || s.dla == null || s.la == null) continue;
+      const sp = { lat: s.dla, lon: s.dlo }, dx = { lat: s.la, lon: s.lo };
+      const dSp = distKm(L, sp), dDx = distKm(L, dx);
+      let other = null, cont = '';
+      if (dSp < 2000) { other = s.call; cont = s.c; }          // entendu près de chez vous
+      else if (dDx < 2000) { other = s.de; cont = s.dc; }      // une station de chez vous entendue au loin
+      if (!other) continue;
+      const o = per[b] || (per[b] = { calls: new Set(), conts: new Set(), km: 0 });
+      o.calls.add(other);
+      if (cont) o.conts.add(cont);
+      o.km = Math.max(o.km, distKm(sp, dx));
+    }
+    return BANDS.map(([b]) => {
+      const o = per[b], n = o ? o.calls.size : 0;
+      if (!n) return { b, v: 0.03, l: 'Silence', c: 'x', t: b + ' : aucun spot ces 15 dernières minutes' };
+      const nc = o.conts.size, km = Math.round(o.km);
+      const [l, c] = nc >= 3 && km >= 6000 ? ['Large', 'c'] : km >= 3000 && (n >= 2 || nc >= 2) ? ['Ouverte', 'c'] : n >= 3 ? ['Moyenne', 'y'] : ['Faible', 'y'];
+      const v = Math.min(1, 0.12 + 0.55 * Math.min(1, Math.log(1 + n) / Math.log(31)) + 0.33 * Math.min(1, km / 10000));
+      return { b, v, l, c, t: b + ' : ' + n + ' station' + (n > 1 ? 's' : '') + ', ' + nc + ' continent' + (nc > 1 ? 's' : '') + ' (' + Array.from(o.conts).join(', ') + '), jusqu’à ' + km.toLocaleString('fr-BE') + ' km' };
+    });
+  }
+  function barsDx() {
+    const h = LASTPATH && LASTPATH.hours[new Date().getUTCHours()];
+    if (!h) return null;
+    return BANDS.map(([b, f]) => {
+      const t = b + ' : MUF ' + fr(h.muf, 1) + ' · FOT ' + fr(h.fot, 1) + ' · LUF ' + fr(h.luf, 1) + ' MHz';
+      if (f > h.muf) return { b, v: 0.03, l: 'Fermée', c: 'x', t };
+      if (f > h.fot) return { b, v: 0.4, l: 'Possible', c: 'y', t };
+      if (f >= h.luf) { const v = 0.55 + 0.45 * (h.fot > h.luf ? (f - h.luf) / (h.fot - h.luf) : 1); return { b, v, l: v >= 0.85 ? 'Excellente' : 'Bonne', c: 'c', t }; }
+      if (f >= h.luf * 0.7) return { b, v: 0.2, l: 'Faible', c: 'y', t };
+      return { b, v: 0.03, l: 'Fermée', c: 'x', t };
+    });
+  }
+  function drawBars() {
+    const el = $('pdBars'), nt = $('pdBBn'), L = me();
+    if (!el) return;
+    $('pdBBg').textContent = myGrid().slice(0, 4) || '—';
+    root.querySelectorAll('#pdBBm [data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === bMode)));
+    if (!L) { el.innerHTML = ''; nt.textContent = 'Locator ?'; return; }
+    const rows = bMode === 'dx' ? barsDx() : barsNow(L);
+    if (!rows) {
+      el.innerHTML = '';
+      nt.innerHTML = 'Choisissez une destination dans « Prévision de trajet HF » (case VERS ou un bouton W1, JA, VK…).';
+      return;
+    }
+    el.innerHTML = rows.map((x) => '<div class="bc ' + x.c + '" title="' + esc(x.t) + '"><div class="tr"><div class="fi" style="height:' + Math.round(x.v * 100) + '%"></div></div>' +
+      '<b class="n">' + x.b.replace(/m$/, '') + '</b><span class="l">' + esc(x.l) + '</span></div>').join('');
+    nt.innerHTML = bMode === 'dx'
+      ? 'Prévision pour ' + new Date().getUTCHours() + ' h UTC vers <b>' + esc(TO.n || TO.q) + '</b> : estimation d’après la MUF du trajet (voir « Prévision de trajet HF »)'
+      : 'D’après les spots réels du DX cluster (skimmers compris) des 15 dernières minutes, à moins de 2 000 km de <b>' + esc(myGrid()) + '</b> · <span>mis à jour ' + utc(Date.now()) + ' UTC</span>';
   }
   const VB = [['6m', 50000, 54000], ['4m', 70000, 71000], ['2m', 144000, 148000], ['70cm', 430000, 440000], ['23cm', 1240000, 1300000]];
   function drawVhf() {
@@ -271,6 +335,8 @@
       '<a class="pd-lnk" href="/prop" target="_blank" rel="noopener">Page Propagation ↗</a></div>' +
       '<div class="pd-grid">' +
       '<section class="pd-c pd-tiles" id="pdTiles"></section>' +
+      '<section class="pd-c pd-w2 pd-bb"><div class="pd-bbh"><h3>Bandes depuis <b id="pdBBg"></b></h3><span class="pd-seg" id="pdBBm"><button type="button" data-m="now" title="Les spots réels des 15 dernières minutes autour de votre locator">Maintenant</button><button type="button" data-m="dx" title="La prévision de trajet vers la destination choisie plus bas (case VERS), pour l’heure actuelle">Prévision vers le DX</button></span></div>' +
+      '<div class="pd-bars" id="pdBars"></div><p class="pd-note" id="pdBBn"></p></section>' +
       '<section class="pd-c pd-w2"><h3>Bandes HF depuis votre locator</h3><div id="pdBands"></div></section>' +
       '<section class="pd-c pd-w2"><h3>Carte : nuit, ligne grise, MUF des ionosondes <small>MHz, bond de 3 000 km</small></h3><div id="pdMap"></div><div class="pd-leg" id="pdMapLeg"></div></section>' +
       '<section class="pd-c pd-w2"><h3>Prévision de trajet HF <small>heure par heure, depuis votre locator</small></h3>' +
@@ -302,11 +368,19 @@
       inp.classList.toggle('bad', !!v && !GRID_RE.test(v));
       if (!v || GRID_RE.test(v)) { grid = v; try { localStorage.setItem('rs.pd.grid', v); } catch (e) { /* */ } draw(); }
     });
+    $('pdBBm').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      bMode = b.dataset.m;
+      try { localStorage.setItem('rs.pd.bmode', bMode); } catch (x) { /* */ }
+      drawBars();
+    });
     const to = $('pdTo');
     to.value = TO.q;
     let tt = 0;
     const setTo = (q) => {
-      TO.q = q; TO.p = null; TO.n = ''; TO.x = ''; TO.err = false;
+      TO.q = q; TO.p = null; TO.n = ''; TO.x = ''; TO.err = false; LASTPATH = null;
+      if (bMode === 'dx') drawBars();
       try { localStorage.setItem('rs.pd.to', q); } catch (e) { /* */ }
       if (q) askWhere(q); else $('pdPath').innerHTML = '';
     };
@@ -399,7 +473,7 @@
     $('pdMap').innerHTML = mapSvg();
     $('pdMapLeg').innerHTML = [['< 7', '#ff5c5c'], ['7–14', '#f2a33a'], ['14–21', '#f2cf4a'], ['21–28', '#3ecf6e'], ['≥ 28', '#00d4ff']].map((x) => '<span><i style="background:' + x[1] + ';border-radius:50%;width:9px;height:9px"></i>' + x[0] + ' MHz</span>').join('') +
       '<span><i style="background:#00d4ff;height:2px"></i>1 et 2 bonds (3 000 / 6 000 km)</span><span><i style="background:#ffe600"></i>' + esc(g || 'locator') + '</span>';
-    drawPath(); drawVhf(); drawMoon(); drawMeteors();
+    drawPath(); drawBars(); drawVhf(); drawMoon(); drawMeteors();
     if (!packF) packF = requestAnimationFrame(pack);
     // Courbes
     $('pdKp').innerHTML = chart([{ n: 'Kp', c: '#00d4ff', pts: r.kpLine || [] }], { max: 9, h: 140, label: 'Kp temps réel', xlab: (x) => utc(x), zones: [[0, 3, '#3ecf6e'], [3, 5, '#f2a33a'], [5, 9, '#ff5c5c']] });
@@ -435,7 +509,7 @@
       if (!m || m.q !== TO.q) return;
       const qk = QUICK.find((x) => x[1] === m.q);
       if (m.err) { TO.err = true; TO.p = null; } else { TO.p = { lat: m.la, lon: m.lo }; TO.n = qk ? qk[2] : m.grid ? m.q : m.n; TO.x = qk ? ' (' + m.q + ')' : !m.grid && m.p ? ' (' + m.p + ')' : ''; }
-      drawPath();
+      drawPath(); drawBars();
     },
     shown() { if (M) draw(); loadImgs(); }
   };
