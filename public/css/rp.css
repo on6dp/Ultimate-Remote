@@ -4141,8 +4141,24 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 #bandKeys .btn[aria-pressed='true'] { color: #000; }
 .tune-panel > .band-row > .tl, .tune-panel > .toolbar > .tl:first-child { min-width: 64px; }
 #bandKeys, #stepKeys { gap: 4px; }
-.tune-panel.one-row > .band-row > .band-warn { flex: 1 1 100%; }
-.tune-panel.one-row > .band-row:has(> .band-warn:not([hidden])) { flex-wrap: wrap; }
 .tune-panel > .band-row > .tl, .tune-panel > .toolbar > .tl:first-child { width: 66px; min-width: 66px; }
 .tune-panel > .band-row { column-gap: 8px; }
 @media (max-width: 1700px) { #bandKeys .btn, #stepKeys .btn { width: 50px; font-size: 9.5px; letter-spacing: .1px; padding-inline: 2px; } }
+/* Une ligne serrée (tight) : boutons des bandes et des pas à 50 px, espaces réduits */
+.tune-panel.one-row.tight { column-gap: 12px; }
+.tune-panel.one-row.tight #bandKeys .btn, .tune-panel.one-row.tight #stepKeys .btn { width: 50px; font-size: 9.5px; letter-spacing: .1px; padding-inline: 2px; }
+.tune-panel.one-row.tight > .toolbar, .tune-panel.one-row.tight > .band-row { column-gap: 5px; }
+.tune-panel.one-row.tight .toolbar .dual-inline { margin-left: 6px; padding-left: 8px; }
+/* Changement de bande (5 s) et TUNE sans accord : étiquette rouge, grasse, clignotante, posée sur le bord haut du cadre
+   (hors de la ligne : elle ne fait jamais passer BANDES / STEP sur une ligne de plus) */
+.tune-panel > .band-row > .band-warn { position: absolute; top: -13px; right: 46px; z-index: 6; flex: none; margin: 0; padding: 3px 12px; max-width: calc(100% - 60px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid #ff3b30; border-radius: 9px; background: #1f0606; color: #ff4d4d;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 0 12px rgba(255, 59, 48, .55); pointer-events: none; }
+.tune-panel > .band-row > .band-warn b { color: #ff4d4d; font-weight: 900; }
+.tune-panel > .band-row > .band-warn:not([hidden]) { animation: bandWarnBlink .6s ease-in-out infinite; }
+@keyframes bandWarnBlink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .tune-panel > .band-row > .band-warn:not([hidden]) { animation: none; } }
+.tune-panel.one-row > .band-row > .tl, .tune-panel.one-row > .toolbar > .tl:first-child { width: auto; min-width: 0; }
+.tune-panel.one-row.tight .toolbar .btn:not(#stepKeys .btn) { padding-inline: 6px; }
+.tune-panel.one-row.tight .plan-btn { padding-inline: 8px; }
+.tune-panel > .band-row > .band-warn { top: -14px; padding: 1px 10px; font-size: 12px; line-height: 17px; }

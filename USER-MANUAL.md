@@ -311,6 +311,8 @@ Below the VFO displays.
 | **Bands**: `160M` … `70CM` | Changes band, on the chosen VFO (A / B): the FTX-1 and the FTDX101 return to the last frequency and mode used on that band (like their BAND key); the FTDX10 and the IC-7300 go to the usual frequency of the band (e.g. 7.100 MHz in LSB, 14.200 MHz in USB). Only the bands of the connected TRX are offered: `4M` (70 MHz) with the FTDX10, the FTDX101 and the IC-7300, `2M` and `70CM` only with the FTX-1. The current band is highlighted. The small `⧉` in the top right corner of the panel opens it in a separate window. | Changing band. A « **TUNE obligatoire** » (TUNE required) reminder then flashes on the right until the next TUNE. |
 | `Mode auto` | Green = on. When the VFO enters another part of the band (band key, wheel, arrows), the TRX takes the **IARU Region 1 band plan mode**: CW in the CW segment, DATA-U in the digital segment and on the FT8 / FT4 / WSPR / JT65 / JTTY and SSTV frequencies (e.g. 7.074, 14.230), phone in **LSB below 10 MHz** and **USB above** (USB on 60 m), FM at the top of 10 m, on 2 m and 70 cm. Example on 20 m: 14.000–14.070 CW, 14.070–14.099 DATA-U, 14.101–14.350 USB, except 14.227–14.236 (SSTV) in DATA-U. **Your choice wins**: a mode picked by hand stays as long as you remain in the same segment (USB on 14.004 for example); a digital tab or a cluster spot also sets its own. Beacons and mixed segments: nothing changes. One click switches it off or on (kept in your browser). | Leave it on: you always land in the right mode. |
 
+**BANDS and STEP on one row** (0.44.38): on a wide screen they go on a single row, with slightly narrower buttons (50 px) if needed; the band-change reminder no longer takes room (it sits on the edge of the box).
+
 **BANDS above STEP** (0.44.36): the **BANDS** row comes first, the **STEP** row below; band and step buttons have the same characters (bold white) and the same width, aligned under the labels. On a very wide screen both rows follow each other on a single row (BANDS then STEP).
 
 **STEP and BANDS on one row** (0.44.35): the strip that was right of the Step and Bands rows is removed; when the screen is wide enough, the **BANDS** row (160M … 70CM, MODE AUTO) takes its place, right of LOCK, and the box is a single row (more room for the centre tab). Otherwise BANDS stays below STEP. The indices (SFI, Kp…) and the « Bands from JO20 » bars are in the Modes (propagation) tab; the indices are also still in the title of the TRX DIGI, SSB and CW pages.
@@ -406,7 +408,7 @@ The chip in the title (**A · MAIN**, **B · SUB**, or **A** / **B** on a transc
 | Command | What it does |
 |---|---|
 | `TUNER` | Switches the antenna tuner in or out of line (the SPA-1's for the FTX-1). It is switched back in automatically when the TRX connects and at every HF / 6 m band change. |
-| `TUNE` | Starts tuning: the TRX sends a carrier for a few seconds while the tuner looks for the best match. **Required after a band change**; then check the SWR. TUNE counts as a transmission: you need control and transmit permission. |
+| `TUNE` | Starts tuning: the TRX sends a carrier for a few seconds while the tuner looks for the best match. **Required after a band change**; then check the SWR. The reminder « ⚠ Band change: TUNE required… » shows for **5 seconds**, in blinking bold red, on the top edge of the BANDS / STEP box (0.44.38); « ⛔ TUNE without match (HI-SWR): transmit blocked » stays as long as transmitting is blocked. TUNE counts as a transmission: you need control and transmit permission. |
 
 **TX**
 

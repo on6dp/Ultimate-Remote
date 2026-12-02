@@ -1855,8 +1855,9 @@
     $$('#modeKeys .btn').forEach((b) => b.setAttribute('aria-pressed', String(live && b.dataset.code === mc)));
     const bn = bandName(currentFreq(target));
     $$('#bandKeys .btn').forEach((b) => b.setAttribute('aria-pressed', String(live && b.dataset.band === bn)));
-    // Rappel « TUNE obligatoire » : affiché à chaque changement de bande (touche, VFO, face avant), jusqu'au TUNE
-    // HF / 6 m : TUNE obligatoire ; 2 m / 70 cm (pas de tuner, FTX-1 + SPA-1 : HF et 6 m seulement) : SWR seulement, 20 s
+    // Rappel « TUNE obligatoire » : affiché 5 secondes à chaque changement de bande (touche, VFO, face avant), en rouge
+    // clignotant au-dessus du cadre des bandes (il ne prend pas de place : STEP et BANDES restent sur leur(s) ligne(s))
+    // HF / 6 m : TUNE obligatoire ; 2 m / 70 cm (pas de tuner, FTX-1 + SPA-1 : HF et 6 m seulement) : SWR seulement
     const fNow = currentFreq(target);
     if (live && bn !== '—' && !(st && st.txw)) { // TXW : VFO échangés un instant, pas un changement de bande
       if (lastBand && bn !== lastBand && bn !== 'GEN') { warnBand = bn; warnAt = Date.now(); }
@@ -1867,7 +1868,8 @@
     if (vhf && Date.now() - warnAt > 20000) warnBand = null;
     // TUNE sans accord (HI-SWR) : émission bloquée sur la bande, affiché en rouge tant que ça dure
     const lockT = live && st.swrLock && st.swrLock.tune ? st.swrLock.band || '' : null;
-    const showW = lockT != null || !!(live && warnBand && warnBand === bn && !$('panelTune').hidden);
+    const showW = lockT != null || !!(live && warnBand && warnBand === bn && Date.now() - warnAt < 5000 && !$('panelTune').hidden);
+    if (showW && lockT == null) { clearTimeout(render.wt); render.wt = setTimeout(render, Math.max(50, 5000 - (Date.now() - warnAt)) + 30); }
     const kind = lockT != null ? 'lock:' + lockT : String(vhf);
     if (showW && $('bandWarn').dataset.kind !== kind) {
       $('bandWarn').dataset.kind = kind;
@@ -2844,17 +2846,20 @@
     const p = document.querySelector('.tune-panel'), tb = p && p.querySelector(':scope > .toolbar'), br = p && p.querySelector(':scope > .band-row');
     if (!p || !tb || !br) return;
     let fr = 0;
-    // Essai sur une ligne (boutons des bandes un peu plus serrés) : gardé si rien ne déborde, sinon retour à deux lignes
-    // (mesuré avant l'affichage : pas de clignotement)
+    // Essai sur une ligne, puis sur une ligne avec des boutons un peu plus étroits (tight) : gardé si rien ne déborde,
+    // sinon deux lignes (mesuré avant l'affichage : pas de clignotement)
     const fit = () => {
       fr = 0;
       if (!p.offsetParent) return;
-      p.classList.remove('one-row');
+      p.classList.remove('one-row', 'tight');
       const th = tb.offsetHeight, bh = br.offsetHeight; // hauteurs sur deux lignes
-      p.classList.add('one-row');
       const bk = $('bandKeys');
       const over = (e) => e && e.scrollWidth > e.clientWidth + 1;
-      if (over(br) || over(tb) || over(bk) || tb.offsetHeight > th + 4 || br.offsetHeight > bh + 4 || Math.abs(br.offsetTop - tb.offsetTop) > Math.min(th, bh) / 2) p.classList.remove('one-row');
+      const bad = () => over(br) || over(tb) || over(bk) || tb.offsetHeight > th + 4 || br.offsetHeight > bh + 4 || Math.abs(br.offsetTop - tb.offsetTop) > Math.min(th, bh) / 2;
+      p.classList.add('one-row');
+      if (!bad()) return;
+      p.classList.add('tight');
+      if (bad()) p.classList.remove('one-row', 'tight');
     };
     const later = () => { if (!fr) fr = requestAnimationFrame(fit); };
     if (window.ResizeObserver) { const ro = new ResizeObserver(later); ro.observe(p); ro.observe(tb); ro.observe($('bandKeys') || br); }

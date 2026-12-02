@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.38** — Dashboard : rappel « Changement de bande : TUNE obligatoire » 5 secondes, rouge gras clignotant, posé sur le bord du cadre (ne prend plus de place) ; BANDES et STEP sur une seule ligne dès que possible, au besoin avec des boutons un peu plus étroits
 - **0.44.37** — Dashboard : l'onglet reprend le nom MODES (toujours affiché à l'arrivée) ; titre PROPAGATION devant la case LOCATOR
 - **0.44.36** — Dashboard : ligne BANDES au-dessus de STEP ; boutons des bandes et des pas avec les mêmes caractères et la même largeur, alignés
 - **0.44.35** — Dashboard : bandeau à droite de STEP / BANDES retiré ; la ligne BANDES passe à droite de LOCK quand l'écran est assez large (une seule ligne) ; onglet Propagation : cadre D-RAP retiré, une image qui ne vient pas cache son cadre
