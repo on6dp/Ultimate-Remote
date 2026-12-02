@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.29** — Dashboard : 🌐 FR juste à droite de votre indicatif ; DX CLUSTER ▾ déplacé dans la barre du carnet, à gauche de 🏆 DIPLÔMES (menu ouvert vers le haut ou le bas selon la place).
 - **0.44.28** — Le nom « Ultimate Remote » sur toutes les pages : titres des onglets, page de connexion, en-têtes, menus, messages, badge des clusters web, application installée et titres des manuels.
 - **0.44.27** — Cadre du titre : « Ultimate Remote » et la version (V.0.44.27) au lieu du nom du club et du lieu ; l'horloge de l'heure locale est retirée (restent UTC et la date).
 - **0.44.26** — Carte DX : cadre « WA7BNM Contest Calendar » — les concours des 8 prochains jours (en cours, puis jour par jour, heures UTC), chacun relié à sa fiche sur contestcalendar.com.

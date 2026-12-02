@@ -2638,7 +2638,33 @@
     });
   }
   setInterval(dxcPaint, 2000);
-  const dxcShow = (on) => { $('dxcMenu').hidden = !on; $('dxcBtn').setAttribute('aria-expanded', String(on)); if (on) dxcPaint(); };
+  const dxcShow = (on) => {
+    const mn = $('dxcMenu');
+    mn.hidden = !on;
+    $('dxcBtn').setAttribute('aria-expanded', String(on));
+    if (!on) return;
+    dxcPaint();
+    // Bouton dans la barre du carnet (bas de l'écran) : le menu s'ouvre vers le haut s'il manque de place en dessous
+    mn.classList.remove('up');
+    mn.style.removeProperty('--dxc-room');
+    if (mn.getBoundingClientRect().bottom > window.innerHeight - 8) {
+      // Trop long pour tenir en dessous : du côté où il y a le plus de place, la liste des clusters défile
+      const b = $('dxcBtn').getBoundingClientRect(), below = window.innerHeight - b.bottom - 14, above = b.top - 14;
+      const tel = $('dxcTel'), fixed = mn.offsetHeight - (tel ? tel.offsetHeight : 0);
+      if (above > below) mn.classList.add('up');
+      mn.style.setProperty('--dxc-room', Math.max(120, Math.max(above, below) - fixed) + 'px');
+    }
+  };
+  // DX CLUSTER : dans la barre du carnet, juste à gauche de 🏆 DIPLÔMES (le carnet est monté un peu après la page)
+  (function moveDxc() {
+    let n = 0;
+    const go = () => {
+      const aw = document.querySelector('.lg-bar .lg-awm'), dx = $('dxcBtn') && $('dxcBtn').closest('.dxc-wrap');
+      if (aw && dx) { if (dx.nextElementSibling !== aw) aw.parentNode.insertBefore(dx, aw); return; }
+      if (++n < 40) setTimeout(go, 250);
+    };
+    go();
+  })();
   $('dxcBtn').addEventListener('click', (e) => { e.stopPropagation(); dxcShow($('dxcMenu').hidden); });
   // Carte DX de la Remote Station (/cluster) : fenêtre raccrochée à ce dashboard (même connexion, même main)
   let dxMapWin = null;

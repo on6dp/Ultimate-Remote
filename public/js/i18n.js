@@ -154,9 +154,12 @@
   // ------------------------------------------------------------------ bouton 🌐
   const FOLLOW = ['dgFollow', 'ssFollow', 'followBtn', 'cwFollow', 'clLang'];
   function button() {
-    const fol = FOLLOW.map((id) => document.getElementById(id)).find((x) => x && x.offsetParent !== null) || FOLLOW.map((id) => document.getElementById(id)).find(Boolean);
+    // Dashboard et face avant : juste à droite de votre indicatif (#meCall) ; ailleurs : juste à gauche de « Suivre l'opérateur »
+    const mc = document.getElementById('meCall');
+    const after = mc && mc.offsetParent !== null ? mc : null;
+    const fol = after ? null : FOLLOW.map((id) => document.getElementById(id)).find((x) => x && x.offsetParent !== null) || FOLLOW.map((id) => document.getElementById(id)).find(Boolean);
     let w = document.getElementById('rsLangW');
-    if (!fol) { if (w) w.hidden = true; return; }
+    if (!fol && !after) { if (w) w.hidden = true; return; }
     if (!w) {
       w = document.createElement('span');
       w.id = 'rsLangW';
@@ -182,8 +185,9 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(false); });
     }
     w.hidden = false;
-    // Toujours juste à gauche de « Suivre l'opérateur » (ce bouton change de place après le chargement de la page)
-    if (w.nextElementSibling !== fol || w.parentNode !== fol.parentNode) fol.parentNode.insertBefore(w, fol);
+    // Ces boutons changent de place après le chargement de la page : on vérifie à chaque passage
+    if (after) { if (after.nextElementSibling !== w) after.parentNode.insertBefore(w, after.nextSibling); }
+    else if (w.nextElementSibling !== fol || w.parentNode !== fol.parentNode) fol.parentNode.insertBefore(w, fol);
     label();
   }
   function label() {

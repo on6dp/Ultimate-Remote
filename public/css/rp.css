@@ -1365,6 +1365,11 @@ body.panel-popup .msgs-row { grid-template-columns: 74px minmax(0, 1fr); }
 .dxc-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 50; min-width: 230px; display: flex; flex-direction: column; padding: 4px;
   background: var(--v2-bg-darker, #0b1018); border: 1px solid var(--v2-border); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
 .dxc-menu[hidden] { display: none; }
+/* DX CLUSTER dans la barre du carnet (dashboard), à gauche de 🏆 DIPLÔMES : même habillage qu'en haut ; menu ouvert vers le haut
+   quand la place manque en dessous */
+.lg-bar .dxc-wrap > .dxc-btn { border: 2px solid #fff; }
+.dxc-menu.up { top: auto; bottom: calc(100% + 4px); }
+.dxc-menu .dxc-tel { max-height: min(50vh, var(--dxc-room, 50vh)); }
 .dxc-menu a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 4px; color: var(--v2-text-bright); text-decoration: none; font-size: 12px; font-weight: 700; }
 .dxc-menu a small { color: var(--v2-text-dim); font-weight: 400; }
 /* « 🌍 Carte DX » toujours sur une ligne ; sa description passe à la ligne à droite si besoin */
@@ -2486,8 +2491,8 @@ input[type='range']::-moz-range-thumb { border-color: #fff; }
 #txOnB.txon, #txOnB.txon.split { background: linear-gradient(180deg, #a3245e, #6e133d); border-color: #ff7ab3; color: #fff; font-weight: 800; box-shadow: 0 0 8px rgba(230, 60, 140, .45); }
 /* DX CLUSTER : plus de « <-> » ; inscription en vert dès que le cluster est connecté */
 .dxc-btn .dxc-arrow { display: none; }
-.tb-right .dxc-btn.on { color: #39ff14; border-color: #39ff14; }
-.tb-right .dxc-btn.half { color: #f59e0b; }
+.tb-right .dxc-btn.on, .lg-bar .dxc-btn.on { color: #39ff14; border-color: #39ff14; }
+.tb-right .dxc-btn.half, .lg-bar .dxc-btn.half { color: #f59e0b; }
 /* Menu DX CLUSTER : liste des clusters telnet (choix des spots de chaque membre) */
 .dxc-head2 { margin-top: 6px; border-top: 1px solid var(--v2-border, #2c3b50); padding-top: 7px; }
 .dxc-tel { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
@@ -4104,7 +4109,7 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .rs-langw[hidden] { display: none; }
 .rs-langb { font: 800 11px/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: .6px; color: #fff; border: 1px solid #fff; border-radius: 6px; background: #0d1622; padding: 0 10px; min-height: 24px; cursor: pointer; white-space: nowrap; }
 .rs-langb:hover { background: #1f2f45; }
-.tb-r2l .rs-langb { height: 32px; font-size: 12px; border-radius: 8px; border-width: 1.5px; }
+.tb-r2l .rs-langb, .tb-right .rs-langb { height: 32px; font-size: 12px; border-radius: 8px; border-width: 1.5px; }
 .rs-langm { position: absolute; top: calc(100% + 4px); left: 0; z-index: 3000; display: grid; min-width: 180px; padding: 4px; background: #0d1622; border: 1px solid #5d6c80; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
 .rs-langm[hidden] { display: none; }
 .rs-langm button { display: flex; gap: 10px; align-items: center; text-align: left; font: 700 13px/1.2 system-ui, "Segoe UI", Arial, sans-serif; color: #fff; background: transparent; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
