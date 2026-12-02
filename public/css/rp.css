@@ -1365,6 +1365,9 @@ body.panel-popup .msgs-row { grid-template-columns: 74px minmax(0, 1fr); }
 .dxc-menu[hidden] { display: none; }
 .dxc-menu a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 4px; color: var(--v2-text-bright); text-decoration: none; font-size: 12px; font-weight: 700; }
 .dxc-menu a small { color: var(--v2-text-dim); font-weight: 400; }
+/* « 🌍 Carte DX » toujours sur une ligne ; sa description passe à la ligne à droite si besoin */
+.dxc-menu a .dxc-ml { flex: none; white-space: nowrap; font-weight: 700; }
+.dxc-menu a.dxc-map small { text-align: right; }
 .dxc-menu a:hover, .dxc-menu a:focus-visible { background: var(--v2-bg-panel, #141c27); color: var(--v2-accent-cyan-bright, #00D4FF); }
 /* DNF (DSP) et TUNER (Accord) en blanc gras */
 button[data-ctl='dnf']:not([aria-pressed='true']), button[data-ctl='dnfB']:not([aria-pressed='true']), button[data-ctl='tuner']:not([aria-pressed='true']) { color: var(--v2-text-bright); }
