@@ -19,7 +19,7 @@
     // Pages des modes : la carte remplace le sous-titre « Remote Station · … » du titre, avant les tuiles de propagation
     '.cwp-head h1 > small{display:none !important}.cwp-head h1 .rscard{margin-left:16px}' +
     '.rscard .rsclk{margin-left:0}.rscard .rsclk .bx{background:#0b1422;border-color:#35598c}.rscard .rsclk .bx.u{border-color:#22d3ee}' +
-    '.rscard img{height:38px;width:auto;filter:brightness(1.45) saturate(1.1) drop-shadow(0 0 5px rgba(255,255,255,.22))}' +
+    '.rscard img{height:38px;width:auto;filter:drop-shadow(0 0 4px rgba(0,212,255,.25))}' +
     '.rscard .mid{display:flex;flex-direction:column;align-items:flex-start;gap:3px}' +
     '.rscard .nm{font:900 17px/1.1 system-ui,"Segoe UI",Arial,sans-serif;color:#fff;letter-spacing:.3px;text-transform:none}' +
     '.rscard .sub{display:flex;align-items:baseline;gap:10px;font:800 10.5px/1.3 system-ui,"Segoe UI",Arial,sans-serif !important;color:#5ee0f5 !important;letter-spacing:2px !important;text-transform:uppercase;margin:0 !important}' +
@@ -39,7 +39,7 @@
   const k = (n) => el.querySelector('[data-k="' + n + '"]');
   const card = document.createElement('span');
   card.className = 'rscard';
-  card.innerHTML = '<img src="/img/on5vl-logo.png" alt="" aria-hidden="true" width="88" height="38"><span class="mid"><b class="nm" data-c="nm">Remote Station</b><small class="sub"><span data-c="pl"></span><span class="ver" data-c="v"></span></small></span>';
+  card.innerHTML = '<img src="/img/rs-logo.svg" alt="" aria-hidden="true" width="88" height="38"><span class="mid"><b class="nm" data-c="nm">Remote Station</b><small class="sub"><span data-c="pl"></span><span class="ver" data-c="v"></span></small></span>';
   card.appendChild(el);
   const kc = (n) => card.querySelector('[data-c="' + n + '"]');
   let fmt = null;

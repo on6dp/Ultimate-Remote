@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 48" width="110" height="48" role="img" aria-label="Remote Station">
+  <title>Remote Station</title>
+  <!-- Logo Remote Station : un pylône qui émet, relié à un ordinateur portable (le TRX du club piloté à distance) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 44 L22 9 L31 44 M15.5 34 H28.5 M17.6 25.5 H26.4 M19.6 17.5 H24.4 M15.5 34 L26.4 25.5 M28.5 34 L17.6 25.5 M17.6 25.5 L24.4 17.5 M26.4 25.5 L19.6 17.5" stroke="#ffffff" stroke-width="2"/>
+    <path d="M15.2 4.8 A9 9 0 0 0 15.2 15.2 M28.8 4.8 A9 9 0 0 1 28.8 15.2" stroke="#00d4ff" stroke-width="2.2"/>
+    <path d="M11 1.5 A14 14 0 0 0 11 18.5 M33 1.5 A14 14 0 0 1 33 18.5" stroke="#00d4ff" stroke-width="2" opacity=".6"/>
+    <path d="M38 14 C50 4 60 6 68 14" stroke="#ffe600" stroke-width="2" stroke-dasharray="1 4.2"/>
+    <rect x="66" y="15" width="34" height="22" rx="2.5" stroke="#ffffff" stroke-width="2.2"/>
+    <path d="M62 41 H104 L101 44 H65 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
+    <path d="M70 30 L74 30 L76 22 L79 33 L82 19 L85 31 L87 26 L90 30 L96 30" stroke="#00d4ff" stroke-width="1.8"/>
+  </g>
+  <circle cx="22" cy="9" r="2.6" fill="#ffe600"/>
+</svg>
