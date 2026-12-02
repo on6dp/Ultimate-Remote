@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.26** — Carte DX : cadre « WA7BNM Contest Calendar » — les concours des 8 prochains jours (en cours, puis jour par jour, heures UTC), chacun relié à sa fiche sur contestcalendar.com.
 - **0.44.25** — Nouveau logo Remote Station (pylône relié à un ordinateur) à la place du sigle ON5VL UBA-LGE en haut de chaque page.
 - **0.44.24** — Carte DX : spots des programmes lus chez eux pendant qu'une Carte DX est ouverte — POTA (pota.app), WWFF (Spotline) et, par Spothole, SOTA, GMA, LLOTA, WWBOTA, HEMA, ZLOTA, WOTA… ; référence, nom et position (losange sur la carte, fiche au clic), une seule ligne par station ; pastilles GMA, LLOTA, WWBOTA, HEMA et Autres.
 - **0.44.23** — Dashboard : le bandeau du haut tient sur une seule ligne (🌐 langue et SUIVRE L'OPÉRATEUR après DX CLUSTER, STATS, taille, FENÊTRE, INSTALLER et HELP à droite) ; il passe sur deux lignes seulement si la fenêtre est trop étroite.

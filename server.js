@@ -1412,6 +1412,10 @@ const xota = cfg.xota === false ? null : new XOTA.Xota({
   },
   onState: (st) => { for (const c of ops) if (c.open && clSubbed(c)) send(c, { t: 'cl_xs', xota: st }); }
 });
+// « WA7BNM Contest Calendar » (flux RSS des 8 prochains jours, lu au plus toutes les 6 h) pour la Carte DX ;
+// « contests »: false dans config.json pour le couper
+const CONTESTS = require('./lib/contests.js');
+const contestCal = cfg.contests === false ? null : new CONTESTS.Contests({ version: VERSION, log: (m) => console.log(m), url: typeof cfg.contestsUrl === 'string' ? cfg.contestsUrl : undefined });
 function xotaRich(s) {
   const d = clWho(s.call), w = clWho(s.de);
   const o = { x: 1, f: s.f, call: s.call, de: s.de, cmt: s.cmt, at: s.at, exp: s.exp, m: s.m, prog: s.prog, ref: s.ref, rn: s.rn, src: s.src };
@@ -4909,7 +4913,11 @@ function onOperator(conn, m) {
       const was = clSubbed(conn);
       conn.clSub = m.on === false ? 0 : Date.now();
       if (conn.clSub && xota) xota.want();
-      if (conn.clSub && (!was || m.all === true)) { clSendAll(conn); sendWorked(false, conn); }
+      if (conn.clSub && (!was || m.all === true)) {
+        clSendAll(conn); sendWorked(false, conn);
+        if (contestCal) contestCal.get().then((v) => { if (conn.open) send(conn, Object.assign({ t: 'cl_contests' }, v)); }).catch(() => {});
+        else send(conn, { t: 'cl_contests', off: true, list: [] });
+      }
       return;
     }
     case 'mode_list': {

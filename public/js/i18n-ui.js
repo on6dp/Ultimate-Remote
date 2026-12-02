@@ -597,7 +597,11 @@ window.RS_I18N_UI = [
 [". Si le dashboard a été fermé, rouvrez-le : cette page s’y raccrochera.", "If the dashboard was closed, reopen it: this page will link to it again.", "Als het dashboard gesloten is, open het opnieuw: deze pagina koppelt er weer aan.", "Wurde das Dashboard geschlossen, öffnen Sie es wieder: diese Seite verbindet sich erneut.", "Si se cerró el dashboard, ábralo de nuevo: esta página se volverá a enlazar.", "Se la dashboard è stata chiusa, riapritela: questa pagina si ricollegherà."],
 ["Programme (POTA, SOTA, WWFF…) : position de la référence", "Program (POTA, SOTA, WWFF…): position of the reference", "Programma (POTA, SOTA, WWFF…): positie van de referentie", "Programm (POTA, SOTA, WWFF…): Position der Referenz", "Programa (POTA, SOTA, WWFF…): posición de la referencia", "Programma (POTA, SOTA, WWFF…): posizione del riferimento"],
 ["Programmes reconnus dans les commentaires des spots du cluster.", "Programs recognised in the comments of the cluster spots.", "Programma's herkend in de commentaren van de clusterspots.", "Programme in den Kommentaren der Cluster-Spots erkannt.", "Programas reconocidos en los comentarios de los spots del cluster.", "Programmi riconosciuti nei commenti degli spot del cluster."],
-["Spot", "Spot", "Spot", "Spot", "Spot", "Spot"]
+["Spot", "Spot", "Spot", "Spot", "Spot", "Spot"],
+["En ce moment", "Right now", "Op dit moment", "Gerade jetzt", "Ahora mismo", "In questo momento"],
+["Heures en UTC. Calendrier de Bruce Horn, WA7BNM ; un clic : la fiche du concours.", "Times in UTC. Calendar by Bruce Horn, WA7BNM; click: the contest details.", "Tijden in UTC. Kalender van Bruce Horn, WA7BNM; klik: de fiche van de contest.", "Zeiten in UTC. Kalender von Bruce Horn, WA7BNM; Klick: Details des Contests.", "Horas en UTC. Calendario de Bruce Horn, WA7BNM; clic: la ficha del concurso.", "Orari in UTC. Calendario di Bruce Horn, WA7BNM; clic: la scheda del contest."],
+["Calendrier injoignable pour l’instant.", "Calendar unreachable for now.", "Kalender momenteel onbereikbaar.", "Kalender zurzeit nicht erreichbar.", "Calendario inaccesible por ahora.", "Calendario non raggiungibile per ora."],
+["Chargement du calendrier…", "Loading the calendar…", "Kalender laden…", "Kalender wird geladen…", "Cargando el calendario…", "Caricamento del calendario…"]
 ];
 window.RS_I18N_RULES = [
 ["^(\\d+) essais$", "$1 tries", "$1 pogingen", "$1 Versuche", "$1 intentos", "$1 tentativi"],
@@ -651,5 +655,6 @@ window.RS_I18N_RULES = [
 ["^(.+) · connexion$", "$1 · connecting", "$1 · verbinden", "$1 · Verbindungsaufbau", "$1 · conectando", "$1 · connessione"],
 ["^(.+) · arrêté$", "$1 · stopped", "$1 · gestopt", "$1 · gestoppt", "$1 · detenido", "$1 · fermato"],
 ["^(.+) · non configuré$", "$1 · not configured", "$1 · niet ingesteld", "$1 · nicht eingerichtet", "$1 · no configurado", "$1 · non configurato"],
-["^Aussi lus chez : (.+)$", "Also read from: $1", "Ook gelezen bij: $1", "Auch gelesen bei: $1", "También leídos en: $1", "Letti anche da: $1"]
+["^Aussi lus chez : (.+)$", "Also read from: $1", "Ook gelezen bij: $1", "Auch gelesen bei: $1", "También leídos en: $1", "Letti anche da: $1"],
+["^en cours · encore (.+)$", "live · $1 left", "bezig · nog $1", "läuft · noch $1", "en curso · quedan $1", "in corso · ancora $1"]
 ];

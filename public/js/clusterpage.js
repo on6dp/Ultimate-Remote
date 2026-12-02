@@ -196,6 +196,7 @@
       if (m.state) { SRC.state = m.state; drawSrc(); }
       if (m.t === 'spots' && m.key && SRC.key && m.key !== SRC.key) api.send({ t: 'cl_sub', on: true, all: true }); // autre cluster choisi
     } else if (m.t === 'cl_xs') drawXota(m.xota);
+    else if (m.t === 'cl_contests') { CAL.list = m.list || []; CAL.err = m.err || ''; CAL.at = m.at || 0; CAL.off = !!m.off; drawCal(); }
     else if (m.t === 'worked') onWorked(m);
     else if (m.t === 'hello') setTimeout(() => api.send({ t: 'cl_sub', on: true, all: true }), 300); // dashboard reconnecté
     else if (m.t === 'notice' && /^Spot/.test(String(m.msg || ''))) toast(m.msg, m.level === 'error' ? 'warn' : '', 7000);
@@ -677,6 +678,44 @@
     spShow(false);
   });
   $('clSpCmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('clSpGo').click(); });
+
+  // ------------------------------------------------------------------ « WA7BNM Contest Calendar » (8 prochains jours)
+  // Affiché comme le demandent ses conditions : sous son titre, chaque concours renvoyant à sa fiche sur contestcalendar.com
+  const CAL = { list: [], err: '', at: 0, off: false };
+  const LOC = { fr: 'fr-BE', en: 'en-GB', nl: 'nl-BE', de: 'de-DE', es: 'es-ES', it: 'it-IT' };
+  const loc = () => LOC[(window.RSI18N && window.RSI18N.lang && window.RSI18N.lang()) || 'fr'] || 'fr-BE';
+  const hz = (t) => { const d = new Date(t); return p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + 'Z'; };
+  const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
+  const dayName = (t) => new Date(t).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const dur = (ms) => { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + ' h ' + p2(m % 60) : m + ' min'; };
+  function drawCal() {
+    const box = $('clCal'), el = $('clCalL'), now = Date.now();
+    box.hidden = CAL.off;
+    if (CAL.off) return;
+    const list = CAL.list.filter((c) => c.end > now);
+    const item = (c, live) => {
+      const multi = c.end - c.start >= 86400000 || dayKey(c.start) !== dayKey(c.end - 1);
+      const tm = c.segs.length > 1 && !multi ? c.segs.map((x) => hz(x.s) + '–' + hz(x.e) + (x.note ? ' ' + x.note : '')).join(' · ')
+        : multi ? new Date(c.start).toLocaleDateString(loc(), { weekday: 'short', timeZone: 'UTC' }) + ' ' + hz(c.start) + ' → ' + new Date(c.end).toLocaleDateString(loc(), { weekday: 'short', timeZone: 'UTC' }) + ' ' + hz(c.end)
+          : hz(c.start) + '–' + hz(c.end);
+      return '<a class="cl-ci' + (live ? ' live' : '') + '" href="' + esc(c.link) + '" target="_blank" rel="noopener" title="' + esc(c.t) + ' : sa fiche sur contestcalendar.com">' +
+        '<b data-noi18n>' + esc(c.t) + '</b><span class="tm" data-noi18n>' + esc(tm) + '</span>' + (live ? '<span class="lv">en cours · encore ' + dur(c.end - now) + '</span>' : '') + '</a>';
+    };
+    const live = list.filter((c) => c.start <= now);
+    const next = list.filter((c) => c.start > now);
+    let h = '';
+    if (live.length) h += '<span class="cl-cd live">En ce moment</span>' + live.map((c) => item(c, true)).join('');
+    let day = '';
+    for (const c of next) {
+      const k = dayKey(c.start);
+      if (k !== day) { day = k; h += '<span class="cl-cd" data-noi18n>' + esc(dayName(c.start)) + '</span>'; }
+      h += item(c, false);
+    }
+    el.innerHTML = h || '<span class="cl-note">' + (CAL.err ? 'Calendrier injoignable pour l’instant.' : 'Chargement du calendrier…') + '</span>';
+    $('clCalN').textContent = CAL.at ? 'Heures en UTC. Calendrier de Bruce Horn, WA7BNM ; un clic : la fiche du concours.' : '';
+  }
+  setInterval(() => { if (CAL.list.length) drawCal(); }, 60000);
+  window.addEventListener('storage', (e) => { if (e.key === 'rs_lang') setTimeout(drawCal, 50); });
 
   // ------------------------------------------------------------------ légende
   $('clLegend').innerHTML = ['NEW', 'NB', 'NM'].map((k) => '<span><i style="--sc:' + ST[k][1] + '"></i>' + esc(ST[k][0]) + '</span>').join('') +

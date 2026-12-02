@@ -51,3 +51,4 @@
 ^(.+) · arrêté$	$1 · stopped	$1 · gestopt	$1 · gestoppt	$1 · detenido	$1 · fermato
 ^(.+) · non configuré$	$1 · not configured	$1 · niet ingesteld	$1 · nicht eingerichtet	$1 · no configurado	$1 · non configurato
 ^Aussi lus chez : (.+)$	Also read from: $1	Ook gelezen bij: $1	Auch gelesen bei: $1	También leídos en: $1	Letti anche da: $1
+^en cours · encore (.+)$	live · $1 left	bezig · nog $1	läuft · noch $1	en curso · quedan $1	in corso · ancora $1
