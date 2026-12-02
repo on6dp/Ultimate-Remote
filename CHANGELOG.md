@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.21** — Dashboard : 👁 SUIVRE L'OPÉRATEUR de nouveau aligné sous PRENDRE LA MAIN ; le bouton 🌐 de la langue se met à sa gauche, sous votre indicatif.
 - **0.44.20** — Nouvelle page Carte DX (/cluster, menu DX Cluster ▾ → 🌍 Carte DX) : spots de votre cluster sur une carte du monde (nuit, ligne grise, trajets des spotters) et dans un tableau ; filtres bandes, modes, continents du DX et du spotter, POTA / SOTA / WWFF / IOTA, skimmers, âge ; statut au carnet du club (nouveau pays, bande, mode, confirmé, déjà contacté) ; un clic sur un spot met le TRX sur sa fréquence et son mode ; envoi de spots au cluster du club ; lien vers cluster.op0p.be ; traduite dans les 6 langues.
 - **0.44.19** — Bouton 🌐 de langue (à gauche de SUIVRE L'OPÉRATEUR) : interface en français, anglais, néerlandais, allemand, espagnol ou italien — 1re étape, boutons et libellés. Pages TRX SSB et FreeDV : ÉCOUTER LE TRX et Volume TRX dans l'en-tête, Profil à la place de VOX.
 - **0.44.18** — Pages TRX SSB et FreeDV : GAIN MICRO, NIVEAU PROC et VOX sur la ligne SSB CONFIGURATION ; Profil de … sous le PTT.

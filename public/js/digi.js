@@ -788,16 +788,23 @@
     if (r2) {
       r2.appendChild(fol);
       const ctl = document.getElementById('ctrlBtn');
-      // Aligné sur le bord gauche de PRENDRE LA MAIN, même quand sa largeur change (LIBÉRER LA MAIN) ou la fenêtre
+      // SUIVRE L'OPÉRATEUR aligné sur le bord gauche de PRENDRE LA MAIN, même quand sa largeur change (LIBÉRER LA MAIN)
+      // ou la fenêtre ; ce qui est avant lui sur la ligne (🌐 langue) se met à sa gauche, sous l'indicatif
       // (décalé vers la gauche s'il n'y a pas la place : tout reste sur cette 2e ligne)
       const align = () => {
         if (!ctl || !ctl.offsetParent) return;
         const row = r2.parentElement, right = row.querySelector('.tb-r2r');
-        const dx = Math.round(ctl.getBoundingClientRect().left - row.getBoundingClientRect().left);
-        const room = row.clientWidth - (right ? right.offsetWidth : 0) - fol.offsetWidth - 24;
+        const pad = parseFloat(r2.style.paddingLeft) || 0;
+        const before = Math.max(0, fol.getBoundingClientRect().left - r2.getBoundingClientRect().left - pad); // 🌐 + écart
+        const dx = Math.round(ctl.getBoundingClientRect().left - row.getBoundingClientRect().left - before);
+        const room = row.clientWidth - (right ? right.offsetWidth : 0) - r2.scrollWidth + pad - 24;
         r2.style.paddingLeft = Math.max(0, Math.min(dx, room)) + 'px';
       };
-      try { const ro = new ResizeObserver(align); ro.observe(r2.closest('.tb-right') || r2); ro.observe(ctl); const rr = r2.parentElement.querySelector('.tb-r2r'); if (rr) ro.observe(rr); } catch (e) { window.addEventListener('resize', align); }
+      try {
+        const ro = new ResizeObserver(align);
+        ro.observe(r2.closest('.tb-right') || r2); ro.observe(r2); ro.observe(ctl);
+        const rr = r2.parentElement.querySelector('.tb-r2r'); if (rr) ro.observe(rr);
+      } catch (e) { window.addEventListener('resize', align); }
       setTimeout(align, 0);
     } else bar.appendChild(fol);
     { const g = document.createElement('span'); g.className = 'ctab-gap'; bar.appendChild(g); }
