@@ -2392,7 +2392,7 @@ async function stationLoginPost(req, res) {
   fails.delete(ip);
   if (!rec.admin) {
     journal('station_page_refused', { call, ip });
-    return sendStationLogin(res, 'La page Station est réservée aux administrateurs de Remote Station.', 403);
+    return sendStationLogin(res, 'La page Station est réservée aux administrateurs d’Ultimate Remote.', 403);
   }
   const tok = crypto.randomBytes(32).toString('base64url');
   stSess[sessHash(tok)] = { call, exp: now + ST_DAYS * 86400000, ip };
@@ -4233,7 +4233,7 @@ setInterval(() => {
 }, 250);
 
 // ---------------------------------------------------------------- messages opérateurs
-const offMsg = (call, why) => 'Compte ' + call + ' ' + (why === 'désactivé' ? 'désactivé' : why) + ' : l’accès à la Remote Station est réservé aux membres en ordre d’affiliation à la section. Contactez un administrateur (' +
+const offMsg = (call, why) => 'Compte ' + call + ' ' + (why === 'désactivé' ? 'désactivé' : why) + ' : l’accès à Ultimate Remote est réservé aux membres en ordre d’affiliation à la section. Contactez un administrateur (' +
   (Array.isArray(cfg.stationEditors) ? cfg.stationEditors.join(', ') : 'ON6DP') + ').';
 // Compte désactivé, supprimé ou expiré pendant qu'il est connecté : session fermée dans la minute
 setInterval(() => {
@@ -6044,7 +6044,7 @@ setInterval(() => {
 }, 15000);
 
 server.listen(cfg.port, cfg.listen, () => {
-  console.log('Remote Station à l’écoute sur ' + (server instanceof require('https').Server ? 'https://' : 'http://') + cfg.listen + ':' + cfg.port + ' — TX ' + (cfg.allowTx ? 'AUTORISÉ' : 'désactivé'));
+  console.log('Ultimate Remote à l’écoute sur ' + (server instanceof require('https').Server ? 'https://' : 'http://') + cfg.listen + ':' + cfg.port + ' — TX ' + (cfg.allowTx ? 'AUTORISÉ' : 'désactivé'));
   clusterStart();
 });
 

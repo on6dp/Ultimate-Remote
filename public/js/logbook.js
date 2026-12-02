@@ -19,9 +19,9 @@
     clublog: 'Club Log : créez un nouveau jeton (clublog.org → Settings → API → Tokens) et supprimez l’ancien.',
     qrz: 'QRZ.com : la clé API se relit sur QRZ.com → Logbook → Settings.',
     eqsl: 'eQSL : changez le mot de passe sur eQSL.cc.',
-    lotw: 'LoTW : mot de passe du site à refaire sur lotw.arrl.org ; le certificat n’est jamais dans Remote Station (gardez la sauvegarde .tbk de TQSL ; perdu = nouveau certificat à demander à l’ARRL).'
+    lotw: 'LoTW : mot de passe du site à refaire sur lotw.arrl.org ; le certificat n’est jamais dans Ultimate Remote (gardez la sauvegarde .tbk de TQSL ; perdu = nouveau certificat à demander à l’ARRL).'
   };
-  const keepNote = (s) => '<p class="lg-keep">🔒 <b>Vous seul connaissez ces identifiants.</b> Remote Station les garde sur le serveur sans <b>jamais les réafficher</b>, ni à vous ni à personne : <b>perdus, ils ne peuvent pas être récupérés</b> par Remote Station. Notez-les en lieu sûr. En cas de perte : ' + (s ? KEEP[s] : Object.values(KEEP).join(' ')) + '</p>';
+  const keepNote = (s) => '<p class="lg-keep">🔒 <b>Vous seul connaissez ces identifiants.</b> Ultimate Remote les garde sur le serveur sans <b>jamais les réafficher</b>, ni à vous ni à personne : <b>perdus, ils ne peuvent pas être récupérés</b> par Remote Station. Notez-les en lieu sûr. En cas de perte : ' + (s ? KEEP[s] : Object.values(KEEP).join(' ')) + '</p>';
   const SYNC = { lotw: 'Synchronisation LoTW', eqsl: 'Synchronisation eQSL', clublog: 'Synchronisation ClubLog', qrz: 'Synchronisation QRZ' };
   const SHORT = { lotw: 'LoTW', eqsl: 'eQSL', clublog: 'CL', qrz: 'QRZ' };
   const MODES = ['SSB', 'USB', 'LSB', 'CW', 'AM', 'FM', 'RTTY', 'FT8', 'FT4', 'FT2', 'JT65', 'JTTY', 'SSTV', 'PSK31', 'WSPR', 'C4FM', 'FREEDV', 'DATA'];
@@ -162,7 +162,7 @@
           <hr class="lg-msep">
           <button type="button" role="menuitem" data-a="cfg" title="Réglages des carnets en ligne, de QRZ.com et des ports UDP">⚙ Configuration…</button>
           <button type="button" role="menuitem" data-a="refs" title="Listes IOTA, WWFF, POTA, BOTA, LLOTA, SOTA téléchargées par le serveur : état et mise à jour">Synchronisation Listes…</button>
-          <button type="button" role="menuitem" data-a="net" title="Mise en réseau des serveurs Remote Station (à la manière de N1MM) : log commun et numéros de série partagés, maître et maître de secours">🌐 Réseau…</button>
+          <button type="button" role="menuitem" data-a="net" title="Mise en réseau des serveurs Ultimate Remote (à la manière de N1MM) : log commun et numéros de série partagés, maître et maître de secours">🌐 Réseau…</button>
         </div>
       </div>
       <div class="lg-menu">
@@ -1044,7 +1044,7 @@
     const d = mkDlg('lg-net', '<form method="dialog"><h3>🌐 Réseau — log commun et numéros de série</h3><div class="lg-pp">' +
       '<div class="lg-tabs lg-nettabs" role="tablist"><button type="button" data-nt="cfg" aria-selected="true">RÉGLAGES ET ÉTAT</button><button type="button" data-nt="help" aria-selected="false">HELP</button></div>' +
       '<div class="lg-nethelp" id="lgNetHelp" hidden><p>Chargement de l’aide…</p></div><div class="lg-netcfg">' +
-      '<p class="lg-note">Plusieurs serveurs Remote Station (un par TRX, à des endroits différents) partagent <b>un seul log</b> et <b>une seule série de numéros</b> de contest (RTTY, CW, SSB), comme N1MM. Chaque serveur garde une copie complète du log. Les liaisons partent des postes vers le maître (HTTPS, port 443) : rien à ouvrir chez eux, même derrière un CGNAT.</p>' +
+      '<p class="lg-note">Plusieurs serveurs Ultimate Remote (un par TRX, à des endroits différents) partagent <b>un seul log</b> et <b>une seule série de numéros</b> de contest (RTTY, CW, SSB), comme N1MM. Chaque serveur garde une copie complète du log. Les liaisons partent des postes vers le maître (HTTPS, port 443) : rien à ouvrir chez eux, même derrière un CGNAT.</p>' +
       '<label>Mode <select name="mode"><option value="off">Hors réseau (station seule)</option><option value="node">Poste : station distante (son TRX, son serveur), reliée au maître</option><option value="master">Maître (remote.op0p.be) ou maître de secours (secours.op0p.be)</option></select></label>' +
       '<label>Nom de ce serveur dans le réseau <input name="name" maxlength="24" placeholder="ON4LUC-1"></label>' +
       '<label data-n>Partager avec le réseau <select name="share"><option value="club">Seulement les QSO sous les indicatifs du club</option><option value="contest">Seulement les QSO de contest</option><option value="all">Tous les QSO de cette station</option></select><small data-club></small></label>' +
@@ -1768,7 +1768,7 @@
   }
   // Logbooks du PC : port et format habituels (réglables ensuite dans la ligne)
   const UDP_PRESETS = {
-    swisslog: { btn: 'Swisslog (2237)', label: 'Swisslog', port: 2237, format: 'wsjtx-adif', tip: 'Swisslog : Options → Digital modes Interface → WSJT-X UDP settings, une instance « ONLY Log QSO requests » cochée Active, même port ; IP Address = adresse du PC de Swisslog si le serveur Remote Station est sur un autre PC (127.0.0.1 sinon : Swisslog n’écouterait que son PC)' },
+    swisslog: { btn: 'Swisslog (2237)', label: 'Swisslog', port: 2237, format: 'wsjtx-adif', tip: 'Swisslog : Options → Digital modes Interface → WSJT-X UDP settings, une instance « ONLY Log QSO requests » cochée Active, même port ; IP Address = adresse du PC de Swisslog si le serveur Ultimate Remote est sur un autre PC (127.0.0.1 sinon : Swisslog n’écouterait que son PC)' },
     hrd: { btn: 'HRD Logbook (2333)', label: 'HRD Logbook', port: 2333, format: 'adif', tip: 'Ham Radio Deluxe, Logbook : Tools → Configure → QSO Forwarding, réception UDP « WSJT-X » port 2333 (ADIF)' },
     log4om: { btn: 'Log4OM (2333)', label: 'Log4OM', port: 2333, format: 'adif', tip: 'Log4OM 2 : Settings → Program configuration → Software integration → Connections, UDP inbound de type ADIF_MESSAGE, port 2333 (ou JT_MESSAGE port 2237 avec le format WSJT-X)' },
     logger32: { btn: 'Logger32 (2237)', label: 'Logger32', port: 2237, format: 'wsjtx-adif', tip: 'Logger32 : liaison UDP WSJT-X, port 2237' },
@@ -1929,7 +1929,7 @@
       h = doc.createElement('header');
       h.id = 'lgHead';
       h.className = 'cwp-head dg-head lg-head';
-      h.innerHTML = '<h1><span class="ssb-txc" id="lgHdCall" title="TX call"></span><span id="lgHdName"></span> <small>Remote Station · <span id="lgHdSub"></span></small></h1>';
+      h.innerHTML = '<h1><span class="ssb-txc" id="lgHdCall" title="TX call"></span><span id="lgHdName"></span> <small>Ultimate Remote · <span id="lgHdSub"></span></small></h1>';
       doc.body.prepend(h);
       doc.body.classList.add('dg-hd');
     }
@@ -1946,7 +1946,7 @@
     if (hc.textContent !== c) hc.textContent = c;
     if (hn.textContent !== name) hn.textContent = name;
     if (hs.textContent !== sub) hs.textContent = sub;
-    const t = c + name + ' — Remote Station';
+    const t = c + name + ' — Ultimate Remote';
     if (doc.title !== t) doc.title = t;
   }
   function statsDraw() {

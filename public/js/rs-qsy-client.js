@@ -22,7 +22,7 @@
     if (fr || !document.body) return;
     fr = document.createElement('iframe');
     fr.src = RS + '/qsy.html';
-    fr.title = 'Remote Station';
+    fr.title = 'Ultimate Remote';
     fr.setAttribute('aria-hidden', 'true');
     fr.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
     document.body.appendChild(fr);
@@ -47,7 +47,7 @@
       badge.setAttribute('role', 'status');
       const line = document.createElement('div');
       line.style.cssText = 'white-space:nowrap;letter-spacing:.2px';
-      line.append('Remote Station ');
+      line.append('Ultimate Remote ');
       arrow = document.createElement('b');
       arrow.textContent = '<->';
       arrow.style.cssText = 'color:#ef4444;margin:0 4px;font-size:19px;vertical-align:-1px';
@@ -62,9 +62,9 @@
     linked = on;
     if (!badge) return;
     arrow.style.color = on ? '#22c55e' : dash ? '#f59e0b' : '#ef4444'; // vert : relié · orange : dashboard sans la main · rouge : pas de dashboard
-    badge.title = on ? 'Liaison active : un clic sur la fréquence d’un spot cale le TRX de la Remote Station'
-      : dash ? 'Dashboard de la Remote Station ouvert, mais sans la main : prenez la main pour que les spots calent le TRX'
-        : 'Dashboard de la Remote Station non ouvert dans ce navigateur (ou sans connexion)';
+    badge.title = on ? 'Liaison active : un clic sur la fréquence d’un spot cale le TRX d’Ultimate Remote'
+      : dash ? 'Dashboard d’Ultimate Remote ouvert, mais sans la main : prenez la main pour que les spots calent le TRX'
+        : 'Dashboard d’Ultimate Remote non ouvert dans ce navigateur (ou sans connexion)';
   }
   function say(t, color) {
     if (!badge) return;
@@ -88,8 +88,8 @@
     }
     if (d.type === 'rs-qsy-ack') {
       if (d.reason === 'ok') say('TRX calé sur le spot', '#22c55e');
-      else if (d.reason === 'nocontrol') say('Prenez la main sur le dashboard de la Remote Station', '#f59e0b');
-      else say('Dashboard de la Remote Station non ouvert dans ce navigateur', '#ef4444');
+      else if (d.reason === 'nocontrol') say('Prenez la main sur le dashboard d’Ultimate Remote', '#f59e0b');
+      else say('Dashboard d’Ultimate Remote non ouvert dans ce navigateur', '#ef4444');
       if (typeof window.onRemoteStationAck === 'function') window.onRemoteStationAck(!!d.ok, d.reason);
     }
   });

@@ -8784,7 +8784,7 @@
       return false;
     }
     const doc = win.document;
-    doc.title = 'Carte de bande — ' + (FACE ? FACE.name : 'Remote Station');
+    doc.title = 'Carte de bande — ' + (FACE ? FACE.name : 'Ultimate Remote');
     doc.documentElement.lang = 'fr';
     if (!doc.body) doc.documentElement.appendChild(doc.createElement('body'));
     doc.body.textContent = '';
@@ -8870,7 +8870,7 @@
     say('Pas de face avant pour « ' + MODEL + ' ».', 'error', 0);
     return;
   }
-  document.title = FACE.name + ' · Remote Station';
+  document.title = FACE.name + ' · Ultimate Remote';
   // Chaque étape du démarrage à part : une erreur dans l'une (réglage gardé dans le navigateur, état du TRX inattendu…)
   // n'empêche plus les suivantes (PTT, DIGI / SSB CONFIGURATION sous la face avant) ; l'erreur est affichée pour qu'on puisse la corriger
   const boot = (name, fn) => {

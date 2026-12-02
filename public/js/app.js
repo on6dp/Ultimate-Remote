@@ -2295,7 +2295,7 @@
         render();
       } else if (m.t === 'upd') {
         updShow(m);
-        if (m.asked) say(m.latest ? '🔔 Nouvelle version ' + m.latest + ' disponible : bouton « Mise à jour » en haut.' : m.err ? 'Recherche de mise à jour impossible : ' + m.err : '✓ Remote Station est à jour (' + m.cur + ').', m.latest ? 'ok' : m.err ? 'warn' : 'ok', 6000);
+        if (m.asked) say(m.latest ? '🔔 Nouvelle version ' + m.latest + ' disponible : bouton « Mise à jour » en haut.' : m.err ? 'Recherche de mise à jour impossible : ' + m.err : '✓ Ultimate Remote est à jour (' + m.cur + ').', m.latest ? 'ok' : m.err ? 'warn' : 'ok', 6000);
       } else if (m.t === 'login_fail') {
         creds = null;
         if (m.session) forgetSession();
@@ -2732,7 +2732,7 @@
     if (m.version && m.version !== UPD.pageVer && UPD.done !== m.version) {
       UPD.done = m.version;
       $('updWrap').hidden = true;
-      say('✓ Remote Station ' + m.version + ' installée : rechargez la page (Ctrl+F5) pour l’utiliser.', 'ok', 30000);
+      say('✓ Ultimate Remote ' + m.version + ' installée : rechargez la page (Ctrl+F5) pour l’utiliser.', 'ok', 30000);
     }
   }
   $('updBtn').addEventListener('click', (e) => { e.stopPropagation(); updOpen($('updMenu').hidden); });
@@ -2741,7 +2741,7 @@
   $('updGo').addEventListener('click', () => {
     const m = UPD.m;
     if (!m || !m.latest) return;
-    if (!confirm('Installer Remote Station ' + m.latest + ' maintenant ?\n\nLe VPS télécharge la version sur GitHub, vérifie son empreinte et l’installe : la station est coupée environ une minute (tous les membres connectés sont prévenus), puis chacun recharge sa page.')) return;
+    if (!confirm('Installer Ultimate Remote ' + m.latest + ' maintenant ?\n\nLe VPS télécharge la version sur GitHub, vérifie son empreinte et l’installe : la station est coupée environ une minute (tous les membres connectés sont prévenus), puis chacun recharge sa page.')) return;
     send({ t: 'upd_install', v: m.latest });
   });
   document.addEventListener('click', (e) => { if (!$('updMenu').hidden && !e.target.closest('.upd-wrap')) updOpen(false); });
@@ -2759,7 +2759,7 @@
   try { $('loginCall').value = localStorage.getItem('rs.call') || ''; } catch (e) {}
   fetch('/api/info').then((r) => r.json()).then((i) => {
     // Titre : indicatif(s) de la station puis nom, ex. « ON5VL / OR0L  Remote Station UBA-LGE »
-    const full = (i.stationCall ? i.stationCall + '  ' : '') + i.clubName;
+    const full = (i.stationCall ? i.stationCall + '  ' : '') + (i.brand || 'Ultimate Remote');
     document.title = full;
     // Version du serveur, visible au survol du titre et dans le bouton HELP
     const brand = i.brand || 'Ultimate Remote';
@@ -2777,7 +2777,7 @@
       c.textContent = i.stationCall;
       lt.append(c, document.createElement('br'));
     }
-    lt.append(document.createTextNode(i.clubName));
+    lt.append(document.createTextNode(i.brand || 'Ultimate Remote'));
   }).catch(() => {});
   // Navigateur : Chrome ou Edge exigés (détection simple ; Brave, Opera… se présentent comme Chrome)
   (() => {

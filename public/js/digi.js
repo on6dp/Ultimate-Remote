@@ -1036,7 +1036,7 @@
       h = document.createElement('header');
       h.id = 'dgHead';
       h.className = 'cwp-head dg-head';
-      h.innerHTML = '<h1><span class="ssb-txc" id="dgHdCall" title="TX call : indicatif sous lequel on émet"></span><span id="dgHdName"></span> <small>Remote Station · <span id="dgHdSub"></span></small></h1>';
+      h.innerHTML = '<h1><span class="ssb-txc" id="dgHdCall" title="TX call : indicatif sous lequel on émet"></span><span id="dgHdName"></span> <small>Ultimate Remote · <span id="dgHdSub"></span></small></h1>';
       document.body.prepend(h);
       document.body.classList.add('dg-hd');
     }
@@ -1049,7 +1049,7 @@
     if ($('dgHdName').textContent !== hd[0]) { $('dgHdName').textContent = hd[0]; $('dgHdSub').textContent = hd[1]; }
     const hh = h.offsetHeight + 8 + 'px';
     if (document.body.style.getPropertyValue('--dg-hd') !== hh && h.offsetHeight) document.body.style.setProperty('--dg-hd', hh);
-    const t = (call ? call + ' - ' : '') + hd[0] + ' — Remote Station';
+    const t = (call ? call + ' - ' : '') + hd[0] + ' — Ultimate Remote';
     if (document.title !== t) document.title = t;
   }
   let lastModeTab = 'ftx';

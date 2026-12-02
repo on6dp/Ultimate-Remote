@@ -40,7 +40,7 @@
       let m;
       try { m = JSON.parse(e.data); } catch (x) { return; }
       if (m.t === 'stats_fail') { fail(m.msg); ws.close(); }
-      if (m.t === 'stats') { last = m.data; if (m.stationCall) $('sc').textContent = m.stationCall + ' Remote Station'; draw(m.data); ws.close(); }
+      if (m.t === 'stats') { last = m.data; if (m.stationCall) $('sc').textContent = m.stationCall + ' Ultimate Remote'; draw(m.data); ws.close(); }
     };
     ws.onerror = () => fail('Serveur injoignable.');
   }

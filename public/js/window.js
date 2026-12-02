@@ -50,7 +50,7 @@
     i.id = 'installBtn';
     i.type = 'button';
     i.textContent = '⤓ Installer';
-    i.title = 'Installer Remote Station comme une application (Chrome / Edge) : icône sur le bureau, fenêtre à part';
+    i.title = 'Installer Ultimate Remote comme une application (Chrome / Edge) : icône sur le bureau, fenêtre à part';
     i.hidden = true;
     i.addEventListener('click', async () => {
       if (!deferred) return;
@@ -67,7 +67,7 @@
     build();
     if ($('installBtn')) $('installBtn').hidden = APP;
   });
-  window.addEventListener('appinstalled', () => { deferred = null; if ($('installBtn')) $('installBtn').hidden = true; say('Remote Station est installée : icône sur le bureau et dans le menu Démarrer.', 'ok'); });
+  window.addEventListener('appinstalled', () => { deferred = null; if ($('installBtn')) $('installBtn').hidden = true; say('Ultimate Remote est installée : icône sur le bureau et dans le menu Démarrer.', 'ok'); });
   if (POP) {
     document.documentElement.classList.add('win-pop');
     let t = 0;

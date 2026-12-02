@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.28** — Le nom « Ultimate Remote » sur toutes les pages : titres des onglets, page de connexion, en-têtes, menus, messages, badge des clusters web, application installée et titres des manuels.
 - **0.44.27** — Cadre du titre : « Ultimate Remote » et la version (V.0.44.27) au lieu du nom du club et du lieu ; l'horloge de l'heure locale est retirée (restent UTC et la date).
 - **0.44.26** — Carte DX : cadre « WA7BNM Contest Calendar » — les concours des 8 prochains jours (en cours, puis jour par jour, heures UTC), chacun relié à sa fiche sur contestcalendar.com.
 - **0.44.25** — Nouveau logo Remote Station (pylône relié à un ordinateur) à la place du sigle ON5VL UBA-LGE en haut de chaque page.

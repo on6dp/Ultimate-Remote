@@ -1,6 +1,6 @@
 {
-  "name": "Remote Station UBA-LGE (ON5VL / OR0L)",
-  "short_name": "Remote Station",
+  "name": "Ultimate Remote (ON5VL / OR0L)",
+  "short_name": "Ultimate Remote",
   "description": "Pilotage à distance des TRX du club ON5VL — UBA Liège",
   "start_url": "/?app=1",
   "scope": "/",
