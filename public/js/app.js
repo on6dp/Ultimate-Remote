@@ -2839,7 +2839,7 @@
   }
   setInterval(() => { if (st && st.ptt && st.ptt.active) render(); }, 500);
   // Bandeau de propagation : clic ou Entrée → page Propagation (fenêtre à part)
-  // STEP et BANDES sur une seule ligne quand la place suffit (la ligne des bandes à droite de LOCK), sinon deux lignes
+  // BANDES puis STEP sur une seule ligne quand la place suffit, sinon BANDES au-dessus de STEP
   (function fitTune() {
     const p = document.querySelector('.tune-panel'), tb = p && p.querySelector(':scope > .toolbar'), br = p && p.querySelector(':scope > .band-row');
     if (!p || !tb || !br) return;
@@ -2849,10 +2849,12 @@
     const fit = () => {
       fr = 0;
       if (!p.offsetParent) return;
+      p.classList.remove('one-row');
+      const th = tb.offsetHeight, bh = br.offsetHeight; // hauteurs sur deux lignes
       p.classList.add('one-row');
       const bk = $('bandKeys');
       const over = (e) => e && e.scrollWidth > e.clientWidth + 1;
-      if (over(br) || over(tb) || over(bk) || br.offsetTop > tb.offsetTop + tb.offsetHeight / 2) p.classList.remove('one-row');
+      if (over(br) || over(tb) || over(bk) || tb.offsetHeight > th + 4 || br.offsetHeight > bh + 4 || Math.abs(br.offsetTop - tb.offsetTop) > Math.min(th, bh) / 2) p.classList.remove('one-row');
     };
     const later = () => { if (!fr) fr = requestAnimationFrame(fit); };
     if (window.ResizeObserver) { const ro = new ResizeObserver(later); ro.observe(p); ro.observe(tb); ro.observe($('bandKeys') || br); }

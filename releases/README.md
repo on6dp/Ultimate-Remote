@@ -2,6 +2,7 @@
 
 | Version | Windows 10 / 11 | Serveur Linux (VPS) | Notes |
 |---|---|---|---|
+| 0.44.36 | — (installateur Windows non refait pour cette version) | [remote-station-0.44.36.tar.gz](0.44.36/remote-station-0.44.36.tar.gz) |  — [empreintes SHA-256](0.44.36/SHA256SUMS.txt) |
 | 0.44.35 | — (installateur Windows non refait pour cette version) | [remote-station-0.44.35.tar.gz](0.44.35/remote-station-0.44.35.tar.gz) |  — [empreintes SHA-256](0.44.35/SHA256SUMS.txt) |
 | 0.44.34 | — (installateur Windows non refait pour cette version) | [remote-station-0.44.34.tar.gz](0.44.34/remote-station-0.44.34.tar.gz) |  — [empreintes SHA-256](0.44.34/SHA256SUMS.txt) |
 | 0.44.33 | — (installateur Windows non refait pour cette version) | [remote-station-0.44.33.tar.gz](0.44.33/remote-station-0.44.33.tar.gz) |  — [empreintes SHA-256](0.44.33/SHA256SUMS.txt) |

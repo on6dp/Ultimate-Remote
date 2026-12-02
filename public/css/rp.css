@@ -4128,11 +4128,21 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .tb-right .tb-txc select { height: 24px; padding: 0 6px; font: 800 12px/1 system-ui, 'Segoe UI', Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #fff; background: var(--v2-bg-darker, #0d141d); border: 1px solid #8a8f00; border-radius: 7px; }
 .tb-right .tb-txc select:disabled { opacity: .8; }
 .tb-right .tb-txc select option { color: #fff; font-weight: 800; background: #0d141d; }
-/* STEP et BANDES sur une seule ligne quand il y a la place (classe one-row posée par app.js, fitTune) :
+/* BANDES et STEP sur une seule ligne quand il y a la place (classe one-row posée par app.js, fitTune) :
    la ligne des bandes prend la place de l'ancien bandeau, à droite de LOCK */
-.tune-panel.one-row > .band-row { grid-column: 2; grid-row: 1; flex-wrap: nowrap; align-self: center; min-width: 0; overflow: hidden; gap: 6px 8px; }
-.tune-panel.one-row #bandKeys { flex-wrap: nowrap; gap: 3px; min-width: 0; }
-.tune-panel.one-row #bandKeys .btn { min-width: 36px; padding-inline: 4px; flex: 0 1 auto; }
+.tune-panel.one-row > .band-row { grid-column: 1; grid-row: 1; flex-wrap: nowrap; align-self: center; min-width: 0; overflow: hidden; }
+.tune-panel.one-row > .toolbar { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+.tune-panel.one-row #bandKeys { flex-wrap: nowrap; }
 .tune-panel.one-row > .band-row > .tl, .tune-panel.one-row > .band-row > .plan-btn { flex: none; }
+/* BANDES et STEP : mêmes caractères (blanc gras) et même largeur pour tous les boutons des bandes et des pas ;
+   intitulés BANDES et STEP de même largeur, les boutons des deux lignes s'alignent */
+#bandKeys .btn, #stepKeys .btn { width: 60px; min-width: 0; padding-inline: 3px; flex: none; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #f4f7fb; text-align: center; white-space: nowrap; }
+#stepKeys .btn[aria-pressed='true'], #stepKeys .btn.on { color: var(--v2-accent-cyan-bright); }
+#bandKeys .btn[aria-pressed='true'] { color: #000; }
+.tune-panel > .band-row > .tl, .tune-panel > .toolbar > .tl:first-child { min-width: 64px; }
+#bandKeys, #stepKeys { gap: 4px; }
 .tune-panel.one-row > .band-row > .band-warn { flex: 1 1 100%; }
 .tune-panel.one-row > .band-row:has(> .band-warn:not([hidden])) { flex-wrap: wrap; }
+.tune-panel > .band-row > .tl, .tune-panel > .toolbar > .tl:first-child { width: 66px; min-width: 66px; }
+.tune-panel > .band-row { column-gap: 8px; }
+@media (max-width: 1700px) { #bandKeys .btn, #stepKeys .btn { width: 50px; font-size: 9.5px; letter-spacing: .1px; padding-inline: 2px; } }
