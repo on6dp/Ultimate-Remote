@@ -52,3 +52,7 @@
 ^(.+) · non configuré$	$1 · not configured	$1 · niet ingesteld	$1 · nicht eingerichtet	$1 · no configurado	$1 · non configurato
 ^Aussi lus chez : (.+)$	Also read from: $1	Ook gelezen bij: $1	Auch gelesen bei: $1	También leídos en: $1	Letti anche da: $1
 ^en cours · encore (.+)$	live · $1 left	bezig · nog $1	läuft · noch $1	en curso · quedan $1	in corso · ancora $1
+^hamqsl \(jour\)$	hamqsl (day)	hamqsl (dag)	hamqsl (Tag)	hamqsl (día)	hamqsl (giorno)
+^hamqsl \(nuit\)$	hamqsl (night)	hamqsl (nacht)	hamqsl (Nacht)	hamqsl (noche)	hamqsl (notte)
+^Mis à jour (\d\d:\d\d) UTC$	Updated $1 UTC	Bijgewerkt $1 UTC	Aktualisiert $1 UTC	Actualizado $1 UTC	Aggiornato $1 UTC
+^Chiffres : stations différentes entendues par des spotters à moins de 2 000 km de (\S+), ces 30 dernières minutes$	Numbers: different stations heard by spotters within 2,000 km of $1, last 30 minutes	Cijfers: verschillende stations gehoord door spotters binnen 2 000 km van $1, laatste 30 minuten	Zahlen: verschiedene Stationen, gehört von Spottern im Umkreis von 2 000 km um $1, letzte 30 Minuten	Cifras: estaciones distintas oídas por spotters a menos de 2 000 km de $1, últimos 30 minutos	Cifre: stazioni diverse sentite da spotter entro 2 000 km da $1, ultimi 30 minuti

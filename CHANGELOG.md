@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.30** — Dashboard, onglet Modes : la propagation à la place du journal — calculée pour votre locator (case LOCATOR) : indices, bandes HF (F2 3 000 km, NVIS, hamqsl, ouvertures entendues près de chez vous par continent), carte (nuit, ligne grise, bonds F2, MUF des ionosondes), courbes Kp / SFI / MUF, VHF, images du Soleil, de l'absorption D-RAP et de l'aurore.
 - **0.44.29** — Dashboard : 🌐 FR juste à droite de votre indicatif ; DX CLUSTER ▾ déplacé dans la barre du carnet, à gauche de 🏆 DIPLÔMES (menu ouvert vers le haut ou le bas selon la place).
 - **0.44.28** — Le nom « Ultimate Remote » sur toutes les pages : titres des onglets, page de connexion, en-têtes, menus, messages, badge des clusters web, application installée et titres des manuels.
 - **0.44.27** — Cadre du titre : « Ultimate Remote » et la version (V.0.44.27) au lieu du nom du club et du lieu ; l'horloge de l'heure locale est retirée (restent UTC et la date).

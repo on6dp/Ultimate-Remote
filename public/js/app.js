@@ -2010,7 +2010,8 @@
     if (e.ev === 'tune' && top) warnBand = null; // accord lancé : rappel retiré
     const t = evText(e);
     if (!t) return;
-    const box = $('events');
+    const box = $('evLog'); // journal des activités : gardé, mais plus affiché (l'onglet montre la propagation)
+    if (!box) return;
     const empty = box.querySelector('.ev-empty');
     if (empty) empty.remove();
     const row = document.createElement('div');
@@ -2268,7 +2269,8 @@
       }
       if (m.t === 'mic_profile' || m.t === 'trxeq' || m.t === 'trxeq_values') { if (VX()) VX().onMessage(m); return; }
       // Propagation : bandeau de la barre Step / Bandes (le message suit aussi son chemin vers les autres pages)
-      if (m.t === 'prop') { window.RSPROP = m; if (window.SPW) SPW.strip($('spw'), m); }
+      if (m.t === 'prop') { window.RSPROP = m; if (window.SPW) SPW.strip($('spw'), m); if (window.RSPROPD) RSPROPD.prop(m); }
+      if ((m.t === 'cl_all' || m.t === 'cl_add') && window.RSPROPD) RSPROPD.spots(m);
       if (DG() && DG().onMessage(m)) return;
       if (m.t === 'hello') {
         me = m;
@@ -2330,9 +2332,9 @@
       } else if (m.t === 'cluster_list') {
         drawClusterList(m.list || [], m.cur || '');
       } else if (m.t === 'events') {
-        $('events').textContent = '';
+        if ($('evLog')) $('evLog').textContent = '';
         (m.list || []).forEach((e) => addEvent(e, false)); // déjà du plus récent au plus ancien
-        if (!$('events').children.length) $('events').innerHTML = '<p class="ev-empty">Aucune activité pour l’instant.</p>';
+        if ($('evLog') && !$('evLog').children.length) $('evLog').innerHTML = '<p class="ev-empty">Aucune activité pour l’instant.</p>';
       } else if (m.t === 'event') {
         addEvent(m.e, true);
       } else if (m.t === 'chatlog') {
@@ -2655,6 +2657,17 @@
       mn.style.setProperty('--dxc-room', Math.max(120, Math.max(above, below) - fixed) + 'px');
     }
   };
+  // Onglet « Modes » (propagation) : spots enrichis du cluster (continent du DX, position du spotter) tant qu'il est affiché ;
+  // abonnement renouvelé chaque minute, oublié par le serveur 3 min après (jamais coupé ici : la Carte DX peut s'en servir)
+  (function propSub() {
+    let was = false, last = 0;
+    setInterval(() => {
+      const v = !!(window.RSPROPD && RSPROPD.visible());
+      if (v && !was && window.RSPROPD) RSPROPD.shown();
+      if (v && (!was || Date.now() - last > 55000) && typeof send === 'function') { send({ t: 'cl_sub', on: true, all: !was }); last = Date.now(); }
+      was = v;
+    }, 2000);
+  })();
   // DX CLUSTER : dans la barre du carnet, juste à gauche de 🏆 DIPLÔMES (le carnet est monté un peu après la page)
   (function moveDxc() {
     let n = 0;

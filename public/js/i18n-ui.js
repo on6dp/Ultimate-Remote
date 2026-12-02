@@ -601,7 +601,33 @@ window.RS_I18N_UI = [
 ["En ce moment", "Right now", "Op dit moment", "Gerade jetzt", "Ahora mismo", "In questo momento"],
 ["Heures en UTC. Calendrier de Bruce Horn, WA7BNM ; un clic : la fiche du concours.", "Times in UTC. Calendar by Bruce Horn, WA7BNM; click: the contest details.", "Tijden in UTC. Kalender van Bruce Horn, WA7BNM; klik: de fiche van de contest.", "Zeiten in UTC. Kalender von Bruce Horn, WA7BNM; Klick: Details des Contests.", "Horas en UTC. Calendario de Bruce Horn, WA7BNM; clic: la ficha del concurso.", "Orari in UTC. Calendario di Bruce Horn, WA7BNM; clic: la scheda del contest."],
 ["Calendrier injoignable pour l’instant.", "Calendar unreachable for now.", "Kalender momenteel onbereikbaar.", "Kalender zurzeit nicht erreichbar.", "Calendario inaccesible por ahora.", "Calendario non raggiungibile per ora."],
-["Chargement du calendrier…", "Loading the calendar…", "Kalender laden…", "Kalender wird geladen…", "Cargando el calendario…", "Caricamento del calendario…"]
+["Chargement du calendrier…", "Loading the calendar…", "Kalender laden…", "Kalender wird geladen…", "Cargando el calendario…", "Caricamento del calendario…"],
+["Locator", "Locator", "Locator", "Locator", "Locator", "Locatore"],
+["Page Propagation ↗", "Propagation page ↗", "Propagatiepagina ↗", "Ausbreitungsseite ↗", "Página de propagación ↗", "Pagina propagazione ↗"],
+["Bandes HF depuis votre locator", "HF bands from your locator", "HF-banden vanaf uw locator", "KW-Bänder ab Ihrem Locator", "Bandas HF desde su locator", "Bande HF dal vostro locatore"],
+["Carte : nuit, ligne grise, MUF des ionosondes", "Map: night, grey line, ionosonde MUF", "Kaart: nacht, grijze lijn, MUF van de ionosondes", "Karte: Nacht, Graulinie, MUF der Ionosonden", "Mapa: noche, línea gris, MUF de las ionosondas", "Mappa: notte, linea grigia, MUF delle ionosonde"],
+["MHz, bond de 3 000 km", "MHz, 3,000 km hop", "MHz, sprong van 3 000 km", "MHz, Sprung von 3 000 km", "MHz, salto de 3 000 km", "MHz, salto di 3 000 km"],
+["Kp, les dernières heures", "Kp, last hours", "Kp, laatste uren", "Kp, letzte Stunden", "Kp, últimas horas", "Kp, ultime ore"],
+["Kp sur 7 jours", "Kp over 7 days", "Kp over 7 dagen", "Kp über 7 Tage", "Kp en 7 días", "Kp su 7 giorni"],
+["Flux solaire et taches", "Solar flux and sunspots", "Zonneflux en zonnevlekken", "Solarflux und Sonnenflecken", "Flujo solar y manchas", "Flusso solare e macchie"],
+["par jour", "per day", "per dag", "pro Tag", "por día", "al giorno"],
+["MUF max, Kp max, indice A", "Max MUF, max Kp, A index", "Max MUF, max Kp, A-index", "Max. MUF, max. Kp, A-Index", "MUF máx., Kp máx., índice A", "MUF max, Kp max, indice A"],
+["VHF et ionosphère", "VHF and ionosphere", "VHF en ionosfeer", "UKW und Ionosphäre", "VHF e ionosfera", "VHF e ionosfera"],
+["Soleil", "Sun", "Zon", "Sonne", "Sol", "Sole"],
+["Absorption HF (D-RAP)", "HF absorption (D-RAP)", "HF-absorptie (D-RAP)", "KW-Absorption (D-RAP)", "Absorción HF (D-RAP)", "Assorbimento HF (D-RAP)"],
+["Aurore (hémisphère nord)", "Aurora (northern hemisphere)", "Poollicht (noordelijk halfrond)", "Polarlicht (Nordhalbkugel)", "Aurora (hemisferio norte)", "Aurora (emisfero nord)"],
+["F2 3 000 km", "F2 3,000 km", "F2 3 000 km", "F2 3 000 km", "F2 3 000 km", "F2 3 000 km"],
+["Ouverte", "Open", "Open", "Offen", "Abierta", "Aperta"],
+["Limite", "Marginal", "Grens", "Grenzwertig", "Límite", "Al limite"],
+["Fermée", "Closed", "Gesloten", "Geschlossen", "Cerrada", "Chiusa"],
+["Ouverte, absorbée le jour", "Open, absorbed by day", "Open, overdag geabsorbeerd", "Offen, tagsüber absorbiert", "Abierta, absorbida de día", "Aperta, assorbita di giorno"],
+["Bonnes", "Good", "Goed", "Gut", "Buenas", "Buone"],
+["Moyennes", "Fair", "Matig", "Mittel", "Regulares", "Discrete"],
+["Mauvaises", "Poor", "Slecht", "Schlecht", "Malas", "Scarse"],
+["Champ géomagnétique", "Geomagnetic field", "Geomagnetisch veld", "Erdmagnetfeld", "Campo geomagnético", "Campo geomagnetico"],
+["Facteur M(3000)F2", "M(3000)F2 factor", "M(3000)F2-factor", "M(3000)F2-Faktor", "Factor M(3000)F2", "Fattore M(3000)F2"],
+["Ouvertures : en attente des spots du DX cluster.", "Openings: waiting for DX cluster spots.", "Openingen: wachten op DX-clusterspots.", "Öffnungen: warte auf DX-Cluster-Spots.", "Aperturas: esperando spots del DX cluster.", "Aperture: in attesa degli spot del DX cluster."],
+["Image indisponible pour l’instant : clic pour la voir chez la source.", "Image unavailable for now: click to see it at the source.", "Afbeelding nu niet beschikbaar: klik om ze bij de bron te zien.", "Bild zurzeit nicht verfügbar: Klick zeigt es bei der Quelle.", "Imagen no disponible por ahora: clic para verla en la fuente.", "Immagine non disponibile per ora: clic per vederla alla fonte."]
 ];
 window.RS_I18N_RULES = [
 ["^(\\d+) essais$", "$1 tries", "$1 pogingen", "$1 Versuche", "$1 intentos", "$1 tentativi"],
@@ -656,5 +682,9 @@ window.RS_I18N_RULES = [
 ["^(.+) · arrêté$", "$1 · stopped", "$1 · gestopt", "$1 · gestoppt", "$1 · detenido", "$1 · fermato"],
 ["^(.+) · non configuré$", "$1 · not configured", "$1 · niet ingesteld", "$1 · nicht eingerichtet", "$1 · no configurado", "$1 · non configurato"],
 ["^Aussi lus chez : (.+)$", "Also read from: $1", "Ook gelezen bij: $1", "Auch gelesen bei: $1", "También leídos en: $1", "Letti anche da: $1"],
-["^en cours · encore (.+)$", "live · $1 left", "bezig · nog $1", "läuft · noch $1", "en curso · quedan $1", "in corso · ancora $1"]
+["^en cours · encore (.+)$", "live · $1 left", "bezig · nog $1", "läuft · noch $1", "en curso · quedan $1", "in corso · ancora $1"],
+["^hamqsl \\(jour\\)$", "hamqsl (day)", "hamqsl (dag)", "hamqsl (Tag)", "hamqsl (día)", "hamqsl (giorno)"],
+["^hamqsl \\(nuit\\)$", "hamqsl (night)", "hamqsl (nacht)", "hamqsl (Nacht)", "hamqsl (noche)", "hamqsl (notte)"],
+["^Mis à jour (\\d\\d:\\d\\d) UTC$", "Updated $1 UTC", "Bijgewerkt $1 UTC", "Aktualisiert $1 UTC", "Actualizado $1 UTC", "Aggiornato $1 UTC"],
+["^Chiffres : stations différentes entendues par des spotters à moins de 2 000 km de (\\S+), ces 30 dernières minutes$", "Numbers: different stations heard by spotters within 2,000 km of $1, last 30 minutes", "Cijfers: verschillende stations gehoord door spotters binnen 2 000 km van $1, laatste 30 minuten", "Zahlen: verschiedene Stationen, gehört von Spottern im Umkreis von 2 000 km um $1, letzte 30 Minuten", "Cifras: estaciones distintas oídas por spotters a menos de 2 000 km de $1, últimos 30 minutos", "Cifre: stazioni diverse sentite da spotter entro 2 000 km da $1, ultimi 30 minuti"]
 ];
