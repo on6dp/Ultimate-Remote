@@ -1579,7 +1579,7 @@ Pour un autre club, une station personnelle ou un serveur de secours. Le program
 | **Mises à jour** | Bouton 🔔 du dashboard (administrateur) | Relancer un installateur plus récent (réglages, comptes et carnet gardés) ; la 🔔 signale la nouvelle version mais ne l'installe pas |
 | **HTTPS** | Certificat Let's Encrypt installé tout seul | À prévoir pour un accès par internet (certificat ou tunnel) |
 
-Les fichiers se téléchargent sur GitHub : dépôt **on6dp/remote-station**, dossier **releases** (le tableau indique pour chaque version si un installateur Windows existe, avec les empreintes SHA-256).
+Les fichiers se téléchargent sur GitHub : dépôt **on6dp/Ultimate-Remote**, dossier **releases** (le tableau indique pour chaque version si un installateur Windows existe, avec les empreintes SHA-256).
 
 ### Linux : quelle version ?
 

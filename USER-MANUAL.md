@@ -1567,7 +1567,7 @@ For another club, a personal station or a backup server. The program is the same
 | **Updates** | 🔔 button of the dashboard (administrator) | Run a newer installer (settings, accounts and log kept); the 🔔 shows the new version but does not install it |
 | **HTTPS** | Let's Encrypt certificate installed automatically | Needed for internet access (certificate or tunnel) |
 
-Files are downloaded from GitHub: repository **on6dp/remote-station**, folder **releases** (the table shows for each version whether a Windows installer exists, with SHA-256 checksums).
+Files are downloaded from GitHub: repository **on6dp/Ultimate-Remote**, folder **releases** (the table shows for each version whether a Windows installer exists, with SHA-256 checksums).
 
 ### Linux: which version?
 

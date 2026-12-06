@@ -1566,7 +1566,7 @@
     const v = esc(m.installer || m.version || '');
     const cmd = (t) => '<code class="lg-cmd" title="Cliquer pour copier">' + esc(t) + '</code>';
     box.innerHTML = '<p>Code d’appairage : <b class="lg-agc">' + esc(m.code) + '</b> — valable 15 minutes, une seule fois (jusqu’à ' + hhmm(m.exp) + ').</p>' +
-      '<p><b>Windows</b> : installateur <a href="https://github.com/on6dp/remote-station/raw/main/releases/' + v + '/RemoteStation-Setup-' + v + '.exe" target="_blank" rel="noopener">RemoteStation-Setup-' + v + '.exe</a>, cochez seulement « Agent LoTW (TQSL de ce PC) », puis donnez l’adresse ' + esc(o) + ' et ce code. ' +
+      '<p><b>Windows</b> : installateur <a href="https://github.com/on6dp/Ultimate-Remote/raw/main/releases/' + v + '/RemoteStation-Setup-' + v + '.exe" target="_blank" rel="noopener">RemoteStation-Setup-' + v + '.exe</a>, cochez seulement « Agent LoTW (TQSL de ce PC) », puis donnez l’adresse ' + esc(o) + ' et ce code. ' +
       'Déjà installé : menu Démarrer → Remote Station → « Appairer l’Agent LoTW ».</p>' +
       '<p><b>Linux</b> (Debian, Ubuntu, Raspberry Pi) : ' + cmd('curl -fsSL ' + o + '/agent/install-agent-lotw.sh | sudo bash -s -- --serveur ' + o + ' --code ' + m.code) + '</p>' +
       '<p><b>Autre</b> (macOS…, Node.js 22 ou plus) : <a href="' + esc(o) + '/agent/agent-lotw.js" target="_blank" rel="noopener">agent-lotw.js</a> puis ' + cmd('node agent-lotw.js --serveur ' + o + ' --appairer ' + m.code) + ' et ' + cmd('node agent-lotw.js') + '</p>';

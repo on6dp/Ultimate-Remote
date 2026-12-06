@@ -12,7 +12,7 @@ set -uo pipefail
 APP=/opt/remote-station
 REQ="$APP/update/request"
 LOG=/var/log/remote-station-update.log
-URL=https://raw.githubusercontent.com/on6dp/remote-station/main/releases
+URL=https://raw.githubusercontent.com/on6dp/Ultimate-Remote/main/releases
 
 [ -e "$REQ" ] || [ -L "$REQ" ] || exit 0
 V=""
