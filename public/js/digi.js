@@ -204,7 +204,9 @@
     return qso;
   }
   const qoUpTxt = (mhz) => { const b = qoWin(Number(mhz) * 1e6); return b ? (2400 + Number(mhz) - b).toFixed(4).replace('.', ',') : ''; };
-  const dialList = (m) => withQo(DIAL[m], m);
+  // Fréquence hors de la couverture du TRX en service (ex. 2 m ou 70 cm sur un FTDX101 ou un IC-7300) : grisée dans la liste
+  const trxCovers = (khz) => { const R = api && api.rig && api.rig(); const hz = khz * 1000; return !R || !((R.FREQ_MAX && hz > R.FREQ_MAX) || (R.FREQ_MIN && hz < R.FREQ_MIN)); };
+  const dialList = (m) => withQo(DIAL[m], m).map((x) => (x[2] || trxCovers(x[1]) ? x : [x[0], x[1], true]));
   let lastRig = '';
   function refillQo() {
     if (!$('dgDial')) return;
@@ -1228,7 +1230,16 @@
     let pane = detached && MODE_TABS.indexOf(t) >= 0 ? 'away' : FT_PANE_MODE[t] ? 'ftx' : t;
     if (pane === 'ftx') {
       const want = FT_PANE_MODE[t] || ftStored();
-      if (mode !== want) { mode = want; modeChanged(); if (api && FT_PANE_MODE[t] && api.iControl()) setTimeout(autoQsy, 0); }
+      if (mode !== want) {
+        mode = want; modeChanged();
+        // Émission automatique d'un autre mode lancée d'ici (ex. QSO FT8 en cours, puis page MSK144) : arrêtée, comme
+        // WSJT-X au changement de mode — sinon le TRX continuait d'émettre l'ancien mode et refusait les QSY
+        try {
+          const sq = api && api.state && api.state() && api.state().seq;
+          if (sq && sq.on && sq.mode !== want && sq.by === opCall && api.iControl()) { api.send({ t: 'ftx_stop' }); api.say('Émission automatique ' + sq.mode + ' arrêtée (page ' + want + ').', 'warn', 5000); }
+        } catch (e) { /* page pas encore prête */ }
+        if (api && FT_PANE_MODE[t] && api.iControl()) setTimeout(autoQsy, 0);
+      }
       const seg = $('dgModes');
       if (seg) seg.style.display = FT_PANE_MODE[t] ? 'none' : ''; // JT65, MSK144 : pas de choix FT8 / FT4
       const fp = document.querySelector('#centerPanel .ctab-pane[data-pane="ftx"]');
@@ -2937,7 +2948,7 @@
     const LH = 15, room = Math.max(1, Math.floor((H - 2) / LH));
     // Onglet FT : stations décodées ici (mode affiché), plus les spots du cluster des autres indicatifs
     const decs = [];
-    if (tab === 'ftx') {
+    if (tab === 'ftx' || tab === 'msk') {
       const M = decSpots[X ? 'B' : ''];
       for (const [k, s] of M) if (now - s.at > DEC_KEEP) M.delete(k); else if (s.mode === mode) decs.push(s);
     }
@@ -2982,7 +2993,7 @@
     });
     const nd = decs.filter((s) => s.f >= lo && s.f <= hi).length;
     const n = Array.from(bmSpots.values()).filter((s) => s.f >= lo && s.f <= hi && !decCalls.has(s.call)).length + nd;
-    $('bmFoot' + X).textContent = (tab === 'ftx' ? nd + ' décodé' + (nd > 1 ? 's' : '') + ' · ' : '') + n + ' en tout' + (list.length < n ? ' (' + list.length + ' affichés)' : '');
+    $('bmFoot' + X).textContent = (tab === 'ftx' || tab === 'msk' ? nd + ' décodé' + (nd > 1 ? 's' : '') + ' · ' : '') + n + ' en tout' + (list.length < n ? ' (' + list.length + ' affichés)' : '');
     const st = $('bmSt' + X);
     st.className = 'bm-st ' + (bmState === 'connecté' ? 'ok' : bmState ? 'ko' : '');
     st.title = 'DX cluster' + (bmHost ? ' ' + bmHost : '') + ' : ' + (bmState || 'pas de nouvelles') + ' · spots gardés 30 min';
@@ -7516,15 +7527,29 @@
     qsyTo(khz);
   }
   function qsyTo(khz, want) {
+    // Refus : la liste revient tout de suite sur la bande réelle du TRX (elle ne montre jamais une bande où il n'est pas)
+    const back = () => { lastBand = 0; if (FT_MODES.indexOf(mode) >= 0 || mode === 'JT65') { try { fillDial(); } catch (e) { /* */ } } };
     if (!api.iControl()) {
-      lastBand = 0; // la liste revient sur la bande réelle du TRX
+      back();
       if ($('rtDial')) $('rtDial').value = store.get('rtdial', '14085');
       if ($('cwDial')) $('cwDial').value = store.get('cwdial', '14030');
       return api.say('Prenez la main pour changer de fréquence.', 'warn');
     }
     const st = api.state();
-    if (st && st.ptt && st.ptt.active) return api.say('Réglage bloqué pendant l’émission.', 'warn');
+    if (st && st.ptt && st.ptt.active) { back(); return api.say('Réglage bloqué pendant l’émission : réessayez quand le TRX est en réception.', 'warn'); }
+    const R0 = api.rig && api.rig();
+    const fk = (k) => Number(k).toLocaleString('fr-BE', { minimumFractionDigits: k % 1 ? 1 : 0 });
+    if (!trxCovers(khz)) { back(); return api.say('Le ' + ((R0 && R0.NAME) || 'TRX') + ' ne couvre pas ' + fk(khz) + ' kHz : choisissez une autre bande.', 'warn', 6000); }
     api.setFreq(Math.round(khz * 1000), 'A', true);
+    // Le TRX n'a pas suivi (refus du TRX ou de la page Station) : on le dit, et la liste revient sur sa vraie bande
+    clearTimeout(qsyTo.chk);
+    const tgt = Math.round(khz * 1000);
+    qsyTo.chk = setTimeout(() => {
+      const s2 = api.state(), f2 = s2 && s2.radio && s2.radio.freq;
+      if (!f2 || Math.abs(f2 - tgt) <= 3000) return;
+      back();
+      api.say('Le TRX n’est pas allé sur ' + fk(khz) + ' kHz : il est resté sur ' + fk(Math.round(f2 / 100) / 10) + ' kHz.', 'warn', 8000);
+    }, 4500);
     // Mode DATA-U (Yaesu) / USB-D (Icom) : le filtre et la sortie audio conviennent aux modes numériques
     const R = api.rig();
     // CW : côté bas (CW-L ; CW-R sur Icom) sous 10 MHz, côté haut (CW-U ; CW sur Icom) au-dessus — comme la phonie
@@ -7575,7 +7600,7 @@
     if (t === 'fdv') return popWin('/fdv.html', 'rs-fdvpage', 1240, 900);
     // Page des modes numériques (fenêtre séparée) sur ce mode ; déjà ouverte : elle y passe
     store.set('ptab', t);
-    if (t === 'ftx') store.set('enterqsy', String(Date.now())); // la page FT va sur la fréquence d'appel de la bande
+    if (t === 'ftx' || t === 'msk') store.set('enterqsy', String(Date.now())); // la page FT (MSK144) va sur la fréquence d'appel de la bande
     if (t === 'rtty') store.set('enterqsyrt', String(Date.now())); // la page RTTY va sur la fréquence RTTY de la bande
     try {
       const d = window.DG && window.DG();
@@ -7738,7 +7763,7 @@
     el.textContent = txt;
     el.title = txt;
     el.classList.toggle('warn', warn);
-    if (tab === 'ftx') txOutLine(st);
+    if (tab === 'ftx' || tab === 'msk') txOutLine(st);
   }
   // « Émission FT : … » : sortie son vers le TRX sur la page Station du club (d'où part le signal FT8 / FT4 / FT2)
   function txOutLine(st) {
@@ -7946,7 +7971,7 @@
       if (t === 'ftx' && FT_SEG.indexOf(m) >= 0 && m !== mode) setMode(m);
       if (t !== tab) showTab(t);
       // Bouton d'un mode (face avant, dashboard) : le TRX va sur la fréquence de ce mode s'il n'y est pas (avec la main)
-      if (t === 'ftx') { store.set('enterqsy', String(Date.now())); setTimeout(enterQsyCheck, 300); }
+      if (t === 'ftx' || t === 'msk') { store.set('enterqsy', String(Date.now())); setTimeout(enterQsyCheck, 300); }
       if (t === 'rtty') { store.set('enterqsyrt', String(Date.now())); setTimeout(enterRtQsyCheck, 300); }
       return true;
     },
@@ -8058,7 +8083,7 @@
         // Choisir soi-même un autre onglet arrête le suivi de l'opérateur
         if (follow && api && !api.iControl()) { setFollow(false); api.say('Suivi de l’opérateur arrêté (onglet choisi).', '', 4000); }
         showTab(b.dataset.tab);
-        if (b.dataset.tab === 'ftx') { store.set('enterqsy', String(Date.now())); setTimeout(enterQsyCheck, 300); }
+        if (b.dataset.tab === 'ftx' || b.dataset.tab === 'msk') { store.set('enterqsy', String(Date.now())); setTimeout(enterQsyCheck, 300); }
         if (b.dataset.tab === 'rtty') { store.set('enterqsyrt', String(Date.now())); setTimeout(enterRtQsyCheck, 300); }
         if (DATA_TABS[b.dataset.tab]) dataU(DATA_TABS[b.dataset.tab]);
         else if (b.dataset.tab === 'cw') cwModeAuto();
@@ -8485,7 +8510,7 @@
       fillDial();
       setMode(mode);
       showTab(tab);
-      setInterval(() => { if (!detached && tab === 'ftx') progBar(); }, 100);
+      setInterval(() => { if (!detached && (tab === 'ftx' || tab === 'msk')) progBar(); }, 100);
       // Page CW ouverte ou fermée : décodage CW demandé ou rendu (voir announce)
       let cwPageWas = false;
       setInterval(() => {

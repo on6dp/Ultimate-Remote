@@ -34,6 +34,9 @@
     const root = document.documentElement;
     root.style.zoom = z === 1 ? '' : String(z);
     root.style.setProperty('--zoom', String(z));
+    // Hauteur de la fenêtre dans l'unité des pages agrandies : « 100vh / zoom » ne vaut pas la même chose dans toutes les
+    // versions de Chrome (vh agrandi ou non par « zoom ») ; la page TRX DIGI s'arrêtait alors au 4/5 de la fenêtre
+    root.style.setProperty('--vhz', (window.innerHeight / z).toFixed(2) + 'px');
     label();
     if (changed) window.dispatchEvent(new Event('resize')); // cascades et carte de bande redimensionnées
   }

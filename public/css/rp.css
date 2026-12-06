@@ -31,7 +31,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  min-height: calc(100vh / var(--zoom, 1));
+  min-height: calc(var(--vhz, 100vh));
   background:
     radial-gradient(1200px 600px at 50% -10%, rgba(0, 120, 200, .14), transparent 60%),
     radial-gradient(900px 500px at -10% 110%, rgba(0, 90, 160, .12), transparent 60%),
@@ -562,7 +562,7 @@ input[type='range']:disabled { opacity: .45; }
 /* ------------------------------------------------------------ écran large (1920 × 1080 et plus) : tout sur un écran */
 @media (min-width: 1800px) and (min-height: 860px) {
   body { overflow: hidden; }
-  .app { max-width: none; height: calc(100vh / var(--zoom, 1)); margin: 0; box-sizing: border-box; border-radius: 0; border: 0;
+  .app { max-width: none; height: calc(var(--vhz, 100vh)); margin: 0; box-sizing: border-box; border-radius: 0; border: 0;
     grid-template-rows: auto minmax(0, 1fr) auto; padding: 8px 10px; gap: 8px; }
   .workspace { grid-template-columns: 236px minmax(0, 1fr) 236px; grid-template-rows: minmax(0, 1fr); min-height: 0; align-items: stretch; gap: 8px; }
   /* Plus compact pour tout faire tenir en hauteur */
@@ -3861,14 +3861,14 @@ body .cwp-follow[aria-pressed='true'], body .dg-trx .ctab-follow.dg-hdfol[aria-p
 body .cwp-follow:disabled, body .ctab-follow.dg-hdfol:disabled { opacity: .45; cursor: default; }
 body .ctab-follow.dg-hdfol .fol-x { display: inline; }
 /* 0.43.43 : pages des modes agrandies / réduites (zoom.js, même réglage que le dashboard) — hauteurs en vh divisées par le zoom */
-body.digi-popup { min-height: calc(100vh / var(--zoom, 1)); }
-body.digi-popup #centerPanel { min-height: calc(100vh / var(--zoom, 1) - 20px); }
-body.digi-popup .dg { min-height: calc(100vh / var(--zoom, 1) - 80px); }
-body.digi-popup #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height: calc(100vh / var(--zoom, 1) - 20px); }
-body.digi-popup.dg-hd #centerPanel { min-height: calc(100vh / var(--zoom, 1) - 20px - var(--dg-hd)); }
-body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height: calc(100vh / var(--zoom, 1) - 20px - var(--dg-hd)); }
-body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
-.cwp-body { min-height: calc(100vh / var(--zoom, 1)); }
+body.digi-popup { min-height: calc(var(--vhz, 100vh)); }
+body.digi-popup #centerPanel { min-height: calc(var(--vhz, 100vh) - 20px); }
+body.digi-popup .dg { min-height: calc(var(--vhz, 100vh) - 80px); }
+body.digi-popup #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height: calc(var(--vhz, 100vh) - 20px); }
+body.digi-popup.dg-hd #centerPanel { min-height: calc(var(--vhz, 100vh) - 20px - var(--dg-hd)); }
+body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.dg-ftx:not([hidden])) { height: calc(var(--vhz, 100vh) - 20px - var(--dg-hd)); }
+body.panel-popup { min-height: calc(var(--vhz, 100vh)); }
+.cwp-body { min-height: calc(var(--vhz, 100vh)); }
 .ssb-body .cwp-clogw { max-height: calc(52vh / var(--zoom, 1)); }
 #wsStatus[hidden] { display: none !important; } /* 0.43.44 : WSPR, ligne d'état seulement pour un problème */
 /* 0.43.45 : WSPR — « Prochaine période dans … » et « Qui m'a entendu ? » juste à droite de « Bande WSPR : … audio » */
@@ -4199,7 +4199,7 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .dg-mskf.dg-f { color: #7CF29F; font-weight: 800; }
 .dg-mskp { padding: 2px 7px; border-radius: 6px; border: 1px solid #2f6db3; background: #0d2c52; color: #fff; font: 800 12px/1.3 inherit; }
 .dg-mskp:empty { display: none; }
-.msk-pane .dg-split, .msk-pane .dg-hound, .msk-pane .dg-dual, .msk-pane .dg-qo, .msk-pane .dg-qosk, .msk-pane .ft-txside { display: none !important; }
+.msk-pane .dg-split, .msk-pane .dg-hound, .msk-pane .dg-dual, .msk-pane .dg-qo, .msk-pane .dg-qosk, .msk-pane .ft-txside, .msk-pane .dg-dualrx { display: none !important; }
 select#dgMskPer { width: auto; min-width: 0; }
 /* Bande émise (1000 à 2000 Hz) : voile léger, bords marqués, pour garder la cascade lisible */
 .msk-pane .dg-mk-tx { background: rgba(255, 32, 32, .045); border-right: 2px solid rgba(255, 90, 74, .7); }
