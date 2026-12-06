@@ -12,8 +12,10 @@
  *   node adduser.js --indicatifs ON6DP OP0P   autres indicatifs personnels du membre (proposés dans sa liste TX call,
  *                                     signés par son Agent LoTW) ; sans indicatif après le sien : retirés
  *   node adduser.js --list            liste les membres
- *   node adduser.js F4ABC --exception indicatif étranger admis par exception (ajouté à « allowedCalls » de config.json ;
- *                                     redémarrer le service ensuite)
+ *   Tout indicatif radioamateur du monde est accepté (ON4ABC, F4ABC, DL1ABC, K1ABC…), ainsi que les écouteurs belges (ONL…) ;
+ *   pas d'identifiant libre (BONJOUR, ADMIN, ROOT… refusés).
+ *   node adduser.js XX1XX --exception indicatif spécial hors format, admis par exception (ajouté à « allowedCalls » de
+ *                                     config.json ; redémarrer le service ensuite)
  */
 const path = require('path');
 const fs = require('fs');
@@ -98,8 +100,8 @@ function askHidden(q) {
   }
 
   const call = auth.normCall(args[0]);
-  const prefixes = cfg.allowedPrefixes || auth.BE_PREFIXES;
-  // --exception : indicatif hors des préfixes belges, admis nommément (liste « allowedCalls » de config.json)
+  const prefixes = Array.isArray(cfg.onlyPrefixes) ? cfg.onlyPrefixes : [];
+  // --exception : indicatif spécial hors format, admis nommément (liste « allowedCalls » de config.json)
   if (args.includes('--exception')) {
     if (!/^[A-Z0-9]{1,3}[0-9][A-Z0-9]{1,4}(\/[A-Z0-9]{1,4})?$/.test(call)) { console.error('Indicatif invalide : ' + call); process.exit(1); }
     const raw = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
@@ -112,7 +114,8 @@ function askHidden(q) {
     cfg.allowedCalls = raw.allowedCalls;
   }
   if (!auth.validCall(call, prefixes, cfg.allowedCalls)) {
-    console.error('Indicatif refusé : ' + call + ' (préfixes autorisés : ' + prefixes.join(', ') + ' ; indicatif étranger : ajoutez --exception)');
+    console.error('Indicatif refusé : ' + call + ' — il faut un indicatif radioamateur (ex. ON4ABC, F4ABC, DL1ABC) ou d’écouteur belge (ONL12345)' +
+      (prefixes.length ? ' ; préfixes admis (onlyPrefixes) : ' + prefixes.join(', ') : '') + ' ; indicatif spécial hors format : ajoutez --exception');
     process.exit(1);
   }
   const p1 = await askHidden('Mot de passe pour ' + call + ' : ');

@@ -45,15 +45,7 @@
     [144000000, 146000000],
     [430000000, 440000000]
   ],
-  "allowedPrefixes": [
-    "ON",
-    "OO",
-    "OP",
-    "OQ",
-    "OR",
-    "OS",
-    "OT"
-  ],
+  "onlyPrefixes": [],
   "powerRules": [
     {
       "prefix": "ON2",

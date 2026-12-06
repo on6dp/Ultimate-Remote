@@ -120,6 +120,7 @@ Les mots qui reviennent souvent dans ce manuel et sur l'écran.
 3. Le navigateur reste connecté **7 jours** : en rechargeant la page, vous revenez directement au dashboard.
 4. `Déconnexion` (en haut à droite) ferme la session et oublie le navigateur : à faire sur un PC qui n'est pas le vôtre.
 
+- **Qui peut se connecter** (0.44.49) : tout radioamateur du monde, avec **son indicatif** comme identifiant (ON4ABC, F4ABC, DL1ABC, K1ABC…), ainsi que les écouteurs belges (ONL…). Pas d'identifiant libre : BONJOUR, ADMIN, ROOT… sont refusés. Le compte est toujours créé par un administrateur du club.
 - Les indicatifs d'**écouteurs** (ONL…) peuvent tout voir et tout écouter, mais pas émettre ni régler la puissance.
 - Après **15 minutes sans aucune action**, vous êtes déconnecté. Un avertissement apparaît une minute avant, avec un bouton `Rester connecté`. Cela n'arrive jamais pendant une émission.
 - Le bouton `HELP` en haut à droite ouvre ce manuel dans un nouvel onglet.

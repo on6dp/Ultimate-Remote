@@ -5,7 +5,7 @@
  * pages changent ensuite (MutationObserver). Rien n'est changé dans les données (indicatifs, messages décodés, carnet…) :
  * seul un texte identique à une entrée du dictionnaire est traduit. Retour au français : les textes d'origine sont remis.
  * Langue gardée dans ce navigateur (localStorage « rs_lang ») et suivie en direct par toutes les pages ouvertes.
- * Aide : /help (anglais) au lieu de /aide pour toute autre langue que le français.
+ * Aide : /aide en français, /help en anglais, /help-nl, /help-de, /help-es, /help-it dans les autres langues.
  */
 (function () {
   'use strict';
@@ -147,13 +147,13 @@
   // Nœuds retirés de la page : oubliés de temps en temps
   setInterval(() => { for (const n of O.keys()) if (!n.isConnected) { O.delete(n); W.delete(n); } for (const e of OA.keys()) if (!e.isConnected) OA.delete(e); titleTr(); }, 30000);
 
-  // Aide en anglais pour toute autre langue que le français
+  // Aide dans la langue choisie (traduite : néerlandais, allemand, espagnol, italien ; anglais)
   function helpLinks() {
     for (const a of document.querySelectorAll('a[href]')) {
       const h = a.getAttribute('href');
       if (!a.dataset.hrefFr && /^\/aide(\.html)?(#|$)/.test(h)) a.dataset.hrefFr = h;
       if (!a.dataset.hrefFr) continue;
-      a.setAttribute('href', lang === 'fr' ? a.dataset.hrefFr : a.dataset.hrefFr.replace(/^\/aide(\.html)?/, '/help'));
+      a.setAttribute('href', lang === 'fr' ? a.dataset.hrefFr : a.dataset.hrefFr.replace(/^\/aide(\.html)?/, lang === 'en' ? '/help' : '/help-' + lang));
     }
   }
 

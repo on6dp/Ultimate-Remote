@@ -106,9 +106,11 @@ const DEFAULTS = {
   usersFile: 'users.json',
   logDir: 'logs',
   txRanges: [],
-  // Seuls ces préfixes peuvent se connecter
-  allowedPrefixes: ['ON', 'OO', 'OP', 'OQ', 'OR', 'OS', 'OT'],
-  allowedCalls: [], // exceptions : indicatifs étrangers admis nommément (node adduser.js F4ABC --exception)
+  // Connexion : tout indicatif radioamateur du monde (format UIT, préfixe DXCC) ou d'écouteur belge (ONL…).
+  // onlyPrefixes : pour restreindre de nouveau à certains préfixes (ex. ['ON', 'OO', 'OP', 'OQ', 'OR', 'OS', 'OT']) ; vide = tous.
+  // (l'ancien réglage allowedPrefixes n'est plus utilisé)
+  onlyPrefixes: [],
+  allowedCalls: [], // exceptions : indicatifs spéciaux hors format admis nommément (node adduser.js XX1XX --exception)
   // Puissance maximale par début d'indicatif (première règle qui correspond), sinon defaultMaxWatts
   powerRules: [{ prefix: 'ON2', maxWatts: 100 }, { prefix: 'ON3', maxWatts: 25 }],
   // Bandes permises en émission par début d'indicatif (licence de base ON3) ; les autres préfixes : toutes les bandes de txRanges
@@ -213,7 +215,16 @@ const TYPES = {
 function qsyOrigins() {
   return (Array.isArray(cfg.qsyOrigins) ? cfg.qsyOrigins : DEFAULTS.qsyOrigins).map(String).filter((o) => /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o));
 }
-const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html' };
+/** Aide traduite construite (public/help-xx.html) ? Relu au plus toutes les 60 s. */
+const helpBuiltAt = {};
+function helpBuilt(l) {
+  const c = helpBuiltAt[l];
+  if (c && Date.now() - c.t < 60000) return c.ok;
+  const ok = fs.existsSync(path.join(PUB, 'help-' + l + '.html'));
+  helpBuiltAt[l] = { t: Date.now(), ok };
+  return ok;
+}
+const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/help-nl': '/help-nl.html', '/help-de': '/help-de.html', '/help-es': '/help-es.html', '/help-it': '/help-it.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html' };
 
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -314,6 +325,9 @@ const server = makeServer((req, res) => {
       res.end(req.method === 'HEAD' ? undefined : data);
     });
   }
+  // Aide traduite (help-nl, -de, -es, -it) pas encore construite (tools/i18n/doc.js build help) : l'aide anglaise
+  const hl = /^\/help-(nl|de|es|it)(\.html)?$/.exec(p);
+  if (hl && !helpBuilt(hl[1])) p = '/help';
   p = ROUTES[p] || p;
   const fp = path.normalize(path.join(PUB, p));
   if (!fp.startsWith(PUB + path.sep) || /[:\0]/.test(path.relative(PUB, fp))) {
@@ -340,6 +354,10 @@ const server = makeServer((req, res) => {
     };
     // Relais des spots (qsy.html) : intégrable seulement dans les sites de DX cluster autorisés
     if (key === 'qsy.html') hd['Content-Security-Policy'] = "frame-ancestors 'self' " + qsyOrigins().join(' ');
+    // Manuels : liens vers les langues dont l'aide n'est pas encore construite retirés du menu des langues
+    if (/^(aide|help(-[a-z]{2})?)\.html$/.test(key)) {
+      data = Buffer.from(String(data).replace(/<a href="\/help-(nl|de|es|it)"[^>]*>[^<]*<\/a>/g, (m, l) => (helpBuilt(l) ? m : '')));
+    }
     res.writeHead(200, hd);
     res.end(req.method === 'HEAD' ? undefined : data);
   });
@@ -2605,7 +2623,7 @@ async function stationLoginPost(req, res) {
   const fl = fails.get(ip);
   if (fl && fl.until > now) return sendStationLogin(res, 'Trop d’essais, réessayez dans quelques minutes.', 429);
   const call = auth.normCall(f.get('call'));
-  const rec = auth.validCall(call, cfg.allowedPrefixes, cfg.allowedCalls) ? auth.loadUsers(USERS_FILE)[call] : null;
+  const rec = auth.validCall(call, cfg.onlyPrefixes, cfg.allowedCalls) ? auth.loadUsers(USERS_FILE)[call] : null;
   const ok = rec && !auth.userOff(rec) && (await auth.verifyPassword(String(f.get('pass') || ''), rec));
   if (!ok) {
     const n = (fl && !(fl.until && fl.until <= now) ? fl.n : 0) + 1;
@@ -4517,7 +4535,7 @@ async function onLogin(conn, m) {
     const h = sessHash(m.session);
     const s = sessions[h];
     const rec = s && s.exp > now ? auth.loadUsers(USERS_FILE)[s.call] : null;
-    if (!rec || auth.userOff(rec) || !auth.validCall(s.call, cfg.allowedPrefixes, cfg.allowedCalls)) {
+    if (!rec || auth.userOff(rec) || !auth.validCall(s.call, cfg.onlyPrefixes, cfg.allowedCalls)) {
       if (s) { delete sessions[h]; saveSessions(); }
       return send(conn, { t: 'login_fail', session: true, msg: '' });
     }
@@ -4532,9 +4550,10 @@ async function onLogin(conn, m) {
   }
   const call = auth.normCall(m.call);
   const users = auth.loadUsers(USERS_FILE);
-  if (!auth.validCall(call, cfg.allowedPrefixes, cfg.allowedCalls)) {
+  if (!auth.validCall(call, cfg.onlyPrefixes, cfg.allowedCalls)) {
     journal('login_refused_prefix', { call, ip: conn.ip });
-    return setTimeout(() => send(conn, { t: 'login_fail', msg: 'Accès réservé aux indicatifs belges (' + cfg.allowedPrefixes.join(', ') + ')' }), 600);
+    const only = Array.isArray(cfg.onlyPrefixes) && cfg.onlyPrefixes.length ? ' (préfixes admis : ' + cfg.onlyPrefixes.join(', ') + ')' : '';
+    return setTimeout(() => send(conn, { t: 'login_fail', msg: 'Connexion réservée aux radioamateurs : identifiant = votre indicatif (ex. ON4ABC, F4ABC, DL1ABC)' + only }), 600);
   }
   const rec = users[call];
   const ok = rec && (await auth.verifyPassword(m.pass, rec));

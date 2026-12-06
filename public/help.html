@@ -14,7 +14,7 @@
     <h1><span>ON5VL / OR0L</span> Ultimate Remote</h1>
     <p class="sub">User manual for members — dashboard https://remote.op0p.be</p>
   </div>
-  <nav><a href="/aide" lang="fr">Français</a><a href="/help" class="on" lang="en">English</a><a href="/">Back to the dashboard</a></nav>
+  <nav><a href="/aide" lang="fr">Français</a><a href="/help" class="on" lang="en">English</a><a href="/help-nl" lang="nl">Nederlands</a><a href="/help-de" lang="de">Deutsch</a><a href="/help-es" lang="es">Español</a><a href="/help-it" lang="it">Italiano</a><a href="/">Back to the dashboard</a></nav>
 </header>
 
 <nav class="toc" aria-label="Contents">
@@ -70,7 +70,7 @@
 </nav>
 
 <div class="note">The dashboard runs in <b>Google Chrome</b> or <b>Microsoft Edge</b>, on a PC, Mac, tablet or phone.
-It is designed for a <b>1920 × 1080</b> screen or larger; on a smaller screen, the panels stack one below the other. The interface is in French: button and field names are quoted below as they appear on screen, with an English translation.
+It is designed for a <b>1920 × 1080</b> screen or larger; on a smaller screen, the panels stack one below the other. Button and field names are quoted as they appear in the interface, in the language chosen with the 🌐 button.
 After a server update, press <kbd>Ctrl</kbd> + <kbd>F5</kbd> to reload the page.</div>
 
 <h2 id="intro">1. Before you start</h2>
@@ -134,6 +134,7 @@ The TRX (a Yaesu FTX-1 with its SPA-1 amplifier, or depending on the setup an FT
   <li><span class="k">Déconnexion</span> (log out, top right) ends the session and forgets the browser: do this on a PC that is not yours.</li>
 </ol>
 <ul>
+  <li><b>Who can log in</b> (0.44.49): any radio amateur in the world, with <b>their callsign</b> as login (ON4ABC, F4ABC, DL1ABC, K1ABC…), and Belgian listeners (ONL…). No free-form logins: BONJOUR, ADMIN, ROOT… are refused. Accounts are still created by a club administrator.</li>
   <li><b>Listener</b> callsigns (ONL…) can see and hear everything, but cannot transmit or change the power.</li>
   <li>After <b>15 minutes without any action</b>, you are logged out. A warning appears one minute before, with a <span class="k">Rester connecté</span> (stay logged in) button. This never happens during a transmission.</li>
   <li>The <span class="k">HELP</span> button at the top right opens this manual in a new tab.</li>
@@ -1551,5 +1552,7 @@ The club PC's browser, which keeps the station token, also logs back in by itsel
 <footer>Remote Station UBA-LGE — ON5VL / OR0L. Decoders: WSJT-X 3 (GPL v3: FT8, FT4, FT2, WSPR, JT65, JTTY; JTDX callsign database), ft8_lib (MIT, fallback and transmit); DXCC countries: cty.dat (AD1C); see TIERS.md.
 <a href="/aide">Version française</a></footer>
 </div>
+<script src="/js/i18n-ui.js"></script>
+<script src="/js/manual-labels.js"></script>
 </body>
 </html>

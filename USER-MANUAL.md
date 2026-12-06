@@ -55,7 +55,7 @@
 - [19. Installing Remote Station (Windows or Linux)](#installer)
 
 > [!NOTE]
-> The dashboard runs in **Google Chrome** or **Microsoft Edge**, on a PC, Mac, tablet or phone. It is designed for a **1920 × 1080** screen or larger; on a smaller screen, the panels stack one below the other. The interface is in French: button and field names are quoted below as they appear on screen, with an English translation. After a server update, press `Ctrl` + `F5` to reload the page.
+> The dashboard runs in **Google Chrome** or **Microsoft Edge**, on a PC, Mac, tablet or phone. It is designed for a **1920 × 1080** screen or larger; on a smaller screen, the panels stack one below the other. Button and field names are quoted as they appear in the interface, in the language chosen with the 🌐 button. After a server update, press `Ctrl` + `F5` to reload the page.
 
 <a id="intro"></a>
 ## 1. Before you start
@@ -120,6 +120,7 @@ Words that come up often in this manual and on the screen.
 3. The browser stays logged in for **7 days**: when you reload the page, you go straight back to the dashboard.
 4. `Déconnexion` (log out, top right) ends the session and forgets the browser: do this on a PC that is not yours.
 
+- **Who can log in** (0.44.49): any radio amateur in the world, with **their callsign** as login (ON4ABC, F4ABC, DL1ABC, K1ABC…), and Belgian listeners (ONL…). No free-form logins: BONJOUR, ADMIN, ROOT… are refused. Accounts are still created by a club administrator.
 - **Listener** callsigns (ONL…) can see and hear everything, but cannot transmit or change the power.
 - After **15 minutes without any action**, you are logged out. A warning appears one minute before, with a `Rester connecté` (stay logged in) button. This never happens during a transmission.
 - The `HELP` button at the top right opens this manual in a new tab.

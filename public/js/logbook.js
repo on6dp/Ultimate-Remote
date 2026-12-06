@@ -1085,7 +1085,7 @@
       const h = d.querySelector('#lgNetHelp');
       h.hidden = t !== 'help';
       if (t === 'help' && !h.dataset.ok) {
-        fetch('/aide.html', { cache: 'no-cache' }).then((r) => r.text()).then((html) => {
+        fetch(helpUrl(), { cache: 'no-cache' }).then((r) => r.text()).then((html) => {
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const h3 = doc.getElementById('l-net');
           if (!h3) throw new Error('section absente');
@@ -1291,13 +1291,15 @@
     const h = d.querySelector('[data-p="' + t + '"][data-help]');
     if (h) loadHelp(h, h.dataset.help);
   }
+  // Manuel dans la langue de l'interface (mêmes identifiants de sections dans toutes les langues)
+  function helpUrl() { const l = (window.RSI18N && window.RSI18N.lang && window.RSI18N.lang()) || 'fr'; return l === 'fr' ? '/aide.html' : l === 'en' ? '/help.html' : '/help-' + l + '.html'; }
   // Onglet HELP des fenêtres du carnet : la section du manuel (/aide.html) dont l'identifiant est donné, jusqu'au titre
   // suivant de même niveau (ou plus haut)
   const helpTab = (id) => '<div data-p="help" class="lg-pp lg-nethelp" data-help="' + id + '" hidden><p>Chargement de l’aide…</p></div>';
   function loadHelp(el, id) {
     if (el.dataset.ok) return;
     el.dataset.ok = '1';
-    fetch('/aide.html', { cache: 'no-cache' }).then((r) => r.text()).then((html) => {
+    fetch(helpUrl(), { cache: 'no-cache' }).then((r) => r.text()).then((html) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const h = doc.getElementById(id);
       if (!h) throw new Error('section absente');

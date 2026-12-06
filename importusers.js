@@ -17,7 +17,7 @@ const auth = require('./lib/auth');
 const cfgPath = process.env.RS_CONFIG || path.join(__dirname, 'config.json');
 const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
 const USERS = path.resolve(__dirname, cfg.usersFile || 'users.json');
-const PREFIXES = cfg.allowedPrefixes || auth.BE_PREFIXES;
+const PREFIXES = Array.isArray(cfg.onlyPrefixes) ? cfg.onlyPrefixes : []; // vide : tout indicatif radioamateur
 const POWER_RULES = cfg.powerRules || [{ prefix: 'ON2', maxWatts: 100 }, { prefix: 'ON3', maxWatts: 25 }];
 const DEFAULT_W = cfg.defaultMaxWatts || 1500;
 
@@ -49,7 +49,7 @@ function randomPassword() {
     const call = auth.normCall(line.split(/[;,\t ]/)[0]);
     if (!call || call === 'CALL' || call === 'INDICATIF' || seen.has(call)) continue;
     seen.add(call);
-    if (!auth.validCall(call, PREFIXES)) { invalid.push(call); continue; }
+    if (!auth.validCall(call, PREFIXES, cfg.allowedCalls)) { invalid.push(call); continue; }
     if (users[call] && !reset) { skipped.push(call); continue; }
     const pass = randomPassword();
     const rxOnly = auth.isRxOnly(call, cfg.rxOnlyPrefixes);
