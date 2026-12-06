@@ -588,6 +588,7 @@ function relayAudio(buf) {
     if (!pcm) return;
     const forListen = listeners() ? Float32Array.from(pcm) : null;
     if (fdv.rx && !right) fdv.rx.feed(Float32Array.from(pcm)); // FreeDV : récepteur principal (voie gauche)
+    if (fdata.rx && !right) fdataFeed(pcm); // FreeDATA : modem OFDM (voie gauche)
     if (digi.worker && digiModes().size) digi.worker.postMessage({ t: 'audio', samples: pcm, at: Date.now(), ch: right ? 1 : 0 }, [pcm.buffer]);
     if (!forListen) { stereo.l = null; return; }
     if (!dualAudio) return sendListen(forListen);
@@ -612,6 +613,188 @@ function relayAudio(buf) {
   for (const c of ops) if (c.listen && c.backlog < 32768) c.send(buf);
 }
 
+// ---------------------------------------------------------------- FreeDATA (messages par modem OFDM, compatible FreeDATA 0.18)
+// Page FreeDATA des modes numériques ouverte (conn.digi === 'FREEDATA') : la BF du TRX passe dans lib/bin/fdatad (modes
+// DATAC13 / DATAC14 / DATAC4 et niveaux de vitesse ARQ), les trames vont au protocole (lib/freedata.js : CQ, QRV, PING,
+// balise, sessions ARQ et messages). Émissions : signal fait ici, joué par la page Station (« audioprep », comme le RTTY),
+// seulement si celui qui a la main a la page FreeDATA ouverte. Messages gardés dans freedata/messages.json (jamais publié).
+const FD = require('./lib/freedata.js');
+const FDM = require('./lib/freedata-modem.js');
+const FD_DIR = path.join(ROOT, 'freedata');
+const FD_FILE = path.join(FD_DIR, 'messages.json');
+const fdata = { fd: null, rx: null, tx: null, holdUntil: 0, busy: false, arq: null, cfg: { ssid: 0, auto: true, respondCq: true, beacon: 0, away: false, maxBw: 2438 } };
+const fdataConns = () => Array.from(ops).filter((c) => c.digi === 'FREEDATA');
+const fdataCtl = () => (controller && controller.digi === 'FREEDATA' ? controller : null);
+function fdataLoad() {
+  try { const o = JSON.parse(fs.readFileSync(FD_FILE, 'utf8')); if (o && typeof o === 'object') { if (o.cfg) Object.assign(fdata.cfg, o.cfg); return Array.isArray(o.messages) ? o.messages : []; } } catch (e) { /* pas encore de fichier */ }
+  return [];
+}
+let fdSaveT = null;
+function fdataSave() {
+  clearTimeout(fdSaveT);
+  fdSaveT = setTimeout(() => {
+    if (!fdata.fd) return;
+    try {
+      fs.mkdirSync(FD_DIR, { recursive: true });
+      const msgs = fdata.fd.messages.slice(-500);
+      fdata.fd.messages = msgs;
+      fs.writeFileSync(FD_FILE + '.tmp', JSON.stringify({ cfg: fdata.cfg, messages: msgs }));
+      fs.renameSync(FD_FILE + '.tmp', FD_FILE);
+    } catch (e) { console.error('FreeDATA : messages non enregistrés (' + e.message + ')'); }
+  }, 500);
+}
+const fdIdent = () => ({ call: String(txCall() || 'NOCALL').toUpperCase().split('/')[0], grid: String(cfg.stationGrid || 'JO20RP').toUpperCase() });
+/** Raison pour laquelle FreeDATA ne peut pas émettre maintenant (null : possible) */
+function fdataTxBlock() {
+  const c = fdataCtl();
+  if (!c) return 'personne n’a la main avec la page FreeDATA ouverte';
+  if (!station || station.caps.indexOf('audiotx') < 0) return 'page Station trop ancienne (rechargez-la)';
+  if (ptt.active && !(ptt.digi && ftxPend && ftxPend.kind === 'fdata')) return 'émission en cours';
+  if (seq && seq.on) return 'émission automatique FT en cours';
+  const why = txBlockReason(c);
+  if (why) return why;
+  const md = (radio.txVfo === 1 ? radio.modeB : radio.mode) || '';
+  if (!digiModeOk(md)) return 'VFO d’émission en ' + (md || '?') + ' : mettez-le en ' + digiModeName();
+  return null;
+}
+function fdataStart() {
+  if (fdata.fd) return;
+  const id = fdIdent();
+  fdata.fd = new FD.FreeData({
+    call: id.call, ssid: fdata.cfg.ssid, grid: id.grid, maxBw: fdata.cfg.maxBw, respondCq: fdata.cfg.respondCq, messages: fdataLoad(),
+    tx: fdataTx, canTx: fdataTxBlock, autoOk: () => fdata.cfg.auto && !fdataTxBlock(),
+    latency: () => Math.max(0.2, Math.min(2, ((digi.latency || 300) / 1000)))
+  });
+  fdata.fd.maxBw = fdata.cfg.maxBw;
+  fdata.fd.respondCq = fdata.cfg.respondCq;
+  const out = (o) => { const s = JSON.stringify(o); for (const c of fdataConns()) c.send(s); };
+  fdata.fd.on('heard', (h) => out({ t: 'fd_heard', h }));
+  fdata.fd.on('activity', (a) => out({ t: 'fd_act', a }));
+  fdata.fd.on('message', (m) => { out({ t: 'fd_msg', m: fdMsgPublic(m) }); fdataSave(); if (m.dir === 'rx' && m.status === 'received') journal('freedata_rx', { from: m.origin, bytes: (m.body || '').length }); });
+  fdata.fd.on('arq', (s) => { fdata.arq = s; out({ t: 'fd_arq', s }); });
+  fdata.fd.on('pingack', (p) => out({ t: 'fd_pingack', p }));
+  fdata.fd.on('log', (msg) => { out({ t: 'fd_log', msg }); });
+}
+const fdMsgPublic = (m) => Object.assign({}, m, { attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: Math.floor(String(a.data || '').length * 3 / 4) })) });
+function fdataUpdate() {
+  const want = fdataConns().length > 0;
+  if (want) {
+    fdataStart();
+    const id = fdIdent();
+    if (id.call !== fdata.fd.call || fdata.cfg.ssid !== fdata.fd.ssid || id.grid.slice(0, 6) !== fdata.fd.grid.slice(0, id.grid.length)) fdata.fd.setIdentity(id.call, fdata.cfg.ssid, id.grid);
+    if (!fdata.rx && FDM.available()) {
+      fdata.rx = new FDM.FdRx((f) => { if (fdata.fd) fdata.fd.onFrame(f); }, (on) => {
+        fdata.busy = on;
+        if (fdata.fd) fdata.fd.setBusy(on);
+        for (const c of fdataConns()) send(c, { t: 'fd_busy', on });
+      }, (msg) => console.error(msg));
+      if (!fdata.rx.start()) fdata.rx = null;
+    }
+  } else if (fdata.rx) { fdata.rx.stop(); fdata.rx = null; }
+}
+setInterval(() => {
+  if (fdata.rx || fdataConns().length) fdataUpdate();
+  // Balise automatique (toutes les N minutes) : main prise sur la page FreeDATA, rien en cours
+  const f = fdata.fd, B = fdata.cfg.beacon;
+  if (f && B > 0 && fdata.cfg.auto && !fdataTxBlock() && !f.arqRunning() && !f.channelBusy() && Date.now() - (fdata.beaconAt || 0) > B * 60000) {
+    fdata.beaconAt = Date.now();
+    f.beacon(fdata.cfg.away).catch(() => {});
+  }
+}, 5000).unref();
+/** BF du TRX (12 kHz) : au modem, sauf pendant notre émission (et le temps que la BF du club rattrape la fin) */
+function fdataFeed(pcm) {
+  if (!fdata.rx) return;
+  if (ptt.active && ptt.digi && ftxPend && ftxPend.kind === 'fdata') return;
+  if (Date.now() < fdata.holdUntil) return;
+  fdata.rx.feed(Float32Array.from(pcm));
+}
+/** Émission FreeDATA : signal fait ici, joué par la page Station ; résolue à la fin de l'émission */
+function fdataTx(mode, frames) {
+  return new Promise((resolve, reject) => {
+    const why = fdataTxBlock();
+    if (why) return reject(new Error(why));
+    if (!fdata.tx) fdata.tx = new FDM.FdTx();
+    fdata.tx.audio12(mode, frames).then((f12) => {
+      const why2 = fdataTxBlock();
+      if (why2) return reject(new Error(why2));
+      if (ftxPend) return reject(new Error('émission déjà prévue'));
+      const pcm = new Int16Array(f12.length);
+      for (let i = 0; i < f12.length; i++) pcm[i] = Math.round(Math.max(-1, Math.min(1, f12[i])) * 32767);
+      const seconds = pcm.length / AUDIO_RATE;
+      const conn = fdataCtl();
+      const label = (FD.FT_NAME[mode === FD.SIG_ACK ? FD.FT.ARQ_BURST_ACK : frames[0][0]] || 'FreeDATA') + ' (' + mode + ')';
+      const p = { id: ++ftxSeq, conn, mode: 'FREEDATA', text: label, f0: 1500, at: 0, parity: 0, state: 'wait', ready: false, seconds, sent: label, timer: null, ntx: 0, kind: 'fdata', maxS: Math.ceil(seconds) + 3,
+        onEnd: () => { fdata.holdUntil = Date.now() + Math.min(2000, (digi.latency || 300) + 350); if (fdata.rx) setTimeout(() => fdata.rx && fdata.rx.reset(), Math.min(2000, (digi.latency || 300) + 300)); resolve(); },
+        onFail: (r) => reject(new Error(r || 'émission annulée')) };
+      ftxPend = p;
+      toStation({ t: 'cmd', op: 'audioprep', id: p.id, mode: 'FREEDATA', rate: AUDIO_RATE, data: Buffer.from(pcm.buffer).toString('base64') });
+      p.timer = setTimeout(() => { if (ftxPend === p && !p.ready) ftxCancel('la page Station n’a pas reçu le signal FreeDATA à temps', true); }, 8000);
+      broadcast();
+    }, reject);
+  });
+}
+function fdataCmd(conn, m) {
+  const err = (msg) => send(conn, { t: 'notice', level: 'error', msg });
+  const op = String(m.op || '');
+  if (op === 'hello') {
+    fdataUpdate();
+    const f = fdata.fd;
+    if (!f) return;
+    return send(conn, { t: 'fd_hello', me: f.full, grid: f.grid, cfg: fdata.cfg, ok: FDM.available(), heard: Array.from(f.heard.values()).slice(-100), act: f.activity.slice(0, 120),
+      msgs: f.messages.slice(-300).map(fdMsgPublic), arq: fdata.arq, busy: fdata.busy });
+  }
+  if (op === 'read') { const f = fdata.fd; if (!f) return; let ch = false; for (const x of f.messages) if (x.dir === 'rx' && !x.read && FD.fullCall(x.origin).split('-')[0] === String(m.call || '').toUpperCase().split('-')[0]) { x.read = true; ch = true; } if (ch) fdataSave(); return; }
+  if (op === 'att') {
+    // Pièce jointe d'un message reçu : envoyée à celui qui la demande (base64)
+    const f = fdata.fd; if (!f) return;
+    const x = f.messages.find((y) => y.id === String(m.id || ''));
+    const a = x && x.attachments && x.attachments[Number(m.i)];
+    if (a) send(conn, { t: 'fd_att', id: x.id, i: Number(m.i), name: a.name, type: a.type, data: a.data });
+    return;
+  }
+  // Tout le reste agit sur la station : celui qui a la main
+  if (controller !== conn) return err('FreeDATA : prenez d’abord la main');
+  lastCtrlActivity = Date.now();
+  fdataStart();
+  const f = fdata.fd;
+  const call = String(m.call || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
+  const okCall = /^[A-Z0-9]{3,7}(-\d{1,2})?$/.test(call);
+  if (op === 'cfg') {
+    if (m.ssid != null) { const v = Math.round(Number(m.ssid)); if (v >= 0 && v <= 15) fdata.cfg.ssid = v; }
+    if (typeof m.auto === 'boolean') fdata.cfg.auto = m.auto;
+    if (typeof m.respondCq === 'boolean') { fdata.cfg.respondCq = m.respondCq; f.respondCq = m.respondCq; }
+    if (typeof m.away === 'boolean') fdata.cfg.away = m.away;
+    if (m.beacon != null) { const v = Math.round(Number(m.beacon)); if ([0, 5, 10, 15, 30, 60].indexOf(v) >= 0) fdata.cfg.beacon = v; }
+    if (m.maxBw != null) { const v = Number(m.maxBw); if ([250, 500, 1700, 2438].indexOf(v) >= 0) { fdata.cfg.maxBw = v; f.maxBw = v; } }
+    fdataUpdate();
+    fdataSave();
+    const s = JSON.stringify({ t: 'fd_cfg', cfg: fdata.cfg, me: f.full });
+    for (const c of fdataConns()) c.send(s);
+    return;
+  }
+  const why = fdataTxBlock();
+  if (op === 'stop') { f.stopArq(); if (ftxPend && ftxPend.kind === 'fdata') ftxCancel('arrêt demandé', true); return; }
+  if (op === 'msg') {
+    if (!okCall) return err('FreeDATA : indicatif du destinataire invalide');
+    const body = String(m.body || '').replace(/\r/g, '').slice(0, 4000);
+    if (!body.trim()) return err('FreeDATA : message vide');
+    f.queueMessage(call, body);
+    journal('freedata_msg', { by: conn.user.call, to: call, chars: body.length });
+    if (why) send(conn, { t: 'notice', level: 'warn', msg: 'FreeDATA : message en file, il partira dès que possible (' + why + ')' });
+    return;
+  }
+  if (op === 'resend') { f.resend(String(m.id || '')); return; }
+  if (op === 'del') {
+    const i = f.messages.findIndex((x) => x.id === String(m.id || ''));
+    if (i >= 0 && f.messages[i].status !== 'transmitting') { f.messages.splice(i, 1); fdataSave(); for (const c of fdataConns()) send(c, { t: 'fd_del', id: String(m.id) }); }
+    return;
+  }
+  if (why) return err('FreeDATA : émission refusée — ' + why);
+  if (op === 'cq') return f.cq().catch((e) => err('FreeDATA : ' + e.message));
+  if (op === 'beacon') { fdata.beaconAt = Date.now(); return f.beacon(fdata.cfg.away).catch((e) => err('FreeDATA : ' + e.message)); }
+  if (op === 'ping') { if (!okCall) return err('FreeDATA : indicatif invalide'); return f.ping(call).catch((e) => err('FreeDATA : ' + e.message)); }
+}
+
 // ---------------------------------------------------------------- modes numériques (FT8 / FT4)
 // Le décodage tourne dans un Worker (lib/digi-worker.js) dès qu'un membre ouvre la fenêtre FT8/FT4.
 const digi = { worker: null, hist: { FT8: [], FT4: [], FT2: [], MSK144: [], WSPR: [], JT65: [] }, histB: { FT8: [], FT4: [], FT2: [], WSPR: [], JT65: [] }, latency: null, ms: 0, last: 0, dial: 0, jtty: new Map(), jttyB: new Map() };
@@ -623,7 +806,7 @@ function ftDualOk() { return !!(station && station.rig && station.rig.DUAL_AUDIO
 function ftTxBOk() { return ftDualOk() && !!station.rig.DUAL_TX; }
 /** Ce membre veut aussi les décodages du récepteur SUB (page des modes numériques de la face avant FTDX101) */
 const ftDualConn = (c) => !!(c.ftDual && FT_DUAL_MODES.indexOf(c.digi) >= 0);
-const DIGI_MODES = ['FT8', 'FT4', 'FT2', 'MSK144', 'RTTY', 'WSPR', 'JT65', 'JTTY', 'CW', 'SSTV'];
+const DIGI_MODES = ['FT8', 'FT4', 'FT2', 'MSK144', 'RTTY', 'WSPR', 'JT65', 'JTTY', 'CW', 'SSTV', 'FREEDATA'];
 // MSK144 (météores) : période T/R de la station, commune à tous (décodeur et émission). 0 = automatique : 15 s sur 6 m et
 // 4 m, 30 s sur 2 m et au-dessus (habitudes de la Région 1) ; 15 ou 30 = imposée par celui qui a la main
 let mskPerSet = 0;
@@ -698,6 +881,7 @@ function startDigi() {
 }
 function updateDigi() {
   const modes = digiModes();
+  fdataUpdate(); // page FreeDATA ouverte ou fermée : modem OFDM lancé ou arrêté
   if (modes.size) startDigi();
   if (digi.worker) {
     digi.worker.postMessage({ t: 'modes', modes: Array.from(modes), mskP: mskPeriod() });
@@ -2544,7 +2728,7 @@ function inTxRange(hz) {
 const STATS = require('./lib/stats.js');
 const BANDPLAN = require('./public/js/bandplan.js');
 const usage = { txS: 0, last: 0 };
-const VIEW_MODE = { rtty: 'RTTY', jtty: 'JTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', sstv: 'SSTV', cw: 'CW' };
+const VIEW_MODE = { rtty: 'RTTY', jtty: 'JTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', sstv: 'SSTV', cw: 'CW', fdata: 'FREEDATA' };
 function usageDigi() {
   const v = ctlView && controller && ctlView.conn === controller ? ctlView : null;
   if (!v) return '';
@@ -2894,6 +3078,7 @@ function stopPtt(reason) {
   if (ptt.digi && ftxPend && ftxPend.id === ptt.digi.id) { clearTimeout(ftxPend.timer); sentP = ftxPend; ftxPend = null; }
   if (ptt.digi && !digiEnd && !sw && seq && seq.on) { seq.on = false; setTimeout(updateDigi, 0); }
   if (digiEnd && sentP) setTimeout(() => seqAfterTx(sentP), 0);
+  if (sentP && sentP.onEnd) setTimeout(() => sentP.onEnd(reason), 0); // FreeDATA : fin de l'émission (le protocole attend la réponse)
   const wasVoice = !!ptt.voice;
   const voiceFrames = ptt.voiceFrames || 0;
   if (ptt.fdv) ptt.fdv.kill();
@@ -3200,6 +3385,7 @@ function ftxCancel(reason, quiet) {
   clearTimeout(p.timer);
   clearTimeout(p.holdT);
   ftxPend = null;
+  if (p.onFail) { const keyed = ptt.active && ptt.digi && ptt.digi.id === p.id; setTimeout(() => (keyed && p.onEnd ? p.onEnd(reason) : p.onFail(reason)), 0); }
   if (!quiet && seq && seq.on && seq.conn === p.conn) { seq.on = false; updateDigi(); }
   if (ptt.active && ptt.digi && ptt.digi.id === p.id) stopPtt(reason);
   else if (!quiet) send(p.conn, { t: 'notice', level: 'warn', msg: 'Émission ' + p.mode + ' annulée : ' + reason });
@@ -4227,7 +4413,9 @@ function ftxKey(p) {
     while (ftTxSlots.length > 30) ftTxSlots.shift();
   }
   ptt = { active: true, conn: p.conn, since: now, lastBeat: now, digi: { id: p.id, mode: p.mode, maxS: p.maxS || 0, at: p.at } };
-  lastCtrlActivity = now;
+  // Réponses automatiques FreeDATA (accusés, QRV, PING_ACK) : ne comptent pas comme présence de l'opérateur (main
+  // libérée quand même après le temps d'inactivité : pas de station qui émet seule indéfiniment)
+  if (p.kind !== 'fdata') lastCtrlActivity = now;
   const tv = txSide();
   ptt.rx = radio.vfoSel === 1 ? 1 : 0;
   toStation({ t: 'cmd', op: 'ptt', on: true, by: p.conn.user.call, txVfo: rig().VIRTUAL_SPLIT && radio.hwSplit !== 1 ? tv : undefined, digi: { id: p.id, at: p.at } });
@@ -4595,6 +4783,10 @@ function onOperator(conn, m) {
       if (mode === 'SSTV' && (changed || m.hist)) { send(conn, { t: 'sstv_list', items: sstvStore.list() }); send(conn, { t: 'sstv_opt', auto: sstvAuto }); }
       return;
     }
+
+    case 'fd':
+      // Page FreeDATA : CQ, PING, balise, messages, réglages (émission : celui qui a la main)
+      return fdataCmd(conn, m);
 
     case 'sstv_ctl': {
       // Synchro SSTV : le décodeur est commun à tous les membres, seul celui qui a la main (ou un administrateur) le règle
@@ -5304,7 +5496,7 @@ function onOperator(conn, m) {
     case 'view': {
       // Onglet des modes numériques affiché par celui qui a la main : les autres peuvent le suivre (formation à distance)
       if (controller !== conn) return;
-      const TABS_OK = ['events', 'ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'sync', 'log'];
+      const TABS_OK = ['events', 'ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'fdata', 'sync', 'log'];
       const tab = TABS_OK.indexOf(m.tab) >= 0 ? m.tab : null;
       const mode = ['FT8', 'FT4', 'FT2', 'MSK144', 'JT65'].indexOf(m.mode) >= 0 ? m.mode : null;
       if (!tab) return;
@@ -5749,6 +5941,14 @@ function onStation(conn, m) {
     if (!p || p.id !== m.id) return;
     if (!m.ok) return ftxCancel(String(m.err || 'message refusé par la page Station').slice(0, 160));
     p.ready = true;
+    if (p.kind === 'fdata') {
+      // FreeDATA : départ aussitôt (la station d'en face attend notre réponse 3,5 à 4,5 s seulement)
+      clearTimeout(p.timer);
+      p.seconds = Number(m.seconds) || p.seconds;
+      p.at = Date.now() + keyLead() + 60;
+      ftxKey(p);
+      return;
+    }
     if (p.kind === 'audio') {
       // RTTY / JTTY : départ 0,6 s après la réception du signal par la page Station
       clearTimeout(p.timer);

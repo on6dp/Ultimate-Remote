@@ -4204,3 +4204,64 @@ select#dgMskPer { width: auto; min-width: 0; }
 /* Bande émise (1000 à 2000 Hz) : voile léger, bords marqués, pour garder la cascade lisible */
 .msk-pane .dg-mk-tx { background: rgba(255, 32, 32, .045); border-right: 2px solid rgba(255, 90, 74, .7); }
 .msk-pane .dg-mk-rx { border-right: 2px solid rgba(78, 211, 123, .8); }
+/* ---------- FreeDATA (onglet fdata de la page des modes numériques) ---------- */
+.fdp .fd-bar { column-gap: 12px; }
+.fdp .fd-bar .dg-chk { display: inline-flex; align-items: center; gap: 5px; }
+.fdp .fd-bar .dg-f { color: #ffe600; font-weight: 800; font-size: 13px; }
+.fd-me { padding: 2px 9px; border-radius: 6px; border: 1px solid #2f6db3; background: #0d2c52; color: #fff; font: 800 13px/1.4 inherit; letter-spacing: .5px; }
+.fd-btn { font-weight: 800; border-radius: 8px; min-width: 64px; }
+.fd-busy { padding: 3px 10px; border-radius: 8px; border: 1px solid #2c6b45; background: #0f2a1b; color: #7CF29F; font: 800 11px/1.3 inherit; letter-spacing: .6px; }
+.fd-busy.on { border-color: #e0a800; background: #3b2c00; color: #ffd84d; box-shadow: 0 0 6px rgba(255, 200, 0, .45); }
+.fdp select, .fdp input[type="text"], .fdp textarea { border-radius: 8px; font-weight: 700; }
+.fd-arq { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; padding: 6px 12px; border-radius: 10px; border: 1px solid #2f6db3; background: #0b223f; color: #e8f1ff; font: 700 12px/1.3 inherit; }
+.fd-arq[hidden] { display: none; }
+.fd-arq.ok { border-color: #2c9a5a; background: #0f2f1d; }
+.fd-arq.bad { border-color: #b8322b; background: #3a1311; }
+.fd-arqd { color: #ffe600; font-weight: 800; white-space: nowrap; }
+.fd-bar2 { flex: 1; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .12); overflow: hidden; min-width: 80px; }
+.fd-bar2 i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #2f8cff, #44d17a); transition: width .4s; }
+.dg-cols.fd-cols { grid-template-columns: minmax(250px, var(--dg-left, 1fr)) 10px minmax(320px, 1.5fr) minmax(230px, 1fr); gap: 0 8px; }
+@media (max-width: 1100px) { .dg-cols.fd-cols { grid-template-columns: 1fr; gap: 8px; } .fd-cols .dg-vsplit { display: none; } }
+.fd-th, .fd-hrow { display: grid; grid-template-columns: 58px minmax(70px, 1.2fr) 60px 46px 32px minmax(60px, 1fr); gap: 6px; padding: 3px 8px; font-size: 12px; align-items: center; }
+.fd-th { color: var(--v2-text-dim); font-size: 9px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; border-bottom: 1px solid var(--v2-border-dark); padding-block: 4px; }
+.fd-hrow { cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.fd-hrow:hover { background: rgba(47, 140, 255, .14); }
+.fd-hrow b { color: #fff; font-weight: 800; }
+.fd-hrow span:nth-child(4), .fd-hrow span:nth-child(5), .fd-th span:nth-child(4), .fd-th span:nth-child(5) { text-align: right; }
+.fd-ty { color: #9cc3ff; font-size: 10px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-away { font-style: normal; font-size: 9px; padding: 0 5px; border-radius: 5px; background: #4a3b00; color: #ffd84d; }
+.fd-arow { display: grid; grid-template-columns: 58px 14px minmax(80px, 1.3fr) minmax(60px, 1fr) 44px 64px; gap: 5px; padding: 2px 8px; font-size: 11px; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, .04); }
+.fd-arow.tx b { color: #ff7a6a; } .fd-arow.rx b { color: #7CF29F; }
+.fd-arow span:nth-child(5) { text-align: right; }
+.fd-md { color: var(--v2-text-dim); font-size: 10px; }
+.fd-empty { margin: 14px; color: var(--v2-text-dim); font-style: italic; font-size: 12px; }
+.fd-to { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; }
+.fd-to .dg-f { color: #ffe600; font-weight: 800; font-size: 12px; }
+.fd-to input { width: 110px; height: 24px; padding: 0 8px; text-transform: uppercase; border: 1px solid #3b6aa3; background: #0b1f38; color: #fff; }
+.fd-to select { height: 24px; max-width: 170px; }
+.fd-chat { padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.fd-msg { max-width: 88%; border-radius: 10px; padding: 6px 10px; border: 1px solid #2f6db3; background: #0d2c52; }
+.fd-msg.tx { align-self: flex-end; border-color: #6b4fb0; background: #241a45; }
+.fd-msg.rx { align-self: flex-start; }
+.fd-msg.new { box-shadow: 0 0 0 2px #ffe600; }
+.fd-mh { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--v2-text-dim); }
+.fd-mh b { color: #fff; font-size: 12px; font-weight: 800; }
+.fd-st { font-style: normal; font-weight: 800; font-size: 10px; padding: 0 6px; border-radius: 6px; background: #31455f; color: #dfe9f7; }
+.fd-st.transmitted, .fd-st.received { background: #1f6b3d; color: #e9ffef; }
+.fd-st.failed { background: #8c2620; color: #fff; }
+.fd-st.transmitting { background: #b06a00; color: #fff; }
+.fd-mb { margin-top: 4px; white-space: pre-wrap; word-break: break-word; font-size: 13px; font-weight: 600; color: #f1f6ff; }
+.fd-ma { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 6px; }
+.fd-compose { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--v2-border-dark); }
+.fd-compose textarea { flex: 1; resize: vertical; min-height: 38px; padding: 6px 10px; border: 1px solid #3b6aa3; background: #0b1f38; color: #fff; font: 600 13px/1.35 inherit; }
+.fd-compose .btn { align-self: stretch; font-weight: 800; border-radius: 8px; }
+/* Fenêtre séparée : les listes descendent jusqu'en bas de la fenêtre */
+body.digi-popup #centerPanel:has(.ctab-pane.fdp:not([hidden])) { height: calc(var(--vhz, 100vh) - 20px); display: flex; flex-direction: column; }
+body.digi-popup.dg-hd #centerPanel:has(.ctab-pane.fdp:not([hidden])) { height: calc(var(--vhz, 100vh) - 20px - var(--dg-hd)); }
+body.digi-popup .ctab-pane.fdp:not([hidden]) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+body.digi-popup .fdp > :not(.dg-cols) { flex-shrink: 0; }
+body.digi-popup .fdp .dg-cols { flex: 1 1 0; min-height: 220px; }
+.fdp .dg-list { flex: 1 1 0; min-height: 0; overflow-y: auto; max-height: none; }
+.fdp .fd-bar select { width: auto; min-width: 0; }
+/* Cascade FreeDATA : bande occupée montrée seulement par les drapeaux de l'échelle (pas de voile sur la cascade) */
+.fdp .dg-mk-rx, .fdp .dg-mk-tx { display: none !important; }

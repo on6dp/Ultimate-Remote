@@ -51,6 +51,7 @@
   <a href="#synchro">12.8 Synchro</a>
   <a href="#qo100">12.9 QO-100</a>
   <a href="#freedv">12.10 FreeDV</a>
+  <a href="#freedata">12.11 FreeDATA</a>
   <a href="#messages">13. Correspondant, macros et balises</a>
   <a href="#logs">14. Logbooks (carnet de trafic)</a>
   <a href="#l-fiche">14.1 Enregistrer un QSO</a>
@@ -986,6 +987,18 @@ Exemple : FT8 sur <b>432,540 MHz</b> avec le convertisseur 70 cm du club. Seules
   <li><b>Réglages du TRX</b> : USB, filtre d'au moins 2,7 kHz, <b>compresseur (PROC) coupé</b>, niveau sans ALC, puissance réduite (FreeDV émet en continu pendant le PTT, comme le FT8).</li>
 </ul>
 
+<h3 id="freedata">12.11 FreeDATA (messages par modem OFDM)</h3>
+<p><b>Échanger des messages avec les stations FreeDATA</b> (0.44.48). Onglet <b>FreeDATA</b> (dashboard et ligne MODES de la face avant) : la page des modes numériques s’ouvre sur ce mode, le TRX passe en DATA-U / USB-D. Le modem est celui de FreeDATA (logiciel libre de DJ2LS et de son équipe) : les modes de données <b>OFDM de codec2</b> (DATAC13 pour la signalisation, DATAC14 pour les accusés, DATAC4, OFDM 500, DATAC1 et OFDM 2438 pour les données), avec le même protocole (version 0.18, protocole ARQ 1). Rien n’est à installer au club : le décodage tourne sur le serveur, l’émission passe par la page Station comme le RTTY.</p>
+<ul>
+  <li><b>Mon indicatif</b> : le TX call et le <b>SSID</b> FreeDATA (0 à 15), par exemple ON5VL-0 ; le locator est celui de la station.</li>
+  <li><span class="k">CQ</span> : appel général ; les stations FreeDATA qui l’entendent répondent <b>QRV</b>. <span class="k">BALISE</span> : votre indicatif et votre locator ; <b>Balise auto</b> toutes les 5 à 60 minutes, case <b>Absent</b> pour le drapeau « away from key ».</li>
+  <li><b>Stations entendues</b> : heure, indicatif, locator, distance, SNR et trame (CQ, QRV, BEACON, PING…). Un clic sur une station la met dans le champ <b>À</b> et ouvre sa conversation.</li>
+  <li><b>Messages</b> : indicatif dans <b>À</b>, texte, <span class="k">ENVOYER</span> (ou Ctrl + Entrée). Le message part en <b>ARQ</b> : ouverture de session, informations, données en rafales avec accusé de réception et répétitions ; la vitesse (DATAC4 → OFDM 2438) suit le SNR mesuré par la station qui reçoit, plafonnée par <b>Bande max</b>. Le bandeau ARQ montre l’avancement (octets, mode, bit/s). États : EN FILE, ÉMISSION, ENVOYÉ ✓, ÉCHEC (<span class="k">↻ Renvoyer</span> ; il repart aussi tout seul quand la station est réentendue). Les messages reçus s’affichent avec leurs pièces jointes (📎, téléchargement). Liste <b>Conversation</b> : un correspondant, ou toutes.</li>
+  <li><span class="k">PING</span> : la station répond <b>PING_ACK</b> avec le SNR auquel elle vous reçoit.</li>
+  <li><b>Réponses auto</b> : les accusés ARQ (messages reçus), PING_ACK et QRV (<b>Répondre aux CQ</b>) partent seuls, <b>seulement si celui qui a la main a la page FreeDATA ouverte</b> ; sinon la station écoute (stations entendues, activité) sans émettre. Elles ne retiennent pas la main : sans action de l’opérateur, elle est libérée après le temps habituel. <span class="k">■ Arrêter</span> : fin de la session ARQ en cours.</li>
+  <li>La réponse doit arriver chez l’autre station en 3,5 à 4,5 s : une liaison internet lente vers le club (BF très en retard) peut faire échouer les sessions ; le voyant <b>SIGNAL FREEDATA</b> s’allume pendant la réception d’un signal codec2.</li>
+  <li>Les messages sont gardés sur le serveur (500 au plus) et vus par tous les membres qui ouvrent la page.</li>
+</ul>
 <h2 id="messages">13. Correspondant, macros et balises</h2>
 <p><b>La ligne Correspondant</b> (sous les onglets des modes numériques)</p>
 <table>

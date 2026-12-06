@@ -37,6 +37,7 @@
    - [12.8 Synchro](#synchro)
    - [12.9 QO-100](#qo100)
    - [12.10 FreeDV](#freedv)
+   - [12.11 FreeDATA](#freedata)
 - [13. Correspondant, macros et balises](#messages)
 - [14. Logbooks (carnet de trafic)](#logs)
    - [14.1 Enregistrer un QSO](#l-fiche)
@@ -1023,6 +1024,20 @@ QO-100 est un satellite géostationnaire qu'on atteint en 2,4 GHz avec un conver
 - **Fréquences** : 3 625, 7 177, 14 236, 18 118, 21 313, 24 933 et 28 330 kHz (USB), en un clic avec la main.
 - **Log** : la fiche du carnet enregistre le mode **FREEDV** (ADIF : MODE DIGITALVOICE, SUBMODE FREEDV) ; LOG FREEDV montre les QSO en FreeDV, EXPORTER en fait un fichier ADIF.
 - **Réglages du TRX** : USB, filtre d'au moins 2,7 kHz, **compresseur (PROC) coupé**, niveau sans ALC, puissance réduite (FreeDV émet en continu pendant le PTT, comme le FT8).
+
+<a id="freedata"></a>
+### 12.11 FreeDATA (messages par modem OFDM)
+
+**Échanger des messages avec les stations FreeDATA** (0.44.48). Onglet **FreeDATA** (dashboard et ligne MODES de la face avant) : la page des modes numériques s’ouvre sur ce mode, le TRX passe en DATA-U / USB-D. Le modem est celui de FreeDATA (logiciel libre de DJ2LS et de son équipe) : les modes de données **OFDM de codec2** (DATAC13 pour la signalisation, DATAC14 pour les accusés, DATAC4, OFDM 500, DATAC1 et OFDM 2438 pour les données), avec le même protocole (version 0.18, protocole ARQ 1). Rien n’est à installer au club : le décodage tourne sur le serveur, l’émission passe par la page Station comme le RTTY.
+
+- **Mon indicatif** : le TX call et le **SSID** FreeDATA (0 à 15), par exemple ON5VL-0 ; le locator est celui de la station.
+- `CQ` : appel général ; les stations FreeDATA qui l’entendent répondent **QRV**. `BALISE` : votre indicatif et votre locator ; **Balise auto** toutes les 5 à 60 minutes, case **Absent** pour le drapeau « away from key ».
+- **Stations entendues** : heure, indicatif, locator, distance, SNR et trame (CQ, QRV, BEACON, PING…). Un clic sur une station la met dans le champ **À** et ouvre sa conversation.
+- **Messages** : indicatif dans **À**, texte, `ENVOYER` (ou Ctrl + Entrée). Le message part en **ARQ** : ouverture de session, informations, données en rafales avec accusé de réception et répétitions ; la vitesse (DATAC4 → OFDM 2438) suit le SNR mesuré par la station qui reçoit, plafonnée par **Bande max**. Le bandeau ARQ montre l’avancement (octets, mode, bit/s). États : EN FILE, ÉMISSION, ENVOYÉ ✓, ÉCHEC (`↻ Renvoyer` ; il repart aussi tout seul quand la station est réentendue). Les messages reçus s’affichent avec leurs pièces jointes (📎, téléchargement). Liste **Conversation** : un correspondant, ou toutes.
+- `PING` : la station répond **PING_ACK** avec le SNR auquel elle vous reçoit.
+- **Réponses auto** : les accusés ARQ (messages reçus), PING_ACK et QRV (**Répondre aux CQ**) partent seuls, **seulement si celui qui a la main a la page FreeDATA ouverte** ; sinon la station écoute (stations entendues, activité) sans émettre. Elles ne retiennent pas la main : sans action de l’opérateur, elle est libérée après le temps habituel. `■ Arrêter` : fin de la session ARQ en cours.
+- La réponse doit arriver chez l’autre station en 3,5 à 4,5 s : une liaison internet lente vers le club (BF très en retard) peut faire échouer les sessions ; le voyant **SIGNAL FREEDATA** s’allume pendant la réception d’un signal codec2.
+- Les messages sont gardés sur le serveur (500 au plus) et vus par tous les membres qui ouvrent la page.
 
 <a id="messages"></a>
 ## 13. Correspondant, macros et balises

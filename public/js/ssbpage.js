@@ -1376,7 +1376,7 @@
   // « Suivre l'opérateur » (formation à distance) : le même que celui du dashboard, de la page TRX DIGI et de la face avant
   const DGS = () => { const out = []; try { const a = hostWin && hostWin.RSDIGI; if (a) out.push(a); const b = hostWin && hostWin.DG && hostWin.DG(); if (b && out.indexOf(b) < 0) out.push(b); } catch (e) {} return out; };
   const following = () => DGS().some((d) => { try { return !!(d.following && d.following()); } catch (e) { return false; } });
-  const TABNAME = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', sync: 'Synchro' };
+  const TABNAME = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', fdata: 'FreeDATA', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', sync: 'Synchro' };
   $('ssFollow').addEventListener('click', () => {
     const on = !following();
     const ds = DGS();

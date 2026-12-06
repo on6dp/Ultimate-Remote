@@ -338,6 +338,8 @@
   const FT_PANE_MODE = { jt65: 'JT65', msk: 'MSK144' };
   const ftPane = (t) => t === 'ftx' || !!FT_PANE_MODE[t];
   let mskSeen = ''; // dernier état MSK144 affiché (réglage / période)
+  // FreeDATA : état reçu du serveur (stations entendues, activité, messages, session ARQ)
+  const FDS = { hello: 0, me: '', grid: '', cfg: { ssid: 0, auto: true, respondCq: true, beacon: 0, away: false, maxBw: 2438 }, ok: true, busy: false, arq: null, arqAt: 0, heard: new Map(), act: [], msgs: new Map(), conv: '' };
   let mode = ftStored();
   let rxF = Number(store.get('rxf', '1500')) || 1500;
   let txF = Number(store.get('txf', '1500')) || 1500; // fréquence audio d'émission (split : différente de RX)
@@ -358,10 +360,10 @@
   // ------------------------------------------------------------------ construction des onglets et des fenêtres
   // Même code pour le centre du dashboard et pour la fenêtre séparée (digi.html, sans l'onglet Activité).
   const TABS = [
-    ['events', 'Modes'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['msk', 'MSK144'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['log', 'Logbooks'], ['sync', 'Synchro']
+    ['events', 'Modes'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['msk', 'MSK144'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['fdata', 'FreeDATA'], ['log', 'Logbooks'], ['sync', 'Synchro']
   ];
-  const MODE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'sync'];
-  const WF_TABS = ['ftx', 'jt65', 'msk', 'rtty', 'wspr', 'jtty', 'cw', 'sstv']; // onglets avec cascade
+  const MODE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'fdata', 'sync'];
+  const WF_TABS = ['ftx', 'jt65', 'msk', 'rtty', 'wspr', 'jtty', 'cw', 'sstv', 'fdata']; // onglets avec cascade
   const SOON = {
   };
   const FTX_PANE = `
@@ -689,6 +691,42 @@
       <div class="dg-list wh-list" id="whList"></div>
       <p class="dg-note wh-src">Données : <a href="https://wspr.live" target="_blank" rel="noopener">wspr.live</a> (base publique des spots de WSPRnet). Carte : <a href="https://www.wsprnet.org/drupal/wsprnet/map" target="_blank" rel="noopener">wsprnet.org</a>. Seules les stations qui envoient leurs décodes à WSPRnet apparaissent.</p>
     </div>`;
+  // FreeDATA (modem OFDM de codec2, protocole de FreeDATA 0.18) : stations entendues, messages, activité ; émission par la
+  // main (CQ, PING, balise, messages en ARQ) ; le serveur répond tout seul (QRV, PING_ACK, accusés ARQ) si « Réponses auto »
+  const FDATA_PANE = `
+    <div class="dg-bar fd-bar">
+      <span class="dg-f">Mon indicatif</span> <b class="fd-me" id="fdMe">—</b>
+      <label class="dg-chk" title="SSID FreeDATA (0 à 15) ajouté au TX call : ON5VL-0, ON5VL-1… Vos correspondants l'utilisent pour vous joindre."><span class="dg-f">SSID</span> <select id="fdSsid"></select></label>
+      <button class="btn fd-btn" type="button" id="fdCq" title="Appel général (trame CQ, DATAC13, ≈ 2,4 s) : les stations FreeDATA qui l'entendent répondent QRV">CQ</button>
+      <button class="btn fd-btn" type="button" id="fdBeacon" title="Balise (indicatif et locator, DATAC13) : les stations FreeDATA vous ajoutent à leurs stations entendues et renvoient leurs messages en attente pour vous">BALISE</button>
+      <label class="dg-chk" title="Balise automatique toutes les N minutes, tant que vous avez la main avec cette page ouverte et que le canal est libre"><span class="dg-f">Balise auto</span> <select id="fdBeaconAuto"><option value="0">non</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+      <label class="dg-chk" title="Drapeau « AWAY FROM KEY » des balises : vous n'êtes pas devant l'écran (les messages sont quand même reçus)"><input type="checkbox" id="fdAway"> <span class="dg-f">Absent</span></label>
+      <label class="dg-chk" title="Réponses automatiques : accusés des sessions ARQ (messages reçus), PING_ACK et QRV. Il faut la main et cette page ouverte ; sinon la station écoute seulement."><input type="checkbox" id="fdAuto" checked> <span class="dg-f">Réponses auto</span></label>
+      <label class="dg-chk" title="Répondre QRV aux CQ entendus (après 0 à 5 s, canal libre), comme FreeDATA"><input type="checkbox" id="fdRespCq" checked> <span class="dg-f">Répondre aux CQ</span></label>
+      <label class="dg-chk" title="Largeur de bande la plus grande proposée en ARQ : 2438 Hz (OFDM 2438, niveau 3), 1700 Hz (DATAC1), 500 Hz (OFDM 500), 250 Hz (DATAC4). La vitesse suit le SNR mesuré par la station qui reçoit."><span class="dg-f">Bande max</span> <select id="fdBw"><option value="2438">2438 Hz</option><option value="1700">1700 Hz</option><option value="500">500 Hz</option><option value="250">250 Hz</option></select></label>
+      <span class="fd-busy" id="fdBusy" title="Signal codec2 (FreeDATA) en cours de réception sur la fréquence">CANAL LIBRE</span>
+      <button class="btn dg-stop" type="button" id="fdStop" title="Arrête la session ARQ en cours (trame ARQ_STOP) et l'émission prévue">■ Arrêter</button>
+      <span class="dg-status" id="fdStatus"></span>
+    </div>
+    <div class="ft-wfrow"><div class="dg-wf-slot" data-slot="fdata"></div></div>
+    <div class="fd-arq" id="fdArq" hidden><b class="fd-arqd" id="fdArqDir"></b> <span id="fdArqTxt"></span><span class="fd-bar2"><i id="fdArqBar"></i></span><span id="fdArqSp"></span></div>
+    <div class="dg-cols fd-cols">
+      <div class="dg-col">
+        <div class="dg-h"><span>Stations entendues</span><button class="dg-mini" type="button" id="fdHeardClr">Effacer</button></div>
+        <div class="fd-th fd-hth"><span>UTC</span><span>Indicatif</span><span>Locator</span><span>km</span><span>dB</span><span>Trame</span></div>
+        <div class="dg-list fd-heard" id="fdHeard"></div>
+      </div>
+      <i class="dg-vsplit" title="Glisser à gauche ou à droite : largeur des listes"></i>
+      <div class="dg-col fd-chatc">
+        <div class="dg-h"><span>Messages</span><span class="fd-to"><span class="dg-f">À</span> <input id="fdTo" type="text" spellcheck="false" autocomplete="off" maxlength="10" placeholder="indicatif"><button class="dg-mini" type="button" id="fdPing" title="PING (DATAC13) : la station répond PING_ACK avec son SNR et son locator">PING</button><select id="fdConv" aria-label="Conversation"><option value="">Toutes</option></select></span></div>
+        <div class="dg-list fd-chat" id="fdChat"></div>
+        <div class="fd-compose"><textarea id="fdText" rows="2" maxlength="4000" placeholder="Message (Ctrl + Entrée : envoyer)"></textarea><button class="btn accent" type="button" id="fdSend" title="Message en ARQ (accusé de réception, répétitions, vitesse selon le SNR), compatible FreeDATA">ENVOYER</button></div>
+      </div>
+      <div class="dg-col fd-actc">
+        <div class="dg-h"><span>Activité</span><button class="dg-mini" type="button" id="fdActClr">Effacer</button></div>
+        <div class="dg-list fd-act" id="fdAct"></div>
+      </div>
+    </div>`;
   const JTTY_PANE = `
     <div class="dg-bar">
       <select id="jtDial" aria-label="Fréquence JTTY"></select>
@@ -955,6 +993,7 @@
     add('jtty', 'dg jt', JTTY_PANE);
     add('cw', 'dg rt cwp', CW_PANE);
     add('sstv', 'dg ss', SSTV_PANE);
+    add('fdata', 'dg fdp', FDATA_PANE);
     for (const k in SOON) add(k, 'dg-soon', '<p>' + SOON[k] + '</p><p class="dg-note">En préparation.</p>');
     add('sync', 'dg-sync', SYNC_PANE);
     // « TX call » : sur la ligne des onglets, juste après SYNCHRO (il vaut pour tous les modes)
@@ -1154,7 +1193,7 @@
   // Fenêtre séparée (digi.html) : bandeau de titre comme la page TRX SSB — TX call, nom de la page selon l'onglet
   // Titre : « ON5VL - FT8/FT4/FT2 » (TX call, tiret, mode)
   const HEADS = { ftx: ['FT8/FT4/FT2', 'FT modes et contests'], jt65: ['JT65', 'JT65'], msk: ['MSK144', 'MSK144 (météores)'], rtty: ['RTTY', 'RTTY et contests'],
-    wspr: ['WSPR', 'WSPR'], jtty: ['JTTY', 'JTTY'], cw: ['CW', 'CW et contests'], sstv: ['SSTV', 'SSTV'] };
+    wspr: ['WSPR', 'WSPR'], jtty: ['JTTY', 'JTTY'], cw: ['CW', 'CW et contests'], sstv: ['SSTV', 'SSTV'], fdata: ['FreeDATA', 'FreeDATA (messages OFDM)'] };
   // Ligne du haut de la fenêtre séparée : fréquence et mode du VFO choisi (VFO d'émission de la page en double réception,
   // sinon celui du TRX), qui a la main ; mode orange s'il ne convient pas à l'onglet (DATA pour FT8, RTTY, CW…)
   const fmtHz = (hz) => { if (!hz) return '—'; const x = String(Math.round(hz)).padStart(7, '0'); return x.slice(0, -6) + '.' + x.slice(-6, -3) + '.' + x.slice(-3); };
@@ -1218,6 +1257,7 @@
     tab = t;
     if (t !== 'sync') lastModeTab = t;
     drawHead();
+    if (t === 'fdata') { setTimeout(() => { fdInit(); fdStatus(); }, 0); FDS.hello = 0; } // FreeDATA : état demandé au serveur (announce)
     // Ligne Correspondant : reports en dB (FT8 / FT4 / FT2, WSPR, JT65) ou RST 599 (RTTY, CW, SSTV, JTTY)
     const mb = document.getElementById('msgs');
     // Dashboard, Propagation et Logbooks : pas de ligne QSO (la fiche du carnet a déjà indicatif et reports ; TX call dans la barre du haut)
@@ -1356,6 +1396,7 @@
     }
     if (watching && tab === 'sstv') { api.send({ t: 'digi', mode: 'SSTV', hist: ssNeedHist }); ssNeedHist = false; return; }
     if (watching && tab === 'jtty') { api.send({ t: 'digi', mode: 'JTTY', hist: jtNeedHist, ftDual }); jtNeedHist = false; return; }
+    if (watching && tab === 'fdata') { api.send({ t: 'digi', mode: 'FREEDATA' }); if (!FDS.hello || Date.now() - FDS.hello > 30000) { FDS.hello = Date.now(); api.send({ t: 'fd', op: 'hello' }); } return; }
     if (watching && tab === 'rtty') { rtQuadSync(); return api.send({ t: 'digi', mode: 'RTTY', rtty: rts[0], rtty2: rts[1], rtDual: rtDualAudio, rtty3: rtQuad() ? rts[2] : null, rtty4: rtQuad() ? rts[3] : null }); }
     if (watching && tab === 'wspr') { api.send({ t: 'digi', mode: 'WSPR', hist: wsNeedHist, ftDual }); wsNeedHist = false; return; }
     // Onglet Synchro : le décodage FT8 / FT4 continue (mesures de la case Décodages et du DT médian en direct)
@@ -1945,13 +1986,14 @@
   function drawFlags(c, w, side) {
     const B = side === 'B';
     // MSK144 : émission de 1000 à 2000 Hz, réception 1500 ± 50 Hz (fixes)
-    const msk = tab === 'msk';
-    const tf = msk ? 1000 : B ? txFB : txF, rf = msk ? 1450 : B ? rxFB : rxF;
+    const msk = tab === 'msk', fdx = tab === 'fdata';
+    const fbw = fdx ? Number((FDS.cfg && FDS.cfg.maxBw) || 2438) : 0; // FreeDATA : bande occupée (largeur max de l'ARQ), centrée sur 1500 Hz
+    const tf = msk ? 1000 : fdx ? 1500 - fbw / 2 : B ? txFB : txF, rf = msk ? 1450 : fdx ? 1500 - fbw / 2 : B ? rxFB : rxF;
     const txOn = !ftDual || sd() === (B ? 'B' : 'A'); // double réception : drapeau TX pâle sur le VFO qui n'émet pas
     const VV = ftV(side); // plage affichée (zoom)
     // Largeur d'un signal FT8 (50 Hz) / FT4 (83 Hz) / JT65 (178 Hz) / JTTY (127 Hz, centré) : TX en rouge, RX en vert
     const bw = tab === 'jtty' ? 127 : mode === 'FT4' ? 83 : mode === 'FT2' ? 167 : mode === 'JT65' ? 178 : 50;
-    const bwT = msk ? 1000 : bw, bwR = msk ? 100 : bw;
+    const bwT = msk ? 1000 : fdx ? fbw : bw, bwR = msk ? 100 : fdx ? fbw : bw;
     // Drapeaux TX (rouge) et RX (vert) avec leur fréquence ; hampe à la fréquence exacte, drapeau retourné près du bord droit
     c.font = 'bold 11px Verdana, "DejaVu Sans", Arial, sans-serif';
     c.textBaseline = 'middle';
@@ -1968,8 +2010,8 @@
       c.fillText(label, Math.min(x0 + 7, w - fw + 7), y + h / 2 + 1);
     };
     // VFO qui n'émet pas : drapeau TX en bleu (comme le bouton VFO-B / SUB) au lieu du rouge
-    flag(tf, 14, 14, txOn ? 'rgba(190, 28, 28, .92)' : 'rgba(36, 86, 184, .92)', txOn ? '#ff7a6a' : '#7fb2ff', 'TX ' + (msk ? '1500' : Math.round(tf)), bwT);
-    flag(rf, 29, 15, 'rgba(0, 140, 66, .92)', '#7CF29F', 'RX ' + (msk ? '1500 ± 50' : Math.round(rf)), bwR);
+    flag(tf, 14, 14, txOn ? 'rgba(190, 28, 28, .92)' : 'rgba(36, 86, 184, .92)', txOn ? '#ff7a6a' : '#7fb2ff', 'TX ' + (msk ? '1500' : fdx ? '1500 · ' + fbw + ' Hz' : Math.round(tf)), bwT);
+    flag(rf, 29, 15, 'rgba(0, 140, 66, .92)', '#7CF29F', 'RX ' + (msk ? '1500 ± 50' : fdx ? 'OFDM' : Math.round(rf)), bwR);
     // Repères sur la cascade
     const pos = (el, f, fbw) => { el.style.left = ((f - VV.lo) / VV.span) * 100 + '%'; el.style.width = (fbw / VV.span) * 100 + '%'; el.style.display = f + fbw < VV.lo || f > VV.lo + VV.span ? 'none' : ''; };
     pos($(B ? 'ftMkRxB' : 'dgMkRx'), rf, bwR);
@@ -6875,7 +6917,7 @@
     if ($('rtcNr') && document.activeElement !== $('rtcNr')) $('rtcNr').value = String(n).padStart(3, '0');
   }
   function setTx(f, side) {
-    if (tab === 'msk') return; // MSK144 : émission toujours centrée sur 1500 Hz
+    if (tab === 'msk' || tab === 'fdata') return; // MSK144, FreeDATA : émission toujours centrée sur 1500 Hz
     const v = Math.max(100, Math.min(WF_TOP - 100, Math.round(f)));
     if (side === 'B') { txFB = v; store.set('txfb', v); } else { txF = v; store.set('txf', v); }
     drawScale();
@@ -6884,7 +6926,7 @@
     sendView();
   }
   function setRx(f, side) {
-    if (tab === 'msk') return; // MSK144 : réception toujours à 1500 Hz ± 50 Hz
+    if (tab === 'msk' || tab === 'fdata') return; // MSK144 (1500 ± 50 Hz), FreeDATA (toute la bande) : réception fixe
     const v = Math.max(100, Math.min(WF_TOP - 100, Math.round(f)));
     if (side === 'B') {
       rxFB = v;
@@ -7571,9 +7613,9 @@
   }
   // Clic sur un onglet de mode numérique (avec la main) : TRX mis en DATA-U (USB-D sur l'IC-7300) sur le VFO écouté,
   // même sous 10 MHz (les modes numériques se font toujours en bande latérale supérieure)
-  const DATA_TABS = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', jtty: 'JTTY', sstv: 'SSTV' };
+  const DATA_TABS = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', jtty: 'JTTY', sstv: 'SSTV', fdata: 'FreeDATA' };
   // Pages des modes (onglets du dashboard, ligne MODES de la face avant)
-  const PAGE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv'];
+  const PAGE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'fdata'];
   function popWin(url, name, w, h) {
     const x = window.open(url, name, window.RSWINPOS ? RSWINPOS.feat(name, w, h) : 'width=' + w + ',height=' + h);
     if (!x) { if (api) api.say('Fenêtre bloquée par le navigateur : autorisez les fenêtres pop-up pour ce site.', 'warn', 6000); return null; }
@@ -7960,6 +8002,182 @@
     }).join('');
   }
 
+  // ------------------------------------------------------------------ FreeDATA (onglet fdata)
+  const FD_ACTIVE = ['NEW', 'OPEN_SENT', 'INFO_SENT', 'BURST_SENT', 'ABORTING', 'OPEN_ACK_SENT', 'INFO_ACK_SENT', 'BURST_REPLY_SENT'];
+  const FD_ST = { queued: 'EN FILE', transmitting: 'ÉMISSION', transmitted: 'ENVOYÉ ✓', failed: 'ÉCHEC', received: 'REÇU' };
+  const fdEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fdHm = (t) => { const d = new Date(t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0'); };
+  const fdBase = (c) => String(c || '').toUpperCase().split('-')[0];
+  function fdInit() {
+    if (fdInit.done || !$('fdCq')) return;
+    fdInit.done = true;
+    const ss = $('fdSsid');
+    for (let i = 0; i <= 15; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = String(i); ss.appendChild(o); }
+    const cmd = (o) => { if (!api) return; if (!api.iControl() && o.op !== 'read') return api.say('FreeDATA : prenez d’abord la main.', 'warn'); api.send(Object.assign({ t: 'fd' }, o)); };
+    const cfg = (o) => cmd(Object.assign({ op: 'cfg' }, o));
+    $('fdCq').addEventListener('click', () => cmd({ op: 'cq' }));
+    $('fdBeacon').addEventListener('click', () => cmd({ op: 'beacon' }));
+    $('fdStop').addEventListener('click', () => cmd({ op: 'stop' }));
+    ss.addEventListener('change', () => cfg({ ssid: Number(ss.value) }));
+    $('fdBeaconAuto').addEventListener('change', () => cfg({ beacon: Number($('fdBeaconAuto').value) }));
+    $('fdAway').addEventListener('change', () => cfg({ away: $('fdAway').checked }));
+    $('fdAuto').addEventListener('change', () => cfg({ auto: $('fdAuto').checked }));
+    $('fdRespCq').addEventListener('change', () => cfg({ respondCq: $('fdRespCq').checked }));
+    $('fdBw').addEventListener('change', () => cfg({ maxBw: Number($('fdBw').value) }));
+    $('fdPing').addEventListener('click', () => { const c = $('fdTo').value.trim().toUpperCase(); if (!c) return api && api.say('FreeDATA : indicatif à appeler ?', 'warn'); cmd({ op: 'ping', call: c }); });
+    const sendMsg = () => {
+      const to = $('fdTo').value.trim().toUpperCase(), body = $('fdText').value;
+      if (!to) return api && api.say('FreeDATA : indicatif du destinataire ?', 'warn');
+      if (!body.trim()) return;
+      if (!api || !api.iControl()) return api && api.say('FreeDATA : prenez d’abord la main.', 'warn');
+      api.send({ t: 'fd', op: 'msg', call: to, body });
+      $('fdText').value = '';
+      FDS.conv = fdBase(to);
+      fdDrawConv(); fdDrawChat();
+    };
+    $('fdSend').addEventListener('click', sendMsg);
+    $('fdText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMsg(); } });
+    $('fdConv').addEventListener('change', () => { FDS.conv = $('fdConv').value; if (FDS.conv) $('fdTo').value = FDS.conv; fdDrawChat(); });
+    $('fdHeardClr').addEventListener('click', () => { FDS.heard.clear(); fdDrawHeard(); });
+    $('fdActClr').addEventListener('click', () => { FDS.act = []; fdDrawAct(); });
+    // Clic sur une station entendue : destinataire et conversation
+    $('fdHeard').addEventListener('click', (e) => { const r = e.target.closest('[data-call]'); if (!r) return; $('fdTo').value = r.dataset.call; FDS.conv = fdBase(r.dataset.call); fdDrawConv(); fdDrawChat(); });
+    $('fdChat').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'resend') cmd({ op: 'resend', id: b.dataset.id });
+      else if (b.dataset.act === 'del') cmd({ op: 'del', id: b.dataset.id });
+      else if (b.dataset.act === 'att' && api) api.send({ t: 'fd', op: 'att', id: b.dataset.id, i: Number(b.dataset.i) });
+    });
+    fdDrawCfg();
+  }
+  function fdOnMsg(m) {
+    if (!/^fd_/.test(m.t || '')) return false;
+    if (m.t === 'fd_hello') {
+      FDS.me = m.me; FDS.grid = m.grid; FDS.cfg = m.cfg || FDS.cfg; FDS.ok = m.ok !== false; FDS.busy = !!m.busy; FDS.arq = m.arq || null;
+      FDS.heard = new Map((m.heard || []).map((h) => [h.call, h]));
+      FDS.act = (m.act || []).slice(0, 200);
+      FDS.msgs = new Map((m.msgs || []).map((x) => [x.id, x]));
+      fdInit(); fdDrawCfg(); fdDrawHeard(); fdDrawAct(); fdDrawConv(); fdDrawChat(); fdDrawArq(); fdDrawBusy();
+      return true;
+    }
+    if (m.t === 'fd_heard' && m.h) { FDS.heard.set(m.h.call, m.h); fdDrawHeard(); fdDrawConv(); return true; }
+    if (m.t === 'fd_act' && m.a) { FDS.act.unshift(m.a); if (FDS.act.length > 200) FDS.act.pop(); fdDrawAct(); return true; }
+    if (m.t === 'fd_msg' && m.m) {
+      const was = FDS.msgs.get(m.m.id);
+      FDS.msgs.set(m.m.id, m.m);
+      fdDrawConv(); fdDrawChat();
+      if (!was && m.m.dir === 'rx' && api) api.say('FreeDATA : message de ' + m.m.origin, 'ok', 6000);
+      if (was && was.status !== m.m.status && m.m.dir === 'tx' && api && (m.m.status === 'transmitted' || m.m.status === 'failed')) api.say('FreeDATA : message pour ' + m.m.destination + (m.m.status === 'transmitted' ? ' bien reçu ✓' : ' non transmis' + (m.m.why ? ' (' + m.m.why + ')' : '')), m.m.status === 'failed' ? 'warn' : 'ok', 6000);
+      return true;
+    }
+    if (m.t === 'fd_del') { FDS.msgs.delete(m.id); fdDrawConv(); fdDrawChat(); return true; }
+    if (m.t === 'fd_arq') { FDS.arq = m.s; fdDrawArq(); return true; }
+    if (m.t === 'fd_busy') { FDS.busy = !!m.on; fdDrawBusy(); return true; }
+    if (m.t === 'fd_cfg') { FDS.cfg = m.cfg || FDS.cfg; if (m.me) FDS.me = m.me; fdDrawCfg(); drawScale(); return true; }
+    if (m.t === 'fd_pingack' && m.p && api) { api.say('FreeDATA : PING_ACK de ' + (m.p.from || '?') + ' · SNR chez lui ' + m.p.snr + ' dB' + (m.p.grid ? ' · ' + m.p.grid : ''), 'ok', 6000); return true; }
+    if (m.t === 'fd_log' && api) { api.say('FreeDATA : ' + m.msg, 'warn', 5000); return true; }
+    if (m.t === 'fd_att' && m.data) {
+      try {
+        const bin = atob(m.data), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([u8], { type: m.type || 'application/octet-stream' }));
+        a.download = String(m.name || 'fichier').replace(/[\\/:*?"<>|]/g, '_');
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      } catch (e) { /* pièce jointe illisible */ }
+      return true;
+    }
+    return true;
+  }
+  function fdDrawCfg() {
+    if (!$('fdMe')) return;
+    const c = FDS.cfg || {};
+    $('fdMe').textContent = FDS.me || '—';
+    $('fdMe').title = 'TX call de la station et SSID FreeDATA' + (FDS.grid ? ' · locator ' + FDS.grid : '');
+    if ($('fdSsid') && document.activeElement !== $('fdSsid')) $('fdSsid').value = String(c.ssid || 0);
+    if (document.activeElement !== $('fdBeaconAuto')) $('fdBeaconAuto').value = String(c.beacon || 0);
+    $('fdAway').checked = !!c.away;
+    $('fdAuto').checked = c.auto !== false;
+    $('fdRespCq').checked = c.respondCq !== false;
+    if (document.activeElement !== $('fdBw')) $('fdBw').value = String(c.maxBw || 2438);
+    fdStatus();
+  }
+  function fdStatus() {
+    const el = $('fdStatus');
+    if (!el) return;
+    let t = '';
+    if (!FDS.ok) t = 'Modem FreeDATA indisponible sur ce serveur (lib/bin/fdatad)';
+    else if (!api || !api.iControl()) t = 'Écoute seulement : prenez la main pour émettre et répondre';
+    el.textContent = t;
+    el.classList.toggle('warn', !!t);
+  }
+  function fdDrawBusy() {
+    const b = $('fdBusy');
+    if (!b) return;
+    b.textContent = FDS.busy ? 'SIGNAL FREEDATA' : 'CANAL LIBRE';
+    b.classList.toggle('on', !!FDS.busy);
+  }
+  function fdDrawHeard() {
+    const el = $('fdHeard');
+    if (!el) return;
+    const me = grid2ll(myGrid);
+    const rows = Array.from(FDS.heard.values()).sort((a, b) => b.at - a.at).slice(0, 150);
+    el.innerHTML = rows.map((h) => {
+      const ll = h.grid && /^[A-R]{2}\d{2}/i.test(h.grid) ? grid2ll(h.grid.slice(0, 6)) : null;
+      const km = me && ll ? distKm(me, ll) : '';
+      return '<div class="fd-hrow" data-call="' + fdEsc(h.call) + '" title="Clic : écrire à ' + fdEsc(h.call) + (h.n > 1 ? ' · entendu ' + h.n + ' fois' : '') + '"><span>' + fdHm(h.at) + '</span><b>' + fdEsc(h.call) + (h.away ? ' <i class="fd-away">absent</i>' : '') + '</b><span>' + fdEsc(h.grid || '') + '</span><span>' + km + '</span><span>' + (h.snr != null ? Math.round(h.snr) : '') + '</span><span class="fd-ty">' + fdEsc(h.type || '') + '</span></div>';
+    }).join('') || '<p class="fd-empty">Aucune station FreeDATA entendue pour l’instant.</p>';
+  }
+  function fdDrawAct() {
+    const el = $('fdAct');
+    if (!el) return;
+    el.innerHTML = FDS.act.slice(0, 150).map((a) => '<div class="fd-arow ' + (a.dir === 'tx' ? 'tx' : 'rx') + '"><span>' + fdHm(a.at) + '</span><b>' + (a.dir === 'tx' ? '→' : '←') + '</b><span class="fd-ty">' + fdEsc(a.type) + '</span><span>' + fdEsc(a.from || '') + '</span><span>' + (a.dir === 'rx' && a.snr != null ? Math.round(a.snr) + ' dB' : '') + '</span><span class="fd-md">' + fdEsc(a.mode || '') + '</span></div>').join('') || '<p class="fd-empty">Rien encore.</p>';
+  }
+  function fdDrawConv() {
+    const sel = $('fdConv');
+    if (!sel) return;
+    const calls = new Set();
+    for (const x of FDS.msgs.values()) calls.add(fdBase(x.dir === 'tx' ? x.destination : x.origin));
+    if (FDS.conv) calls.add(FDS.conv);
+    const unread = (c) => Array.from(FDS.msgs.values()).filter((x) => x.dir === 'rx' && !x.read && fdBase(x.origin) === c).length;
+    const cur = FDS.conv || '';
+    sel.innerHTML = '<option value="">Toutes</option>' + Array.from(calls).filter(Boolean).sort().map((c) => { const n = unread(c); return '<option value="' + fdEsc(c) + '">' + fdEsc(c) + (n ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ')' : '') + '</option>'; }).join('');
+    sel.value = cur;
+  }
+  function fdDrawChat() {
+    const el = $('fdChat');
+    if (!el) return;
+    const conv = FDS.conv || '';
+    const list = Array.from(FDS.msgs.values()).filter((x) => !conv || fdBase(x.dir === 'tx' ? x.destination : x.origin) === conv).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(-200);
+    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 30;
+    el.innerHTML = list.map((x) => {
+      const att = (x.attachments || []).map((a, i) => '<button class="dg-mini fd-att" type="button" data-act="att" data-id="' + fdEsc(x.id) + '" data-i="' + i + '" title="Télécharger la pièce jointe">📎 ' + fdEsc(a.name) + (a.size ? ' (' + (a.size > 1024 ? Math.round(a.size / 1024) + ' Ko' : a.size + ' o') + ')' : '') + '</button>').join('');
+      const acts = x.dir === 'tx' ? (x.status === 'failed' ? '<button class="dg-mini" type="button" data-act="resend" data-id="' + fdEsc(x.id) + '">↻ Renvoyer</button>' : '') + (x.status !== 'transmitting' ? '<button class="dg-mini" type="button" data-act="del" data-id="' + fdEsc(x.id) + '" title="Retirer de la liste">✕</button>' : '') : '<button class="dg-mini" type="button" data-act="del" data-id="' + fdEsc(x.id) + '" title="Retirer de la liste">✕</button>';
+      return '<div class="fd-msg ' + x.dir + (x.dir === 'rx' && !x.read ? ' new' : '') + '"><div class="fd-mh"><span>' + fdHm(x.at || 0) + ' UTC</span><b>' + fdEsc(x.dir === 'tx' ? '→ ' + x.destination : '← ' + x.origin) + '</b><i class="fd-st ' + fdEsc(x.status) + '" title="' + fdEsc(x.why || '') + '">' + (FD_ST[x.status] || fdEsc(x.status)) + '</i>' + acts + '</div><div class="fd-mb">' + fdEsc(x.body) + '</div>' + (att ? '<div class="fd-ma">' + att + '</div>' : '') + '</div>';
+    }).join('') || '<p class="fd-empty">Aucun message' + (conv ? ' avec ' + fdEsc(conv) : '') + '. Tapez l’indicatif du destinataire, votre texte, puis ENVOYER.</p>';
+    if (atEnd) el.scrollTop = el.scrollHeight;
+    // Conversation affichée : messages reçus marqués lus
+    if (conv && api && list.some((x) => x.dir === 'rx' && !x.read)) { for (const x of list) if (x.dir === 'rx') x.read = true; api.send({ t: 'fd', op: 'read', call: conv }); setTimeout(fdDrawConv, 0); }
+  }
+  function fdDrawArq() {
+    const box = $('fdArq'), s = FDS.arq;
+    if (!box) return;
+    const live = s && (FD_ACTIVE.indexOf(s.state) >= 0 || Date.now() - (FDS.arqAt || 0) < 8000);
+    if (s && FD_ACTIVE.indexOf(s.state) >= 0) FDS.arqAt = Date.now();
+    box.hidden = !live;
+    if (!live) return;
+    $('fdArqDir').textContent = 'ARQ ' + (s.dir === 'tx' ? '→ ' : '← ') + s.dx;
+    const pct = s.total ? Math.round(100 * s.bytes / s.total) : 0;
+    $('fdArqTxt').textContent = ({ ENDED: 'terminé ✓', FAILED: 'échec', ABORTED: 'arrêté', ABORTING: 'arrêt…' }[s.state] || s.state.replace(/_/g, ' ').toLowerCase()) + ' · ' + s.bytes + ' / ' + (s.total || '?') + ' octets';
+    $('fdArqBar').style.width = pct + '%';
+    $('fdArqSp').textContent = s.mode + ' (niveau ' + s.speed + ')' + (s.bps ? ' · ' + s.bps + ' bit/s' : '') + (s.snr != null ? ' · SNR ' + Math.round(s.snr) + ' dB' : '');
+    box.classList.toggle('ok', s.state === 'ENDED');
+    box.classList.toggle('bad', s.state === 'FAILED' || s.state === 'ABORTED');
+    clearTimeout(fdDrawArq.t);
+    if (FD_ACTIVE.indexOf(s.state) < 0) fdDrawArq.t = setTimeout(fdDrawArq, 8500);
+  }
+
   // ------------------------------------------------------------------ interface avec app.js
   window.RSDIGI = {
     spotQsy,
@@ -7986,7 +8204,7 @@
     logMode() {
       const t = tab;
       if (t === 'ftx') return mode;
-      return { jt65: 'JT65', msk: 'MSK144', rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', wspr: 'WSPR' }[t] || store.get('ftmode', 'FT8');
+      return { jt65: 'JT65', msk: 'MSK144', rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', wspr: 'WSPR', fdata: 'DATA' }[t] || store.get('ftmode', 'FT8');
     },
     qo100If: () => Object.assign({}, qoIf),
     /** Page « TRX CW » (cw.html) : macros CW, envoi de texte, correspondant, vitesse des macros */
@@ -8554,6 +8772,7 @@
       announce(); // reprise après reconnexion
     },
     onMessage(m) {
+      if (m.t && m.t.charCodeAt(0) === 102 && m.t.charCodeAt(1) === 100 && m.t.charCodeAt(2) === 95) return fdOnMsg(m); // fd_… : FreeDATA
       qsoSaved(m); // fiche du QSO cachée 2 s après l'enregistrement
       if (m.t === 'mode_list' && m.mode === 'RTTY') { rtLogDraw(m); return true; }
       if (m.t === 'log_export' && m.tag === 'rttypage') { rtLogSave(m); return true; }
@@ -8677,6 +8896,7 @@
     onState() {
       drawTxCallDg();
       drawHead();
+      if (tab === 'fdata') fdStatus();
       // Double réception allumée ou coupée : cascades et colonnes du VFO-B tout de suite (sans attendre le tour de 500 ms)
       if (dualTab() && applyFtDual()) announce();
       if (tab === 'rtty' && dualAudioOn() !== rtDualAudio) showTab(tab);

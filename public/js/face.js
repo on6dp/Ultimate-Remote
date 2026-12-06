@@ -8903,7 +8903,7 @@
     // numériques (/ftdx101/digi.html) s'ouvre sur ce mode (FT8 / FT4 / FT2, RTTY…), ou y passe si elle est déjà ouverte
     const vxBox = document.querySelector('.fc-tx .vx'), vxH = vxBox && vxBox.querySelector('.vx-h');
     if (vxBox && vxH) {
-      const DIGI_MODES = [['FT8/FT4/FT2', 'ftx'], ['SSB', 'ssb'], ['RTTY', 'rtty'], ['WSPR', 'wspr'], ['JT65', 'jt65'], ['MSK144', 'msk'], ['JTTY', 'jtty'], ['CW', 'cw'], ['SSTV', 'sstv'], ['FreeDV', 'fdv']];
+      const DIGI_MODES = [['FT8/FT4/FT2', 'ftx'], ['SSB', 'ssb'], ['RTTY', 'rtty'], ['WSPR', 'wspr'], ['JT65', 'jt65'], ['MSK144', 'msk'], ['JTTY', 'jtty'], ['CW', 'cw'], ['SSTV', 'sstv'], ['FreeDV', 'fdv'], ['FreeDATA', 'fdata']];
       const row = document.createElement('div');
       row.className = 'fc-digirow';
       row.innerHTML = '<div class="vx-h fc-digih"><span class="vx-title">Modes</span></div>' +

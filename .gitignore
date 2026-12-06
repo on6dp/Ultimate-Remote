@@ -41,3 +41,6 @@ station-tx.json
 logs/prop-history.json
 logs/prop-history.json.tmp
 /rs-srv.log
+
+# Messages FreeDATA de la station (serveur)
+/freedata/

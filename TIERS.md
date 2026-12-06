@@ -16,6 +16,15 @@ Conséquence : le projet Remote Station, qui inclut ce décodeur, doit être red
 - Copyright Joe Taylor (K1JT), Steven Franke (K9AN) et l'équipe WSJT-X
 - Licence : GNU GPL v3 (texte dans `native/wspr/COPYING`)
 
+## FreeDATA (protocole) et codec2 (modem)
+
+`lib/freedata.js` est un portage en JavaScript, fait pour ce projet, du protocole de FreeDATA 0.18 (`freedata_server` : `data_frame_factory.py`, `helpers.py`, `arq_session*.py`, `arq_data_type_handler.py`, `message_p2p.py`, `frame_handler*.py`) ; `native/freedata/fdatad.c` reprend les réglages des modes OFDM de `freedata_server/codec2.py` et la construction des rafales de `modulator.py`.
+
+- Projet : https://github.com/DJ2LS/FreeDATA — Copyright DJ2LS (Simon Lang) et l'équipe FreeDATA
+- Licence : GNU GPL v3
+
+`lib/bin/fdatad` (Linux x86-64) et `lib/bin/fdatad.exe` (Windows x64) sont compilés par `native/freedata/build.sh` et liés statiquement à la bibliothèque codec2 (https://github.com/drowe67/codec2, commit 310777b1c6f1af0bc7c72f5b32f80f6fd9136962 : modes de données OFDM, LDPC, CRC16) de David Rowe (VK5DGR) et des contributeurs de codec2, sous licence GNU LGPL 2.1.
+
 ## MSK144 (codage et décodage portés de WSJT-X)
 
 `public/js/msk144.js` (codage : CRC-13, LDPC (128, 90), trame et modulation MSK, comme `genmsk_128_90.f90`) et `lib/msk144dec.js` (décodeur temps réel : `msk144_decode.f90`, `msk144spd.f90`, `msk144sync.f90`, `msk144decodeframe.f90`, `bpdecode128_90.f90`, `unpack77` de `packjt77.f90`) sont des portages en JavaScript, faits pour ce projet, des sources Fortran de WSJT-X 3.3 ; les tables de la matrice génératrice et des contrôles de parité (`ldpc_128_90_generator.f90`, `ldpc_128_90_reordered_parity.f90`) en sont reprises telles quelles.
