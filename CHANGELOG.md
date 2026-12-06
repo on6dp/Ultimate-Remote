@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.52** — Double réception (FTDX101) : largeur du VFO-A et du VFO-B réglable — poignée sur le trait gris entre les deux cascades et entre les colonnes (30 à 70 %, gardée dans le navigateur, double-clic = moitié-moitié), aussi en JT65, WSPR, JTTY et CW
 - **0.44.51** — Guide des administrateurs au nom d'Ultimate Remote, sans indicatifs du club ; membre = tout radioamateur, selon la licence de son pays ; User-Agent UltimateRemote
 - **0.44.50** — Dépôt GitHub renommé on6dp/Ultimate-Remote : recherche des mises à jour, script de mise à jour, lien de l'installateur Windows, User-Agent et manuels sur le nouveau nom
 - **0.44.49** — Connexion ouverte aux radioamateurs du monde entier : identifiant = tout indicatif radioamateur (format UIT, préfixe d'un pays DXCC) ou écouteur belge ONL ; identifiants libres (BONJOUR, ADMIN, ROOT…) refusés à la connexion, à la page Station, dans adduser.js et importusers.js ; onlyPrefixes (vide) pour restreindre de nouveau, allowedPrefixes ignoré. Manuels : noms des boutons dans la langue de l'interface, aides traduites en préparation (repli sur l'aide anglaise)

@@ -1683,7 +1683,8 @@ td.lg-refc { font-size: 11.5px; max-width: 150px; overflow: hidden; text-overflo
 /* FTDX101 en double réception (page /ftdx101) : FT8 / FT4 / FT2 décodés sur MAIN (VFO-A) et SUB (VFO-B) —
    deux cascades côte à côte et quatre colonnes (activité de bande et fréquence RX de chaque VFO) */
 .ft-wfrow { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ft-dual .ft-wfrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+/* Largeur du VFO-A : --ft-ab (50 % par défaut), réglée avec la poignée posée sur la ligne grise de séparation (voir .ft-abgrip) */
+.ft-dual .ft-wfrow { grid-template-columns: minmax(0, calc(var(--ft-ab, 50%) - 6px)) minmax(0, 1fr); gap: 8px; align-items: end; position: relative; }
 .ft-wfa, .ft-sd { display: none; }
 .ft-dual .ft-wfa { display: inline; font-weight: 700; letter-spacing: .6px; color: #ffcf4a; margin-right: 4px; }
 .ft-dual .ft-sd { display: inline; font-style: normal; color: #ffcf4a; }
@@ -1698,7 +1699,7 @@ td.lg-refc { font-size: 11.5px; max-width: 150px; overflow: hidden; text-overflo
 .ft-txside .dg-f { margin-right: 4px; }
 .ft-txside .btn[data-side="A"][aria-pressed="true"] { background: #b8860b; border-color: #ffcf4a; color: #fff; }
 .ft-txside .btn[data-side="B"][aria-pressed="true"] { background: #2456b8; border-color: #7fb2ff; color: #fff; }
-.ft-dual .dg-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px; }
+.ft-dual .dg-cols { grid-template-columns: minmax(0, calc((var(--ft-ab, 50%) - 4.5px) / 2)) minmax(0, calc((var(--ft-ab, 50%) - 4.5px) / 2)) minmax(0, 1fr) minmax(0, 1fr); gap: 0 6px; }
 /* Pays DXCC FT par bande : 3e colonne en mono VFO ; en double réception, panneau par-dessus la colonne VFO-B (bouton 🌍 DXCC) */
 .dg-cols { position: relative; }
 .dg-cols.has-dx { grid-template-columns: minmax(240px, var(--dg-left, 1fr)) 10px minmax(240px, 1fr) var(--dx-w, 440px); }
@@ -1841,10 +1842,10 @@ body.digi-popup .ft-dxcc .dx-wrap { max-height: none; }
 /* WSPR et JTTY en double réception : listes du VFO-A et du VFO-B côte à côte */
 .ws-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; flex: 1; min-height: 0; }
 .ws-cols > .ws-col { min-width: 0; }
-.ft-dual .ws-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ft-dual .ws-cols { grid-template-columns: minmax(0, calc(var(--ft-ab, 50%) - 6px)) minmax(0, 1fr); position: relative; }
 .ft-dual .ws-cols > .ws-col.dual-colb { position: relative; }
 .ft-dual .ws-cols > .ws-col.dual-colb::before { content: ''; position: absolute; top: -2px; bottom: -1px; left: -8px; width: 3px; border-radius: 2px; background: #7a8494; }
-.ft-dual .dg-cols.jt-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ft-dual .dg-cols.jt-cols { grid-template-columns: minmax(0, calc((var(--ft-ab, 50%) - 4.5px) / 2)) minmax(0, calc((var(--ft-ab, 50%) - 4.5px) / 2)) minmax(0, 1fr) minmax(0, 1fr); }
 .ft-dual .ws-col.dual-colb, .ft-dual .jt-cols .dual-colb { border-top: 2px solid #2456b8; }
 .dg-col.dual-colb[hidden] { display: none !important; }
 /* CW en double réception (FTDX101 : MAIN + SUB) : deux décodeurs côte à côte, chacun avec ses réglages dans son en-tête */
@@ -1858,7 +1859,17 @@ body.digi-popup .ft-dxcc .dx-wrap { max-height: none; }
 .ft-dual .cw-rxrow > .dual-colb { position: relative; }
 .ft-dual .cw-rxrow > .dual-colb::before { content: ''; position: absolute; top: -2px; bottom: -1px; left: -8px; width: 3px; border-radius: 2px; background: #7a8494; }
 .ft-dual.cwp .rt-tx-col { border-top: 1px solid var(--v2-border-dark); box-shadow: none; }
+.ft-dual .cw-rxrow { position: relative; }
+@media (min-width: 1101px) { .ft-dual .cw-rxrow > .rt-rx-col:not(.dual-colb) { flex: 0 0 calc(var(--ft-ab, 50%) - 6px); } }
 @media (max-width: 1100px) { .ft-dual .cw-rxrow { flex-direction: column; } .ft-dual .cw-rxrow > .dual-colb::before { display: none; } }
+/* Double réception : poignée sur la ligne grise entre VFO-A et VFO-B (cascades et listes) — glisser = largeur de chacun */
+.ft-abgrip { display: none; }
+.ft-dual .ft-abgrip { display: block; position: absolute; top: 0; bottom: 0; left: var(--ft-ab, 50%); width: 12px; margin-left: -6px; cursor: ew-resize; z-index: 5; touch-action: none; }
+.ft-dual .ft-abgrip::after { content: ''; position: absolute; left: 3.5px; top: 50%; width: 5px; height: 44px; margin-top: -22px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+.ft-dual .ft-abgrip:hover::before, .ft-dual .ft-abgrip.on::before { content: ''; position: absolute; left: 4.5px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: #00d4ff; }
+.ft-dual .ft-abgrip:hover::after, .ft-dual .ft-abgrip.on::after { background: #00d4ff; }
+body.ft-abdrag, body.ft-abdrag * { cursor: ew-resize !important; user-select: none !important; }
+@media (max-width: 1100px) { .ft-dual .ft-wfrow > .ft-abgrip, .ft-dual .dg-cols:not(.jt-cols) > .ft-abgrip, .ft-dual .cw-rxrow > .ft-abgrip { display: none; } }
 .cwp .ft-wfb .dg-mk-rx { border-left: 0; background: rgba(224, 168, 0, .22); box-shadow: inset 0 0 0 2px rgba(224, 168, 0, .95); }
 /* CW : filtre du TRX (BW) sur la cascade — deux barres bleu clair, à glisser pour régler la largeur */
 .cw-trx { position: absolute; top: 44px; bottom: 0; pointer-events: none; border-left: 2px solid rgba(95, 216, 255, .9); border-right: 2px solid rgba(95, 216, 255, .9); background: rgba(95, 216, 255, .05); z-index: 2; }

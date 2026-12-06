@@ -8514,6 +8514,55 @@
         });
         sp.addEventListener('dblclick', () => setSplit(null, true));
       }
+      // Double réception (VFO-A et VFO-B côte à côte) : poignée sur la ligne grise de séparation, dans la rangée des cascades
+      // et dans celle des listes ; glisser = largeur de chaque VFO (cascade et listes ensemble, mêmes réglages pour FT8 / FT4 /
+      // FT2, JT65, WSPR, JTTY et CW), gardée dans ce navigateur ; double-clic : moitié-moitié
+      if ($('centerPanel')) {
+        const host = $('centerPanel');
+        const setAb = (pct, save) => {
+          const v = pct == null ? 50 : Math.max(30, Math.min(70, pct));
+          if (Math.abs(v - 50) < 0.25) host.style.removeProperty('--ft-ab');
+          else host.style.setProperty('--ft-ab', v.toFixed(1) + '%');
+          if (save) store.set('ftab', Math.abs(v - 50) < 0.25 ? '' : v.toFixed(1));
+        };
+        if (Number(store.get('ftab', '')) > 0) setAb(Number(store.get('ftab', '')), false);
+        let raf = 0;
+        const relayout = () => { raf = 0; if (WF_TABS.indexOf(tab) >= 0 && wf.ctx) sizeCanvas(); };
+        host.querySelectorAll('.ft-wfrow, .dg-cols, .ws-cols, .cw-rxrow').forEach((box) => {
+          if (box.querySelector(':scope > .ft-abgrip')) return;
+          const g = document.createElement('i');
+          g.className = 'ft-abgrip';
+          g.title = 'Glisser à gauche ou à droite : largeur du VFO-A et du VFO-B (cascades et listes) · double-clic : moitié-moitié';
+          box.appendChild(g); // en dernier : les règles « :nth-child » des colonnes restent justes
+          // Position dans la boîte (sans bordure ni marge intérieure), en % de sa largeur — comme --ft-ab dans les grilles
+          const at = (ev) => {
+            const r = box.getBoundingClientRect(), cs = box.ownerDocument.defaultView.getComputedStyle(box);
+            const k = box.offsetWidth ? r.width / box.offsetWidth : 1; // zoom de la page
+            const l = r.left + (parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) * k;
+            const w = (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * k;
+            return w > 0 ? ((ev.clientX - l) / w) * 100 : 50;
+          };
+          g.addEventListener('pointerdown', (e) => {
+            if (e.button) return;
+            e.preventDefault();
+            g.setPointerCapture(e.pointerId);
+            g.classList.add('on');
+            box.ownerDocument.body.classList.add('ft-abdrag');
+            const mv = (ev) => { setAb(at(ev), false); if (!raf) raf = requestAnimationFrame(relayout); };
+            const up = (ev) => {
+              g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+              g.classList.remove('on');
+              box.ownerDocument.body.classList.remove('ft-abdrag');
+              setAb(at(ev), true);
+              relayout();
+            };
+            g.addEventListener('pointermove', mv);
+            g.addEventListener('pointerup', up);
+            g.addEventListener('pointercancel', up);
+          });
+          g.addEventListener('dblclick', () => { setAb(null, true); relayout(); });
+        });
+      }
       // SSTV : séparateur entre Réception et Émission, largeur gardée dans ce navigateur
       {
         const sp = $('ssSplit');
