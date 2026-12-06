@@ -1704,7 +1704,7 @@
     const keys = Object.assign({}, cfg.qrz.has_keys || {});
     for (const c of calls) if (!(c in keys)) keys[c] = false;
     const d = mkDlg('lg-cfg', '<form method="dialog" autocomplete="off"><h3>Configuration de carnets de trafic en ligne</h3>' +
-      '<div class="lg-tabs" role="tablist">' + [['clublog', 'CLUBLOG'], ['eqsl', 'eQSL'], ['lotw', 'LoTW'], ['qrz', 'QRZ'], ['udp', 'UDP'], ['help', 'HELP']].map(([k, t], i) =>
+      '<div class="lg-tabs" role="tablist">' + [['clublog', 'CLUBLOG'], ['eqsl', 'eQSL'], ['lotw', 'LoTW'], ['qrz', 'QRZ'], ['udp', 'UDP'], ['swl', 'SWISSLOG WEB'], ['help', 'HELP']].map(([k, t], i) =>
         '<button type="button" data-t="' + k + '" aria-selected="' + (i === 0) + '">' + t + '</button>').join('') + '</div>' +
       helpTab('l-config') + keepNote('') +
       // Club Log
@@ -1752,6 +1752,8 @@
       (cfg.udp || []).map(udpRow).join('') + '</tbody></table>' +
       '<div class="lg-btns lg-udpp">' + Object.entries(UDP_PRESETS).map(([k, p]) => '<button class="btn" type="button" data-u="' + k + '" title="' + esc(p.tip) + '">+ ' + esc(p.btn) + '</button>').join('') + '</div>' +
       '<p class="lg-note">Un bouton ajoute une ligne avec le port et le format habituels de ce logbook (survolez-le pour le réglage à faire dans le logbook) ; vérifiez-les dans ses réglages. Deux logbooks sur le même PC : des ports différents.</p></div>' +
+      // SWISSLOG Web → ce carnet
+      swlPane(cfg) +
       '<div class="md-act"><span></span><button class="btn" value="cancel">Annuler</button><button class="btn btn-primary" type="button" data-a="ok">OK</button></div></form>');
     cdlg = { el: d };
     d.addEventListener('close', () => { if (cdlg && cdlg.el === d) cdlg = null; });
@@ -1783,10 +1785,36 @@
         out.textContent = 'Enregistrez d’abord (OK) les réglages modifiés · test en cours…';
         out.className = 'lg-tres';
         api.send(b.dataset.test === 'qrzxml' ? { t: 'qrz_test' } : { t: 'log_test', service: b.dataset.test });
+      } else if (b.dataset.a === 'swlnow') {
+        api.send({ t: 'log_swl', now: true });
       } else if (b.dataset.a === 'ok') {
         api.send({ t: 'log_cfg_set', cfg: readCfg(f) });
       }
     });
+  }
+  // SWISSLOG Web (log web) : ses QSO relevés dans ce carnet, chacun sous l'indicatif qui l'a fait
+  function swlState(st) {
+    if (!st) return '';
+    if (st.busy) return '⏳ Relève en cours…';
+    if (!st.at) return 'Pas encore de relève.';
+    return (st.ok === false ? '✗ ' : '✓ ') + 'Dernière relève : ' + new Date(st.at).toLocaleString('fr-BE') + ' — ' + (st.msg || '') + (st.added ? ' · ' + st.added + ' QSO ajoutés depuis le démarrage' : '');
+  }
+  function swlPane(cfg) {
+    const c = cfg.swl || {};
+    return '<div data-p="swl" class="lg-pp" hidden>' +
+      '<p class="lg-note"><b>SWISSLOG Web</b> (log web, sur ce serveur ou ailleurs) : ses QSO sont relevés dans ce carnet, chacun sous <b>l’indicatif qui l’a fait</b> (STATION_CALLSIGN : ON6DP, OP0P, ON6DP/P… ; à défaut, celui du log SWISSLOG Web). ' +
+      'Doublons ignorés (même indicatif, bande et mode à 30 minutes près) ; rien ne repart vers LoTW, eQSL, Club Log, QRZ ni en UDP. Les modifications et suppressions dans SWISSLOG Web ne sont pas reprises. ' +
+      'Clé : dans SWISSLOG Web, <b>Fichier › Synchroniser avec Ultimate Remote…</b> → <b>Créer la clé</b>, puis collez-la ici.</p>' +
+      '<label class="lg-chk"><input type="checkbox" name="swl.enabled"' + (c.enabled ? ' checked' : '') + '> Relever les QSO de SWISSLOG Web</label>' +
+      textField('Adresse de SWISSLOG Web', 'swl.url', c.url || 'http://127.0.0.1:9100', 'SWISSLOG Web sur ce même serveur : <b>http://127.0.0.1:9100</b> ; sinon son adresse internet (ex. https://swisslog.mondomaine.be).', 'maxlength="200"') +
+      secretField('Clé SWISSLOG Web', 'swl', 'key', cfg, 'Gardée sur ce serveur, jamais renvoyée au navigateur.') +
+      '<label>Premier passage <select name="swl.from">' + [['all', 'Tout le log de SWISSLOG Web (historique compris)'], ['now', 'Seulement les QSO enregistrés à partir de maintenant']].map(([v, t]) =>
+        '<option value="' + v + '"' + ((c.from || 'all') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><small>Tout le log : par lots de 1000 QSO, quelques minutes pour 165 000 QSO.</small></label>' +
+      '<label class="lg-w8">Toutes les (secondes) <input type="number" min="30" max="3600" name="swl.every" value="' + esc(c.every || 60) + '"></label>' +
+      '<label class="lg-chk"><input type="checkbox" name="swl.restart"> Recommencer depuis le début au prochain OK (tout est relu ; les QSO déjà au carnet sont ignorés)</label>' +
+      '<p class="lg-note">Relevés jusqu’au QSO n° <b>' + (c.after >= 0 ? esc(c.after) : '—') + '</b> de SWISSLOG Web. <span data-swlst>' + esc(swlState(c.state)) + '</span></p>' +
+      '<div class="lg-btns"><button class="btn" type="button" data-test="swl">Tester</button><button class="btn" type="button" data-a="swlnow">Relever maintenant</button><span class="lg-tres" data-tr="swl"></span></div>' +
+      '<p class="lg-note">Dans l’autre sens (QSO de ce carnet → SWISSLOG Web) : onglet <b>UDP</b>, adresse 127.0.0.1, le port de l’emplacement « SEULEMENT les requêtes de mise en log de QSO » de SWISSLOG Web (ex. 2238), format WSJT-X « Logged ADIF », vos indicatifs (ex. ON6DP OP0P). Un QSO qui fait l’aller-retour n’est pas doublé.</p></div>';
   }
   // Logbooks du PC : port et format habituels (réglables ensuite dans la ligne)
   const UDP_PRESETS = {
@@ -1814,6 +1842,7 @@
       const k = tr.querySelector('[data-k="key"]').value.trim();
       if (c && k) out.qrz.keys[c] = k;
     });
+    out.swl = { enabled: v('swl.enabled'), url: v('swl.url'), key: v('swl.key'), from: v('swl.from'), every: Number(v('swl.every')) || 60, restart: v('swl.restart') };
     out.udp = [];
     f.querySelectorAll('[data-g="udp"] tbody tr').forEach((tr) => {
       const g = (k) => tr.querySelector('[data-k="' + k + '"]');
@@ -2222,6 +2251,9 @@
         if (f.delay && f.delay.value === '') f.delay.value = c.delay;
       }
       if (cdlg && !m.quiet) { drawCfg(m.cfg, m.saved); noAutofill(cdlg.el); }
+    } else if (m.t === 'log_swl') {
+      const out = cdlg && cdlg.el && cdlg.el.querySelector('[data-swlst]');
+      if (out) out.textContent = swlState(m.st);
     } else if (m.t === 'log_test') {
       const out = cdlg && cdlg.el && cdlg.el.querySelector('[data-tr="' + m.service + '"]');
       if (out) { out.textContent = (m.ok ? '✓ ' : '✗ ') + m.msg; out.className = 'lg-tres ' + (m.ok ? 'ok' : 'err'); }
