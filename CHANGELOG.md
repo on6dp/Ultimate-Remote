@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.51** — Guide des administrateurs au nom d'Ultimate Remote, sans indicatifs du club ; membre = tout radioamateur, selon la licence de son pays ; User-Agent UltimateRemote
 - **0.44.50** — Dépôt GitHub renommé on6dp/Ultimate-Remote : recherche des mises à jour, script de mise à jour, lien de l'installateur Windows, User-Agent et manuels sur le nouveau nom
 - **0.44.49** — Connexion ouverte aux radioamateurs du monde entier : identifiant = tout indicatif radioamateur (format UIT, préfixe d'un pays DXCC) ou écouteur belge ONL ; identifiants libres (BONJOUR, ADMIN, ROOT…) refusés à la connexion, à la page Station, dans adduser.js et importusers.js ; onlyPrefixes (vide) pour restreindre de nouveau, allowedPrefixes ignoré. Manuels : noms des boutons dans la langue de l'interface, aides traduites en préparation (repli sur l'aide anglaise)
 - **0.44.48** — FreeDATA dans la Remote Station : nouvel onglet FreeDATA (dashboard, ligne MODES de la face avant) pour échanger des messages avec les stations FreeDATA 0.18 — modem OFDM de codec2 sur le serveur (lib/bin/fdatad, Linux et Windows : DATAC13, DATAC14, DATAC4, OFDM 500, DATAC1, OFDM 2438), protocole porté de FreeDATA (CQ, QRV, PING, balise, sessions ARQ avec accusés, répétitions et vitesse selon le SNR, messages compressés) ; stations entendues, activité, conversations et pièces jointes reçues ; réponses automatiques seulement quand celui qui a la main a la page ouverte ; émission par la page Station comme le RTTY (rien à changer au club).

@@ -120,7 +120,7 @@ Words that come up often in this manual and on the screen.
 3. The browser stays logged in for **7 days**: when you reload the page, you go straight back to the dashboard.
 4. `Déconnexion` (log out, top right) ends the session and forgets the browser: do this on a PC that is not yours.
 
-- **Who can log in** (0.44.49): any radio amateur in the world, with **their callsign** as login (ON4ABC, F4ABC, DL1ABC, K1ABC…), and Belgian listeners (ONL…). No free-form logins: BONJOUR, ADMIN, ROOT… are refused. Accounts are still created by a club administrator.
+- **Who can log in** (0.44.49): any radio amateur in the world, with **their callsign** as login (ON4ABC, F4ABC, DL1ABC, K1ABC…), and Belgian listeners (ONL…). No free-form logins: BONJOUR, ADMIN, ROOT… are refused. Everyone transmits in accordance with the licence of their own country. Accounts are still created by an administrator of the station.
 - **Listener** callsigns (ONL…) can see and hear everything, but cannot transmit or change the power.
 - After **15 minutes without any action**, you are logged out. A warning appears one minute before, with a `Rester connecté` (stay logged in) button. This never happens during a transmission.
 - The `HELP` button at the top right opens this manual in a new tab.
