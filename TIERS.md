@@ -16,6 +16,13 @@ Conséquence : le projet Remote Station, qui inclut ce décodeur, doit être red
 - Copyright Joe Taylor (K1JT), Steven Franke (K9AN) et l'équipe WSJT-X
 - Licence : GNU GPL v3 (texte dans `native/wspr/COPYING`)
 
+## MSK144 (codage et décodage portés de WSJT-X)
+
+`public/js/msk144.js` (codage : CRC-13, LDPC (128, 90), trame et modulation MSK, comme `genmsk_128_90.f90`) et `lib/msk144dec.js` (décodeur temps réel : `msk144_decode.f90`, `msk144spd.f90`, `msk144sync.f90`, `msk144decodeframe.f90`, `bpdecode128_90.f90`, `unpack77` de `packjt77.f90`) sont des portages en JavaScript, faits pour ce projet, des sources Fortran de WSJT-X 3.3 ; les tables de la matrice génératrice et des contrôles de parité (`ldpc_128_90_generator.f90`, `ldpc_128_90_reordered_parity.f90`) en sont reprises telles quelles.
+
+- Copyright Joe Taylor (K1JT), Steven Franke (K9AN) et l'équipe WSJT-X
+- Licence : GNU GPL v3 (texte dans `native/wspr/COPYING`)
+
 ## Moteur de décodage FT8 / FT4 / FT2 de WSJT-X (avec le décodeur FT8 de JTDX)
 
 `lib/bin/wsjtxd` (Linux x86-64) et `lib/bin/wsjtxd.exe` (Windows x64) relient le moteur de décodage de WSJT-X 3.3 (`DecoderEngine.h`, `lib/decoder_engine.f90` et les décodeurs FT8 « classique » et « MTD » multi-passes — ce dernier repris de JTDX —, FT4, etc.) à un petit programme propre à ce projet, `native/wsjtx/wsjtxd.c` (processus permanent : périodes reçues sur l'entrée standard, décodages sur la sortie standard). Compilé par `native/wsjtx/build.py` (avec OpenMP, `native/wsjtx/build-wsjtxd.sh` ; Windows : `windows/build.sh`) à partir du dépôt https://github.com/WSJTX/wsjtx (étiquette v3.3.0-beta2), sans FFTW (`fftw_kiss.c`) ni Boost (`native/wsjtx/crc.c` remplace `crc10/13/14.cpp`) ; `stubs.c` neutralise le suivi IPC et ThreadSanitizer de l'application.

@@ -4192,3 +4192,15 @@ body.panel-popup { min-height: calc(100vh / var(--zoom, 1)); }
 .ft-qosk .qs-vgrip { position: absolute; left: 0; right: 0; top: -5px; height: 9px; cursor: ns-resize; z-index: 3; }
 .ft-qosk .qs-vgrip::after { content: ''; position: absolute; top: 2px; left: 50%; width: 64px; margin-left: -32px; height: 5px; border-radius: 3px; background: #c8d0dc; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
 .ft-qosk .qs-vgrip:hover::after { background: #00d4ff; }
+/* MSK144 : page propre (fenêtre FT8 réutilisée) — réglages du mode visibles, options propres au FT8 cachées */
+.dg-msk { display: none; }
+.msk-pane .dg-bar > .dg-msk { display: inline-flex; align-items: center; gap: 5px; }
+.msk-pane .dg-bar .dg-msk .dg-f { color: #ffe600; font-weight: 800; font-size: 13px; }
+.dg-mskf.dg-f { color: #7CF29F; font-weight: 800; }
+.dg-mskp { padding: 2px 7px; border-radius: 6px; border: 1px solid #2f6db3; background: #0d2c52; color: #fff; font: 800 12px/1.3 inherit; }
+.dg-mskp:empty { display: none; }
+.msk-pane .dg-split, .msk-pane .dg-hound, .msk-pane .dg-dual, .msk-pane .dg-qo, .msk-pane .dg-qosk, .msk-pane .ft-txside { display: none !important; }
+select#dgMskPer { width: auto; min-width: 0; }
+/* Bande émise (1000 à 2000 Hz) : voile léger, bords marqués, pour garder la cascade lisible */
+.msk-pane .dg-mk-tx { background: rgba(255, 32, 32, .045); border-right: 2px solid rgba(255, 90, 74, .7); }
+.msk-pane .dg-mk-rx { border-right: 2px solid rgba(78, 211, 123, .8); }

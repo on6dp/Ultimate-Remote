@@ -614,7 +614,7 @@ function relayAudio(buf) {
 
 // ---------------------------------------------------------------- modes numériques (FT8 / FT4)
 // Le décodage tourne dans un Worker (lib/digi-worker.js) dès qu'un membre ouvre la fenêtre FT8/FT4.
-const digi = { worker: null, hist: { FT8: [], FT4: [], FT2: [], WSPR: [], JT65: [] }, histB: { FT8: [], FT4: [], FT2: [], WSPR: [], JT65: [] }, latency: null, ms: 0, last: 0, dial: 0, jtty: new Map(), jttyB: new Map() };
+const digi = { worker: null, hist: { FT8: [], FT4: [], FT2: [], MSK144: [], WSPR: [], JT65: [] }, histB: { FT8: [], FT4: [], FT2: [], WSPR: [], JT65: [] }, latency: null, ms: 0, last: 0, dial: 0, jtty: new Map(), jttyB: new Map() };
 // Modes décodés aussi sur le récepteur SUB (FTDX101 en double réception, page des modes numériques de la face avant)
 const FT_DUAL_MODES = ['FT8', 'FT4', 'FT2', 'JT65', 'WSPR', 'JTTY', 'CW'];
 /** Double décodage FT (FTDX101 : récepteur SUB sur la voie droite) possible : TRX à deux voies son, double réception */
@@ -623,7 +623,15 @@ function ftDualOk() { return !!(station && station.rig && station.rig.DUAL_AUDIO
 function ftTxBOk() { return ftDualOk() && !!station.rig.DUAL_TX; }
 /** Ce membre veut aussi les décodages du récepteur SUB (page des modes numériques de la face avant FTDX101) */
 const ftDualConn = (c) => !!(c.ftDual && FT_DUAL_MODES.indexOf(c.digi) >= 0);
-const DIGI_MODES = ['FT8', 'FT4', 'FT2', 'RTTY', 'WSPR', 'JT65', 'JTTY', 'CW', 'SSTV'];
+const DIGI_MODES = ['FT8', 'FT4', 'FT2', 'MSK144', 'RTTY', 'WSPR', 'JT65', 'JTTY', 'CW', 'SSTV'];
+// MSK144 (météores) : période T/R de la station, commune à tous (décodeur et émission). 0 = automatique : 15 s sur 6 m et
+// 4 m, 30 s sur 2 m et au-dessus (habitudes de la Région 1) ; 15 ou 30 = imposée par celui qui a la main
+let mskPerSet = 0;
+function mskPeriod() {
+  if (mskPerSet === 15 || mskPerSet === 30) return mskPerSet;
+  const hz = Number(radio && (radio.txVfo === 1 ? radio.freqB : radio.freq)) || 0;
+  return hz >= 100e6 ? 30 : 15;
+}
 // Images SSTV reçues (mémoire + dossier sstv/)
 const { SstvStore } = require('./lib/sstv-store.js');
 const sstvStore = new SstvStore(path.join(ROOT, 'sstv'), (m) => console.error(m));
@@ -692,7 +700,7 @@ function updateDigi() {
   const modes = digiModes();
   if (modes.size) startDigi();
   if (digi.worker) {
-    digi.worker.postMessage({ t: 'modes', modes: Array.from(modes) });
+    digi.worker.postMessage({ t: 'modes', modes: Array.from(modes), mskP: mskPeriod() });
     if (!sstvAuto && modes.has && modes.has('SSTV')) digi.worker.postMessage({ t: 'sstv_ctl', op: 'auto', on: false });
     // Décodage FT du récepteur SUB : quelqu'un l'a demandé (ou l'émission auto est sur le VFO-B) et le TRX le permet
     let wantB = false;
@@ -824,7 +832,7 @@ function onDigi(m) {
     const item = { slot: m.slot, list: m.list };
     const sideB = m.ch === 1;
     // Passe normale reçue pour cette période (FT8 / FT4) : une émission de la séquence qui l'attendait peut partir
-    if (FTX_SLOT[m.mode] && (m.phase === 'normal' || (!m.phase && !m.early))) {
+    if (FTX_SLOT[m.mode] && m.mode !== 'MSK144' && (m.phase === 'normal' || (!m.phase && !m.early))) {
       const key = (sideB ? 'B' : 'A') + m.mode;
       digi.normal = digi.normal || {};
       digi.normal[key] = Math.max(digi.normal[key] || 0, m.slot);
@@ -840,7 +848,7 @@ function onDigi(m) {
     const h = (sideB ? digi.histB : digi.hist)[m.mode];
     if (!h) return;
     h.push(item);
-    while (h.length > (m.mode === 'FT2' ? 120 : 40)) h.shift();
+    while (h.length > (m.mode === 'FT2' || m.mode === 'MSK144' ? 120 : 40)) h.shift();
     if (sideB) {
       // Récepteur SUB : à ceux qui l'ont demandé ; l'émission auto sur le VFO-B suit ses décodages
       const msgB = JSON.stringify({ t: 'ftx', mode: m.mode, slot: m.slot, list: m.list, latency: m.latency, side: 'B' });
@@ -2536,7 +2544,7 @@ function inTxRange(hz) {
 const STATS = require('./lib/stats.js');
 const BANDPLAN = require('./public/js/bandplan.js');
 const usage = { txS: 0, last: 0 };
-const VIEW_MODE = { rtty: 'RTTY', jtty: 'JTTY', wspr: 'WSPR', jt65: 'JT65', sstv: 'SSTV', cw: 'CW' };
+const VIEW_MODE = { rtty: 'RTTY', jtty: 'JTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', sstv: 'SSTV', cw: 'CW' };
 function usageDigi() {
   const v = ctlView && controller && ctlView.conn === controller ? ctlView : null;
   if (!v) return '';
@@ -2825,6 +2833,7 @@ function publicState() {
     // Émission FT8 / FT4 / FT2 programmée ou en cours
     seq: seqPublic(),
     hound: ftHound, // FT8 en DXpédition : 0 normal, 1 HOUND (FOX classique), 2 HOUND SuperFox
+    msk: { p: mskPeriod(), set: mskPerSet }, // MSK144 : période T/R en service (s) et réglage (0 = automatique selon la bande)
     cw: cwPublic(),
     ftx: ftxPend ? { id: ftxPend.id, state: ftxPend.state, mode: ftxPend.mode, text: ftxPend.sent || ftxPend.text, at: ftxPend.at, f0: ftxPend.f0, by: ftxPend.conn.user.call, seconds: ftxPend.seconds, sstv: ftxPend.sstv || undefined,
       extra: ftxPend.extra ? ftxPend.extra.map((e) => ({ text: e.sent || e.text, f0: e.f0 })) : undefined, txDt: ftxPend.txDt, txWhy: ftxPend.txWhy } : null,
@@ -2987,10 +2996,13 @@ function startPtt(conn, voice, wantFdv) {
 // message tout de suite, puis le serveur met le TRX en émission juste avant le début du créneau ; la page joue le
 // signal à l'heure dite et prévient à la fin → retour en réception. Une émission par clic.
 const FTX_SLOT = { FT8: 15000, FT4: 7500, FT2: 3750 };
+// MSK144 : période de 15 ou 30 s selon la bande (mskPeriod)
+Object.defineProperty(FTX_SLOT, 'MSK144', { enumerable: true, get: () => mskPeriod() * 1000 });
 const FTX_T0 = 500; // début du signal après le début de la période (ms), comme WSJT-X
 // Départ en retard encore accepté dans la période en cours (réponse cliquée juste après le décodage, comme WSJT-X) :
 // le correspondant décode encore (DT jusqu'à +2,5 s en FT8)
-const FTX_LATE = { FT8: 2300, FT4: 800, FT2: 250 };
+// MSK144 : les pings arrivent n'importe quand dans la période, un départ en retard ne gêne pas le correspondant
+const FTX_LATE = { FT8: 2300, FT4: 800, FT2: 250, MSK144: 6000 };
 const FTX_KEY_LEAD = 400; // passage en émission avant le début du signal (ms)
 // Ordre d'émission donné plus tôt quand la page Station met du temps à lancer le signal (choix du VFO d'émission relu
 // par le TRX, échange A ⇄ B en SPLIT…) : temps mesuré aux dernières émissions + la liaison + 150 ms, 1,5 s au plus
@@ -3010,7 +3022,7 @@ const FTX_PREP = 450;     // délai minimal entre la demande et le départ du si
 // signal est assez proche ; le signal part quand même au début de la période (sinon le correspondant ne le décode pas)
 // Clic pendant notre propre période d'émission : départ immédiat (comme WSJT-X), message tronqué à la fin de la période.
 // Il faut au moins ce temps restant dans la période (ms) ; sinon la période suivante de même parité.
-const FTX_CLICK_MIN = { FT8: 2500, FT4: 1500, FT2: 900 };
+const FTX_CLICK_MIN = { FT8: 2500, FT4: 1500, FT2: 900, MSK144: 4000 };
 const FTX_END = 'fin du message';
 const FTX_SWITCH = 'message suivant'; // émission coupée pour repartir aussitôt avec le message suivant de la séquence
 let ftxPend = null; // { id, conn, mode, text, f0, at, state: 'wait' | 'tx', ready, seconds, sent, timer }
@@ -3194,15 +3206,31 @@ function ftxCancel(reason, quiet) {
   broadcast();
 }
 
+// Codeur FT (ft8_lib en WebAssembly, le même que la page Station) chargé à la première émission MSK144
+let ftxEncNode = null;
+function mskWave(text) {
+  if (!ftxEncNode) ftxEncNode = require('./public/js/ftxenc.js').loadSync(fs.readFileSync(path.join(ROOT, 'public', 'js', 'ftx-enc.wasm')));
+  const MSK = require('./public/js/msk144.js');
+  const e = ftxEncNode.encode('FT8', text, AUDIO_RATE, 1000);
+  if (!e || !e.tones) return null;
+  const { tones } = MSK.fromFt8(e.tones);
+  const w = MSK.synth(tones, AUDIO_RATE, mskPeriod() - FTX_T0 / 1000 - 0.4);
+  const pcm = new Int16Array(w.length);
+  for (let i = 0; i < w.length; i++) pcm[i] = Math.round(w[i] * 0.85 * 32767);
+  return { text: e.text || text, b64: Buffer.from(pcm.buffer).toString('base64') };
+}
 function ftxRequest(conn, m) {
   const err = (msg) => msg;
   const mode = String(m.mode || '');
   if (!FTX_SLOT[mode]) return err('Mode numérique inconnu');
   const text = String(m.text || '').toUpperCase().replace(/[^ -~]/g, '').replace(/\s+/g, ' ').trim().slice(0, 37);
   if (!text || /[{}]/.test(text)) return err('Message incomplet : ' + (text || '(vide)') + ' — choisissez d’abord le correspondant');
-  const f0 = Math.round(Number(m.f0));
+  // MSK144 : tonalités fixes de 1000 et 2000 Hz (centre 1500 Hz), comme WSJT-X
+  const f0 = mode === 'MSK144' ? 1500 : Math.round(Number(m.f0));
   if (!(f0 >= 200 && f0 <= 2900)) return err('Fréquence d’émission audio hors plage (200 à 2900 Hz)');
-  if (!station || station.caps.indexOf('ftxtx') < 0) {
+  if (mode === 'MSK144' && /;/.test(text)) return err('MSK144 : pas de message double (« RR73; … »)');
+  // MSK144 : signal fabriqué ici et joué par la page Station comme le RTTY (« audiotx »)
+  if (!station || station.caps.indexOf(mode === 'MSK144' ? 'audiotx' : 'ftxtx') < 0) {
     return err('La page Station du club ne sait pas encore émettre en ' + mode + ' (ancienne version) : ' +
       (conn.user.admin ? 'rechargez-la (voyant STATION → « Recharger la page Station »).' : 'un administrateur doit la recharger.'));
   }
@@ -3212,6 +3240,13 @@ function ftxRequest(conn, m) {
   if (why) return err('Émission refusée : ' + why);
   const md = (radio.txVfo === 1 ? radio.modeB : radio.mode) || '';
   if (!digiModeOk(md)) return err('Mettez d’abord le VFO d’émission en ' + digiModeName() + ' (mode actuel : ' + (md || '?') + ')');
+  // MSK144 : message codé comme en FT8 (77 bits), puis CRC-13, LDPC (128, 90) et MSK à 2000 bauds ; signal répété
+  // jusqu'à 0,4 s avant la fin de la période (le TRX repasse en réception pour la période du correspondant)
+  let msk = null;
+  if (mode === 'MSK144') {
+    msk = mskWave(text);
+    if (!msk) return err('Message impossible à coder en MSK144 : « ' + text + ' »');
+  }
   const now = Date.now();
   // Réponse cliquée : on peut partir en retard dans notre période (le message est coupé à la fin de la période)
   const lateMax = m.keyNow ? FTX_SLOT[mode] - FTX_T0 - FTX_PREP - FTX_CLICK_MIN[mode] : null;
@@ -3229,7 +3264,8 @@ function ftxRequest(conn, m) {
     // PTT tout de suite seulement si le signal part tout de suite (jamais d'émission « à vide » avant la période)
     keyNow: !!m.keyNow && slot.at - now <= 1000 };
   ftxPend = p;
-  toStation({ t: 'cmd', op: 'ftxprep', id: p.id, mode, text, f0, extra: extra || undefined });
+  if (msk) { p.text = msk.text; toStation({ t: 'cmd', op: 'audioprep', id: p.id, mode, rate: AUDIO_RATE, data: msk.b64 }); }
+  else toStation({ t: 'cmd', op: 'ftxprep', id: p.id, mode, text, f0, extra: extra || undefined });
   p.lead = keyLead();
   p.timer = setTimeout(() => ftxKey(p), Math.max(0, p.at - p.lead - now));
   broadcast();
@@ -3940,7 +3976,7 @@ function seqCfg(conn, m) {
     seq.f0 = f0;
     // Émission en cours : le signal change de fréquence tout de suite (page Station : refait et repris au même instant)
     const p = ftxPend;
-    if (p && p.state === 'tx' && p.conn === seq.conn && p.f0 !== f0 && FTX_SLOT[p.mode]) {
+    if (p && p.state === 'tx' && p.conn === seq.conn && p.f0 !== f0 && FTX_SLOT[p.mode] && p.mode !== 'MSK144') {
       p.f0 = f0;
       toStation({ t: 'cmd', op: 'ftxretune', id: p.id, f0 });
     }
@@ -4121,7 +4157,7 @@ async function audioRequest(conn, m) {
  */
 function ftxHoldUntil(p) {
   const P = FTX_SLOT[p.mode];
-  if (!P || p.mode === 'FT2' || !seq || !seq.on || seq.conn !== p.conn || seq.hound) return 0;
+  if (!P || p.mode === 'FT2' || p.mode === 'MSK144' || !seq || !seq.on || seq.conn !== p.conn || seq.hound) return 0;
   // Premier message après un clic (bouton Tx, touche F1…F7, double-clic) : l'opérateur vient de choisir, il part sans attendre
   if (seq.fresh) return 0;
   // Seulement si une réponse peut changer le message : QSO en cours (Tx1 à Tx5), ou CQ avec « répondre au 1er »
@@ -4185,7 +4221,7 @@ function ftxKey(p) {
   if (why) return ftxCancel(why);
   const now = Date.now();
   p.state = 'tx';
-  if (['FT8', 'FT4', 'FT2'].indexOf(p.mode) >= 0) {
+  if (['FT8', 'FT4', 'FT2', 'MSK144'].indexOf(p.mode) >= 0) {
     ftTxSlots.push({ mode: p.mode, slot: Math.floor(p.at / FTX_SLOT[p.mode]) * FTX_SLOT[p.mode], text: p.sent || p.text });
     for (const e of p.extra || []) ftTxSlots.push({ mode: p.mode, slot: Math.floor(p.at / FTX_SLOT[p.mode]) * FTX_SLOT[p.mode], text: e.sent || e.text });
     while (ftTxSlots.length > 30) ftTxSlots.shift();
@@ -4689,9 +4725,10 @@ function onOperator(conn, m) {
       const mine = logCalls(conn);
       let txc = String(m.txc || '').toUpperCase().slice(0, 15);
       if (!txc || (mine.indexOf(txc) < 0 && !conn.user.admin)) txc = String(txCallFor(conn.user) || '').toUpperCase();
-      const want = ['FT8', 'FT4', 'FT2'].indexOf(m.mode) >= 0 ? [m.mode] : ['FT8', 'FT4', 'FT2'];
+      const want = ['FT8', 'FT4', 'FT2', 'MSK144'].indexOf(m.mode) >= 0 ? [m.mode] : ['FT8', 'FT4', 'FT2'];
       // « sat » : QSO par satellite (PROP_MODE SAT : QO-100…), en plus de leur bande — colonne SAT du tableau
-      const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
+      // MSK144 (météores) : bandes VHF / UHF
+      const BANDS = want[0] === 'MSK144' ? ['6m', '4m', '2m', '70cm'] : ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
       // Même carnet, même TX call, même mode : réponse déjà calculée (plusieurs pages ouvertes, chaque QSO)
       const ck = txc + '|' + want.join(',') + '|' + book.rev;
       if (ftDxccCache.k === ck) return send(conn, Object.assign({}, ftDxccCache.v, { calls: mine }));
@@ -5267,9 +5304,9 @@ function onOperator(conn, m) {
     case 'view': {
       // Onglet des modes numériques affiché par celui qui a la main : les autres peuvent le suivre (formation à distance)
       if (controller !== conn) return;
-      const TABS_OK = ['events', 'ftx', 'rtty', 'wspr', 'jt65', 'jtty', 'cw', 'sstv', 'sync', 'log'];
+      const TABS_OK = ['events', 'ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'sync', 'log'];
       const tab = TABS_OK.indexOf(m.tab) >= 0 ? m.tab : null;
-      const mode = ['FT8', 'FT4', 'FT2', 'JT65'].indexOf(m.mode) >= 0 ? m.mode : null;
+      const mode = ['FT8', 'FT4', 'FT2', 'MSK144', 'JT65'].indexOf(m.mode) >= 0 ? m.mode : null;
       if (!tab) return;
       // Repères de la cascade (RTTY A / B, CW, RX / TX) : nombres seulement
       const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
@@ -5526,6 +5563,23 @@ function onOperator(conn, m) {
       return;
     }
 
+    case 'msk_per': {
+      // MSK144 : période T/R (0 = automatique selon la bande, 15 ou 30 s) — choisie par celui qui a la main, pour toute la station
+      if (controller !== conn) return send(conn, { t: 'notice', level: 'error', msg: 'Prenez d’abord la main' });
+      const v = [0, 15, 30].indexOf(Number(m.v)) >= 0 ? Number(m.v) : 0;
+      if (v === mskPerSet) return;
+      const was = mskPeriod();
+      mskPerSet = v;
+      if (mskPeriod() !== was) {
+        if (seq && seq.on && seq.mode === 'MSK144') seqOff('période MSK144 changée');
+        if (ftxPend && ftxPend.mode === 'MSK144') ftxCancel('période MSK144 changée', true);
+      }
+      journal('msk_per', { by: conn.user.call, v });
+      updateDigi();
+      broadcast();
+      return;
+    }
+
     case 'ftx_hound': {
       // HOUND (FT8) : 0 normal, 1 FOX classique, 2 SuperFox — choisi par celui qui a la main, pour toute la station
       if (controller !== conn) return send(conn, { t: 'notice', level: 'error', msg: 'Prenez d’abord la main' });
@@ -5724,7 +5778,7 @@ function onStation(conn, m) {
     if (p && p.id === m.id && Number.isFinite(km) && km >= 0 && km < 5000) { ftxKeyMs.push(km); if (ftxKeyMs.length > 6) ftxKeyMs.shift(); p.keyMs = km; }
     if (p && p.id === m.id && FTX_SLOT[p.mode] && Number.isFinite(late) && Math.abs(late) < 20000) {
       const P = FTX_SLOT[p.mode];
-      const t0 = Math.floor(p.at / P) * P + (p.mode === 'FT8' || p.mode === 'FT4' ? FTX_T0 : 0);
+      const t0 = Math.floor(p.at / P) * P + (p.mode === 'FT8' || p.mode === 'FT4' || p.mode === 'MSK144' ? FTX_T0 : 0);
       p.txDt = Math.round((p.at - t0 + late) / 100) / 10;
       p.txWhy = { hold: Math.max(0, Math.round(p.at - t0)), late: Math.round(late), key: Number.isFinite(km) ? Math.round(km) : null, lead: p.lead || FTX_KEY_LEAD };
       if (p.txDt > 0.5) journal('ftx_dt', { mode: p.mode, dt: p.txDt, hold: p.txWhy.hold, late: p.txWhy.late, key: p.txWhy.key, lead: p.txWhy.lead });
@@ -5904,6 +5958,8 @@ function onStation(conn, m) {
     digi.dial = radio.freq;
     digi.dialB = radio.freqB || 0;
     digi.worker.postMessage({ t: 'dial', hz: radio.freq, hzB: radio.freqB || 0 }); // WSPR : fréquences des stations (VFO-A, VFO-B)
+    // MSK144 en période automatique : passage de 6 m / 4 m (15 s) à 2 m (30 s) → le décodeur change de période
+    if (mskPeriod() !== digi.mskP) { digi.mskP = mskPeriod(); updateDigi(); }
   }
   sendWorked(false);
   // Contexte AP du décodeur WSJT-X (comme WSJT-X / JTDX) : notre indicatif, le correspondant du QSO en cours, l'étape du QSO

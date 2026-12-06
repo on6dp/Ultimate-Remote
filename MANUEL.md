@@ -28,7 +28,7 @@
    - [11.1 Face avant du FTDX101](#face)
 - [12. Modes numériques](#numeriques)
    - [12.1 FT8 · FT4 · FT2](#ft8)
-   - [12.2 JT65](#jt65)
+   - [12.2 JT65 et MSK144](#jt65)
    - [12.3 RTTY](#rtty)
    - [12.4 WSPR](#wspr)
    - [12.5 JTTY](#jtty)
@@ -602,14 +602,14 @@ Adresse : **https://remote.op0p.be/ftdx101**. La face avant du FTDX101MP, où **
 <a id="numeriques"></a>
 ## 12. Modes numériques
 
-Les onglets du centre : **Modes**, **FT8 · FT4 · FT2**, **RTTY**, **WSPR**, **JT65**, **JTTY**, **CW**, **SSTV**, puis **Logbooks**, le bouton `Log QSO` et **Synchro**. Avec la main, un clic sur l'onglet d'un mode numérique (FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY, SSTV) met le TRX en **DATA-U** (USB-D sur l'IC-7300) sur le VFO écouté, même sous 10 MHz ; l'onglet **CW** le met en CW (CW-L sous 10 MHz, CW-U au-dessus ; CW-R / CW sur l'IC-7300), sauf s'il y est déjà. À droite des onglets FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY et CW, la **carte de bande** montre les spots du DX cluster (voir 12.3, « Carte de bande »). Vous n'avez **aucun logiciel à installer** (pas de WSJT-X, FLDIGI…) : tout se fait dans la page.
+Les onglets du centre : **Modes**, **FT8 · FT4 · FT2**, **RTTY**, **WSPR**, **JT65**, **MSK144**, **JTTY**, **CW**, **SSTV**, puis **Logbooks**, le bouton `Log QSO` et **Synchro**. Avec la main, un clic sur l'onglet d'un mode numérique (FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY, SSTV) met le TRX en **DATA-U** (USB-D sur l'IC-7300) sur le VFO écouté, même sous 10 MHz ; l'onglet **CW** le met en CW (CW-L sous 10 MHz, CW-U au-dessus ; CW-R / CW sur l'IC-7300), sauf s'il y est déjà. À droite des onglets FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY et CW, la **carte de bande** montre les spots du DX cluster (voir 12.3, « Carte de bande »). Vous n'avez **aucun logiciel à installer** (pas de WSJT-X, FLDIGI…) : tout se fait dans la page.
 
 - Le **décodage se fait sur le serveur**, à l'heure du serveur (synchronisée) : l'heure de votre PC et de celui du club n'a pas d'importance.
 - Le son du TRX n'est envoyé que si quelqu'un écoute ou regarde un onglet de mode numérique : les décodages commencent quelques secondes après l'ouverture de l'onglet.
 - **Liste des fréquences** (en haut de chaque onglet) : choisir une ligne envoie le TRX sur cette fréquence, en **DATA-U** (en CW pour l'onglet CW). Il faut avoir la main. Le bouton `↺` à côté ramène le TRX sur la fréquence choisie si quelqu'un a tourné le VFO entre-temps.
 - **Cascade** : chaque onglet montre le spectre de 0 à 3000 Hz qui défile. Un signal est un trait coloré ; sa position horizontale est sa fréquence audio.
 - **Ligne d'état** (à droite de la barre de l'onglet) : signale les problèmes (station hors ligne, BF non activée, TRX pas en DATA-U…) ou l'état du décodeur.
-- **Émission** en FT8 · FT4 · FT2, RTTY, JTTY, CW et SSTV, sous le **TX call** choisi dans la ligne Correspondant (ON5VL ou votre indicatif). Il faut avoir la main et l'émission autorisée. WSPR et JT65 sont pour l'instant en **réception** seulement *(bientôt)*.
+- **Émission** en FT8 · FT4 · FT2, MSK144, RTTY, JTTY, CW et SSTV, sous le **TX call** choisi dans la ligne Correspondant (ON5VL ou votre indicatif). Il faut avoir la main et l'émission autorisée. WSPR et JT65 sont pour l'instant en **réception** seulement *(bientôt)*.
 
 **Réglages de la cascade** (au-dessus de l'échelle, communs à tous les onglets et gardés dans votre navigateur)
 
@@ -746,9 +746,18 @@ Les grandes DXpéditions FT8 trafiquent en **FOX** : la DXpédition (le FOX) fai
 > - Sensibilité : FT8 vers −22 dB (−24 dB avec l'aide a priori), FT4 vers −17,5 dB. Une base de ~100 000 indicatifs (celle de JTDX) écarte les faux décodages très faibles.
 
 <a id="jt65"></a>
-### 12.2 JT65
+### 12.2 JT65 et MSK144
 
 Même fenêtre que FT8, mais avec des périodes d'une minute ; le TRX va sur la fréquence JT65 de sa bande. Les décodages arrivent vers la 52e seconde. Réception seulement.
+
+**MSK144 : trafic par météores (meteor scatter), page propre** (0.44.46). Onglet **MSK144**, à côté de JT65, dans le dashboard et sur la ligne MODES de la face avant : la page s’ouvre sur ce mode (le TRX passe en DATA-U / USB-D avec la main). Le signal ne passe que pendant les **pings**, ces quelques dixièmes de seconde où une traînée de météore réfléchit l’onde : les décodages arrivent donc n’importe quand dans la période, et rien d’anormal s’il ne se passe rien pendant plusieurs minutes (« en attente de pings »).
+
+- **Même disposition qu’en FT8** : cascade, Activité de bande, Fréquence RX, messages **Tx1 à Tx7**, séquence automatique (double-clic sur un CQ, réponse au 1er, abandon après N essais, fiche du carnet en fin de QSO), touches F1 à F7 et Échap. La colonne **T** (au lieu de DT) donne l’**instant du ping** dans la période.
+- **Fréquences d’appel** (liste au-dessus de la cascade) : 6 m **50,380** et 50,280 MHz, 4 m **70,230**, 2 m **144,360**, 70 cm **432,360** (Région 1, comme WSJT-X).
+- **Période T/R** : `AUTO` = **15 s** sur 6 m et 4 m, **30 s** sur 2 m et 70 cm ; ou imposée à 15 s / 30 s. Elle est **commune à toute la station** (décodeur et émission), choisie par celui qui a la main ; la période en service s’affiche à côté. Votre correspondant doit utiliser la même.
+- **Fréquences audio fixes** : émission de 1000 à 2000 Hz (centrée sur **1500 Hz**, 2000 bauds), réception 1500 Hz ± 50 Hz, comme WSJT-X ; la cascade montre la bande émise (rouge) et la fenêtre de réception (verte). Les clics sur la cascade ne changent rien dans cette page.
+- **Émission** : le message part au début de votre période et est **répété sans interruption** jusqu’à 0,4 s avant sa fin (le correspondant le reçoit au moment où passe un météore). Un message cliqué en cours de période part tout de suite (jusqu’à 6 s de retard), coupé à la fin de la période. Pas de message double (« RR73; … ») ni de « 2 à la fois », HOUND ou QO-100 dans cette page.
+- Stations entendues : envoyées à **PSK Reporter** (mode MSK144) ; QSO notés **MSK144** dans le carnet (ADIF MODE=MSK144) ; tableau des pays DXCC sur 6 m, 4 m, 2 m et 70 cm.
 
 <a id="rtty"></a>
 ### 12.3 RTTY

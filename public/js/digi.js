@@ -64,7 +64,9 @@
       ['12 m', 24919], ['10 m', 28180], ['6 m', 50318], ['2 m', 144170]],
     // FT2 (Decodium, IU8LMC) : fréquences de la liste de Decodium 4.0
     FT2: [['160 m', 1843], ['80 m', 3568], ['60 m', 5360], ['40 m', 7062], ['30 m', 10144], ['20 m', 14084], ['17 m', 18108],
-      ['15 m', 21144], ['12 m', 24923], ['10 m', 28184], ['6 m', 50316], ['4 m', 70157], ['2 m', 144177], ['70 cm', 432177]]
+      ['15 m', 21144], ['12 m', 24923], ['10 m', 28184], ['6 m', 50316], ['4 m', 70157], ['2 m', 144177], ['70 cm', 432177]],
+    // MSK144 (météores) : fréquences de la Région 1 de WSJT-X (6 m 50,380), plus 50,280 (appel MS du plan de bande)
+    MSK144: [['6 m', 50380], ['6 m', 50280], ['4 m', 70230], ['2 m', 144360], ['70 cm', 432360]]
   };
   // QO-100 (Es'hail-2) : on émet sur la FI du convertisseur 2,4 GHz (2 m, 70 cm ou 23 cm). qoIf = FI (MHz) qui
   // correspond à 2400,000 MHz (réglage qo100If du serveur ; 432,500 pour un convertisseur à OL 1967,5 MHz).
@@ -324,8 +326,16 @@
   // Dashboard : il s'ouvre sur le carnet (Logbooks) ; le bouton PROPAGATION (à droite de LOG QSO) ouvre la page Propagation ;
   // les modes ont chacun leur page (TRX SSB, TRX CW, TRX DIGI)
   let tab = POPUP ? store.get('ptab', 'ftx') : (window.RSLOG ? 'log' : 'events');
-  const FT_MODES = ['FT8', 'FT4', 'FT2'];
-  const ftStored = () => { const v = store.get('ftmode', store.get('mode', 'FT8')); return FT_MODES.indexOf(v) >= 0 ? v : 'FT8'; };
+  // Modes à séquence de QSO (Tx1…Tx7, émission auto) ; MSK144 a sa propre page (onglet msk, même fenêtre que FT8)
+  const FT_MODES = ['FT8', 'FT4', 'FT2', 'MSK144'];
+  const FT_SEG = ['FT8', 'FT4', 'FT2']; // boutons de la page FT8 · FT4 · FT2
+  const ftStored = () => { const v = store.get('ftmode', store.get('mode', 'FT8')); return FT_SEG.indexOf(v) >= 0 ? v : 'FT8'; };
+  // MSK144 : période T/R de la station (15 s sur 6 m et 4 m, 30 s sur 2 m, ou imposée), donnée par le serveur
+  const mskPer = () => { const st = api && api.state && api.state(); return (st && st.msk && st.msk.p) || 15; };
+  // Onglets qui utilisent la fenêtre FT8 (cascade, activité de bande, fréquence RX, messages Tx) et leur mode
+  const FT_PANE_MODE = { jt65: 'JT65', msk: 'MSK144' };
+  const ftPane = (t) => t === 'ftx' || !!FT_PANE_MODE[t];
+  let mskSeen = ''; // dernier état MSK144 affiché (réglage / période)
   let mode = ftStored();
   let rxF = Number(store.get('rxf', '1500')) || 1500;
   let txF = Number(store.get('txf', '1500')) || 1500; // fréquence audio d'émission (split : différente de RX)
@@ -346,10 +356,10 @@
   // ------------------------------------------------------------------ construction des onglets et des fenêtres
   // Même code pour le centre du dashboard et pour la fenêtre séparée (digi.html, sans l'onglet Activité).
   const TABS = [
-    ['events', 'Modes'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['log', 'Logbooks'], ['sync', 'Synchro']
+    ['events', 'Modes'], ['ftx', 'FT8 · FT4 · FT2'], ['ssb', 'SSB'], ['rtty', 'RTTY'], ['wspr', 'WSPR'], ['jt65', 'JT65'], ['msk', 'MSK144'], ['jtty', 'JTTY'], ['cw', 'CW'], ['sstv', 'SSTV'], ['fdv', 'FreeDV'], ['log', 'Logbooks'], ['sync', 'Synchro']
   ];
-  const MODE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'jtty', 'cw', 'sstv', 'sync'];
-  const WF_TABS = ['ftx', 'jt65', 'rtty', 'wspr', 'jtty', 'cw', 'sstv']; // onglets avec cascade
+  const MODE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv', 'sync'];
+  const WF_TABS = ['ftx', 'jt65', 'msk', 'rtty', 'wspr', 'jtty', 'cw', 'sstv']; // onglets avec cascade
   const SOON = {
   };
   const FTX_PANE = `
@@ -373,6 +383,10 @@
       <select id="dgPar" class="dg-par" aria-label="Période d'émission" title="Période d'émission. Auto : à l'opposé du correspondant choisi (double-clic sur son message), sinon la prochaine période. 1re = 00 / 30 s en FT8.">
         <option value="auto">AUTO</option><option value="0">0/15</option><option value="1">15/30</option>
       </select>
+      <label class="dg-chk dg-msk" title="MSK144 : durée des périodes d’émission et de réception, commune à toute la station (décodeur et émission). AUTO : 15 s sur 6 m et 4 m, 30 s sur 2 m et 70 cm (habitudes de la Région 1). Choisie par celui qui a la main ; le correspondant doit avoir la même."><span class="dg-f">T/R</span> <select id="dgMskPer" aria-label="Période MSK144">
+        <option value="0">AUTO</option><option value="15">15 s</option><option value="30">30 s</option>
+      </select> <b class="dg-mskp" id="dgMskNow"></b></label>
+      <span class="dg-f dg-msk dg-mskf" title="MSK144 : signal de 1000 à 2000 Hz (2000 bauds), toujours centré sur 1500 Hz ; décodage de 1450 à 1550 Hz (tolérance ± 50 Hz, comme WSJT-X)">TX / RX 1500 Hz</span>
       <label class="dg-hound" id="dgHoundWrap" title="DXpédition en FT8 : HOUND = vous appelez une DXpédition qui trafique en FOX (FOX classique, plusieurs QSO à la fois) ou en SuperFox (un seul signal large de 1,5 kHz, jusqu'à 9 stations à la fois). Choisi par celui qui a la main, pour toute la station."><span class="dg-f">Activité</span> <select id="dgHound"><option value="0">NORMALE</option><option value="1">HOUND · FOX</option><option value="2">HOUND · SuperFox</option></select></label>
       <span class="dg-hunt" title="DX (chasse à une DXpédition…) : indicatifs ou préfixes séparés par des espaces (ex. 3Y0K VP8 FT8W). Entrée : l’Activité de bande ne montre plus que leurs messages. Case vidée : tout le trafic revient."><span class="dg-f">DX</span> <input id="dgHunt" type="text" spellcheck="false" autocomplete="off" placeholder="3Y0K VP8…" maxlength="80"></span>
       <span class="dg-guet" title="GUET (comme « Wait and Call » de WSJT-X Improved) : indicatifs complets séparés par des espaces. Bouton allumé et main prise : dès qu’une de ces stations est décodée libre (CQ, 73, RR73 ou RRR), elle est appelée toute seule (Tx1, comme un double-clic), 3 fois au plus sans réponse ; si elle répond, la séquence automatique termine le QSO. Déjà contactée sur cette bande dans ce mode : pas appelée. ■ Arrêter, ou relâcher la main, éteint le guet."><span class="dg-f">GUET</span> <input id="dgGuet" type="text" spellcheck="false" autocomplete="off" placeholder="indicatif…" maxlength="60"><button class="btn dg-mini" type="button" id="dgGuetOn" aria-pressed="false">OFF</button></span>
@@ -1079,11 +1093,11 @@
   function sendView() {
     if (!api || !api.iControl() || (detached && HOST)) return;
     const marks = viewMarks();
-    const k = tab + '/' + (tab === 'ftx' || tab === 'jt65' ? mode : '') + '/' + JSON.stringify(marks);
+    const k = tab + '/' + (ftPane(tab) ? mode : '') + '/' + JSON.stringify(marks);
     if (k === viewSent) return;
     if (viewTimer) return; // au plus un envoi toutes les 150 ms pendant un glisser
     viewSent = k;
-    api.send({ t: 'view', tab, mode: tab === 'ftx' || tab === 'jt65' ? mode : null, marks });
+    api.send({ t: 'view', tab, mode: ftPane(tab) ? mode : null, marks });
     viewTimer = setTimeout(() => { viewTimer = null; sendView(); }, 150);
   }
   // Repères de l'opérateur suivi, repris ici (et par les décodeurs de cette page, pour lire le même signal)
@@ -1137,7 +1151,7 @@
   let rtBAuto = false; // décodeur B mis à 2100 Hz faute de savoir encore si le TRX envoie ses deux récepteurs
   // Fenêtre séparée (digi.html) : bandeau de titre comme la page TRX SSB — TX call, nom de la page selon l'onglet
   // Titre : « ON5VL - FT8/FT4/FT2 » (TX call, tiret, mode)
-  const HEADS = { ftx: ['FT8/FT4/FT2', 'FT modes et contests'], jt65: ['JT65', 'JT65'], rtty: ['RTTY', 'RTTY et contests'],
+  const HEADS = { ftx: ['FT8/FT4/FT2', 'FT modes et contests'], jt65: ['JT65', 'JT65'], msk: ['MSK144', 'MSK144 (météores)'], rtty: ['RTTY', 'RTTY et contests'],
     wspr: ['WSPR', 'WSPR'], jtty: ['JTTY', 'JTTY'], cw: ['CW', 'CW et contests'], sstv: ['SSTV', 'SSTV'] };
   // Ligne du haut de la fenêtre séparée : fréquence et mode du VFO choisi (VFO d'émission de la page en double réception,
   // sinon celui du TRX), qui a la main ; mode orange s'il ne convient pas à l'onglet (DATA pour FT8, RTTY, CW…)
@@ -1206,16 +1220,22 @@
     const mb = document.getElementById('msgs');
     // Dashboard, Propagation et Logbooks : pas de ligne QSO (la fiche du carnet a déjà indicatif et reports ; TX call dans la barre du haut)
     if (mb && !POPUP) mb.classList.toggle('qso-off', t === 'log' || t === 'events');
-    if (mb && ['ftx', 'wspr', 'jt65'].indexOf(t) >= 0) mb.dataset.rk = 'db';
+    if (mb && ['ftx', 'wspr', 'jt65', 'msk'].indexOf(t) >= 0) mb.dataset.rk = 'db';
     else if (mb && ['rtty', 'cw', 'sstv', 'jtty'].indexOf(t) >= 0) mb.dataset.rk = 'rst';
     store.set(POPUP ? 'ptab' : 'tab', t);
     // JT65 utilise la même fenêtre que FT8 / FT4 (cascade, activité de bande, fréquence RX, split)
-    let pane = detached && MODE_TABS.indexOf(t) >= 0 ? 'away' : t === 'jt65' ? 'ftx' : t;
+    // MSK144 aussi, sur sa propre page (onglet msk) : réglages propres au mode, ceux de FT8 cachés
+    let pane = detached && MODE_TABS.indexOf(t) >= 0 ? 'away' : FT_PANE_MODE[t] ? 'ftx' : t;
     if (pane === 'ftx') {
-      const want = t === 'jt65' ? 'JT65' : ftStored();
-      if (mode !== want) { mode = want; modeChanged(); if (api && t === 'jt65' && api.iControl()) setTimeout(autoQsy, 0); }
+      const want = FT_PANE_MODE[t] || ftStored();
+      if (mode !== want) { mode = want; modeChanged(); if (api && FT_PANE_MODE[t] && api.iControl()) setTimeout(autoQsy, 0); }
       const seg = $('dgModes');
-      if (seg) seg.style.display = t === 'jt65' ? 'none' : ''; // JT65 : pas de choix FT8 / FT4
+      if (seg) seg.style.display = FT_PANE_MODE[t] ? 'none' : ''; // JT65, MSK144 : pas de choix FT8 / FT4
+      const fp = document.querySelector('#centerPanel .ctab-pane[data-pane="ftx"]');
+      if (fp) fp.classList.toggle('msk-pane', t === 'msk');
+      // MSK144 : colonne T = instant du ping dans la période (comme WSJT-X), au lieu du DT
+      document.querySelectorAll('#centerPanel .dg-th.ft > span:nth-child(3)').forEach((x) => { x.textContent = t === 'msk' ? 'T' : 'DT'; x.title = t === 'msk' ? 'Instant du ping dans la période (s)' : ''; });
+      mskUi();
     }
     document.querySelectorAll('#centerPanel .ctab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     // Synchro (heure du PC, décalage DT) : utile en FT8 / FT4 / FT2, WSPR, JT65 ; pas en RTTY, JTTY, CW, SSTV
@@ -1394,7 +1414,7 @@
   function ctlRow() {
     const a = $('wfGain') && $('wfGain').closest('.wf-ctl'), va = $('ftVbarA');
     if (!a || !va) return;
-    const one = !ftDual && (tab === 'ftx' || tab === 'jt65') && !detached;
+    const one = !ftDual && ftPane(tab) && !detached;
     // WSPR, SSTV, JTTY : réglages de la cascade sur la ligne de la bande (une ligne de gagnée) — à droite de « Qui m'a
     // entendu ? » (WSPR), de « synchro 1200 Hz » et de la barre de réception (SSTV), de la note du mode (JTTY)
     const wb = tab === 'wspr' ? $('whBtn') : tab === 'sstv' ? ($('ssSyBtn') && $('ssSyBtn').closest('.ss-syw')) : tab === 'jtty' ? ($('jtStatus') && $('jtStatus').parentElement.querySelector('.dg-note')) : null;
@@ -1820,8 +1840,8 @@
   const BANDS_M = [[1.8, 2, '160m'], [3.5, 4, '80m'], [5.06, 5.45, '60m'], [7, 7.3, '40m'], [10.1, 10.15, '30m'], [14, 14.35, '20m'], [18.06, 18.17, '17m'],
     [21, 21.45, '15m'], [24.89, 24.99, '12m'], [28, 29.7, '10m'], [50, 54, '6m'], [70, 71, '4m'], [144, 148, '2m'], [420, 450, '70cm'], [1240, 1300, '23cm']];
   function periodMark(ctx, tday) {
-    if (tday == null || (tab !== 'ftx' && tab !== 'jt65')) { wfMark.per = null; wfMark.label = null; return; }
-    const P = { FT8: 15000, FT4: 7500, FT2: 3750, JT65: 60000 }[tab === 'jt65' ? 'JT65' : mode] || 15000;
+    if (tday == null || !ftPane(tab)) { wfMark.per = null; wfMark.label = null; return; }
+    const P = { FT8: 15000, FT4: 7500, FT2: 3750, JT65: 60000, MSK144: mskPer() * 1000 }[FT_PANE_MODE[tab] || mode] || 15000;
     const per = Math.floor(tday / P);
     if (wfMark.per != null && per !== wfMark.per) {
       ctx.fillStyle = 'rgba(255, 255, 255, .55)';
@@ -1855,7 +1875,7 @@
     // Repères partagés avec les autres onglets : ce que l'onglet FT a masqué ou pâli (zoom, VFO-B qui émet) est remis
     if (tab !== 'ftx') for (const id of ['dgMkRx', 'dgMkTx']) if ($(id)) { $(id).style.display = ''; $(id).classList.remove('mk-off'); }
     // Cascade du VFO-B (double réception) : son échelle ; repères RX / TX en FT8 / FT4 / FT2, JT65 et JTTY seulement
-    const flagsB = tab === 'ftx' || tab === 'jt65' || tab === 'jtty';
+    const flagsB = tab === 'ftx' || tab === 'jt65' || tab === 'msk' || tab === 'jtty';
     if (ftDual && wfFB.sctx && !flagsB) {
       ticks(wfFB.sctx, wfFB.cw, viewB());
       for (const id of ['ftMkRxB', 'ftMkTxB']) if ($(id)) $(id).style.display = 'none';
@@ -1913,17 +1933,20 @@
   let notchSeen = '';
   function drawFlags(c, w, side) {
     const B = side === 'B';
-    const tf = B ? txFB : txF, rf = B ? rxFB : rxF;
+    // MSK144 : émission de 1000 à 2000 Hz, réception 1500 ± 50 Hz (fixes)
+    const msk = tab === 'msk';
+    const tf = msk ? 1000 : B ? txFB : txF, rf = msk ? 1450 : B ? rxFB : rxF;
     const txOn = !ftDual || sd() === (B ? 'B' : 'A'); // double réception : drapeau TX pâle sur le VFO qui n'émet pas
     const VV = ftV(side); // plage affichée (zoom)
     // Largeur d'un signal FT8 (50 Hz) / FT4 (83 Hz) / JT65 (178 Hz) / JTTY (127 Hz, centré) : TX en rouge, RX en vert
     const bw = tab === 'jtty' ? 127 : mode === 'FT4' ? 83 : mode === 'FT2' ? 167 : mode === 'JT65' ? 178 : 50;
+    const bwT = msk ? 1000 : bw, bwR = msk ? 100 : bw;
     // Drapeaux TX (rouge) et RX (vert) avec leur fréquence ; hampe à la fréquence exacte, drapeau retourné près du bord droit
     c.font = 'bold 11px Verdana, "DejaVu Sans", Arial, sans-serif';
     c.textBaseline = 'middle';
-    const flag = (f, y, h, fill, pole, label) => {
+    const flag = (f, y, h, fill, pole, label, fbw) => {
       const x0 = ((f - VV.lo) / VV.span) * w;
-      const sw = Math.max(3, (bw / VV.span) * w);
+      const sw = Math.max(3, ((fbw || bw) / VV.span) * w);
       const fw = Math.max(sw, c.measureText(label).width + 12);
       // Hampe toujours à gauche de l'étiquette, sur la fréquence (comme le trait de la cascade)
       c.fillStyle = fill;
@@ -1934,12 +1957,12 @@
       c.fillText(label, Math.min(x0 + 7, w - fw + 7), y + h / 2 + 1);
     };
     // VFO qui n'émet pas : drapeau TX en bleu (comme le bouton VFO-B / SUB) au lieu du rouge
-    flag(tf, 14, 14, txOn ? 'rgba(190, 28, 28, .92)' : 'rgba(36, 86, 184, .92)', txOn ? '#ff7a6a' : '#7fb2ff', 'TX ' + Math.round(tf));
-    flag(rf, 29, 15, 'rgba(0, 140, 66, .92)', '#7CF29F', 'RX ' + Math.round(rf));
+    flag(tf, 14, 14, txOn ? 'rgba(190, 28, 28, .92)' : 'rgba(36, 86, 184, .92)', txOn ? '#ff7a6a' : '#7fb2ff', 'TX ' + (msk ? '1500' : Math.round(tf)), bwT);
+    flag(rf, 29, 15, 'rgba(0, 140, 66, .92)', '#7CF29F', 'RX ' + (msk ? '1500 ± 50' : Math.round(rf)), bwR);
     // Repères sur la cascade
-    const pos = (el, f) => { el.style.left = ((f - VV.lo) / VV.span) * 100 + '%'; el.style.width = (bw / VV.span) * 100 + '%'; el.style.display = f + bw < VV.lo || f > VV.lo + VV.span ? 'none' : ''; };
-    pos($(B ? 'ftMkRxB' : 'dgMkRx'), rf);
-    pos($(B ? 'ftMkTxB' : 'dgMkTx'), tf);
+    const pos = (el, f, fbw) => { el.style.left = ((f - VV.lo) / VV.span) * 100 + '%'; el.style.width = (fbw / VV.span) * 100 + '%'; el.style.display = f + fbw < VV.lo || f > VV.lo + VV.span ? 'none' : ''; };
+    pos($(B ? 'ftMkRxB' : 'dgMkRx'), rf, bwR);
+    pos($(B ? 'ftMkTxB' : 'dgMkTx'), tf, bwT);
     // NOTCH du TRX en service : trait orange sur la cascade (et petit drapeau « NOTCH » sur l'échelle), pour chaque VFO
     const nz = notchHz(side), mn = $(B ? 'ftMkNB' : 'dgMkN');
     if (mn) {
@@ -2587,21 +2610,21 @@
     '17m': [18068, 18095], '15m': [21000, 21070], '12m': [24890, 24915], '10m': [28000, 28070], '6m': [50000, 50100] };
   const BM_DG = { '160m': [1836, 1845], '80m': [3567, 3580], '40m': [7038, 7080], '30m': [10130, 10145], '20m': [14070, 14100],
     '17m': [18095, 18110], '15m': [21070, 21100], '12m': [24910, 24925], '10m': [28070, 28130], '6m': [50300, 50330] };
-  const BM_TABS = ['ftx', 'jt65', 'rtty', 'wspr', 'jtty', 'cw']; // pas en SSTV (une seule fréquence)
+  const BM_TABS = ['ftx', 'jt65', 'msk', 'rtty', 'wspr', 'jtty', 'cw']; // pas en SSTV (une seule fréquence)
   const BM_ANY = /\b(RTTY|BPS|RY|CW|WPM|FT8|FT4|FT2|PSK\d*|SSB|USB|LSB|JT65|JT9|MSK144|Q65|OLIVIA|SSTV|FM|AM|WSPR|JTTY|BEACON|NCDXF)\b/i;
   // Onglet FT8 / FT4 / FT2 : une plage par mode (la carte se recale quand on passe de FT4 à FT8…)
-  function bmGroup() { return tab === 'rtty' ? 'rtty' : tab === 'cw' ? 'cw' : tab === 'ftx' ? (FT_MODES.indexOf(mode) >= 0 ? mode.toLowerCase() : 'ft') : 'dg'; }
+  function bmGroup() { return tab === 'rtty' ? 'rtty' : tab === 'cw' ? 'cw' : tab === 'msk' ? 'msk' : tab === 'ftx' ? (FT_MODES.indexOf(mode) >= 0 ? mode.toLowerCase() : 'ft') : 'dg'; }
   // FT8 / FT4 / FT2 : fréquence d'appel du mode dans la bande ± 20 kHz (sinon : toutes les fréquences FT de la bande ± 20 kHz)
   function bmFtDef(band) {
     const f = [];
-    const ms = FT_MODES.indexOf(mode) >= 0 && DIAL[mode].some(([b]) => b.replace(/\s+/g, '') === band) ? [mode] : ['FT8', 'FT4', 'FT2'];
+    const ms = FT_MODES.indexOf(mode) >= 0 && DIAL[mode].some(([b]) => b.replace(/\s+/g, '') === band) ? [mode] : mode === 'MSK144' ? [] : ['FT8', 'FT4', 'FT2'];
     for (const m of ms) for (const [b, k] of DIAL[m]) if (b.replace(/\s+/g, '') === band) f.push(k);
     return f.length ? [Math.min.apply(null, f) - 20, Math.max.apply(null, f) + 20] : null;
   }
   // Mode suivi par l'onglet : nom (filtre, « déjà contacté ») et mots qui le reconnaissent dans le commentaire du spot
   function bmMode() {
-    const m = tab === 'ftx' ? mode : { rtty: 'RTTY', cw: 'CW', jt65: 'JT65', wspr: 'WSPR', jtty: 'JTTY' }[tab] || 'RTTY';
-    const want = m === 'RTTY' ? /RTTY|\bBPS\b|\bRY\b/i : m === 'CW' ? /\bCW\b|WPM/i : new RegExp('\\b' + m + '\\b', 'i');
+    const m = tab === 'ftx' ? mode : { rtty: 'RTTY', cw: 'CW', jt65: 'JT65', msk: 'MSK144', wspr: 'WSPR', jtty: 'JTTY' }[tab] || 'RTTY';
+    const want = m === 'RTTY' ? /RTTY|\bBPS\b|\bRY\b/i : m === 'CW' ? /\bCW\b|WPM/i : m === 'MSK144' ? /\bMSK(144)?\b/i : new RegExp('\\b' + m + '\\b', 'i');
     return { name: m, want };
   }
   const BM_KEEP = 30 * 60000;
@@ -2651,7 +2674,7 @@
     const s = store.get(bmKey(band), '');
     const m = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(s);
     if (m && Number(m[2]) - Number(m[1]) >= 2) return [Number(m[1]), Number(m[2])];
-    if (tab === 'ftx' && bmFtDef(band)) return bmFtDef(band);
+    if ((tab === 'ftx' || tab === 'msk') && bmFtDef(band)) return bmFtDef(band);
     const def = { rtty: BM_DEF, cw: BM_CW, dg: BM_DG }[bmGroup()] || BM_DG;
     if (def[band]) return def[band].slice();
     const b = BANDS_M.find((x) => x[2] === band);
@@ -2676,6 +2699,7 @@
     rtty: [['RTTY', /RTTY|\bBPS\b|\bRY\b/i], ['PSK', /\bPSK\d*\b|\bBPSK\d*\b/i], ['OLIVIA', /\bOLIVIA\b/i]],
     cw: [['CW', /\bCW\b|WPM/i]],
     jt65: [['JT65', /\bJT65\b/i], ['JT9', /\bJT9\b/i], ['Q65', /\bQ65\b/i]],
+    msk: [['MSK144', /\bMSK(144)?\b/i], ['Q65', /\bQ65\b/i], ['FT8', /\bFT8\b/i]],
     wspr: [['WSPR', /\bWSPR\b/i]],
     jtty: [['JTTY', /\bJTTY\b/i]]
   };
@@ -3023,7 +3047,7 @@
   // Spot cliqué sur dx.op0p.be ou cluster.op0p.be (via le dashboard) : l'onglet du mode s'ouvre et le TRX se cale dessus
   // comme avec la carte de bande. Renvoie false pour la phonie (SSB, AM, FM), réglée directement par le dashboard.
   function spotQsy(khz, M, call) {
-    const tabFor = { RTTY: 'rtty', CW: 'cw', FT8: 'ftx', FT4: 'ftx', FT2: 'ftx', JT65: 'jt65', WSPR: 'wspr', JTTY: 'jtty' }[M];
+    const tabFor = { RTTY: 'rtty', CW: 'cw', FT8: 'ftx', FT4: 'ftx', FT2: 'ftx', JT65: 'jt65', MSK144: 'msk', WSPR: 'wspr', JTTY: 'jtty' }[M];
     if (call && M !== 'WSPR') setDx({ call });
     if (!tabFor) return false;
     if (!api || !api.iControl()) { api && api.say('Prenez la main pour vous caler sur ' + (call || khz + ' kHz') + '.', 'warn'); return true; }
@@ -3055,8 +3079,9 @@
     const std = list.map((x) => x[1]).find((d) => khz >= d && khz - d <= 3);
     const nd = std ? Math.round(std * 1000) : Math.round((hz - 1500) / 100) * 100;
     qsyTo(nd / 1000);
-    if (M !== 'WSPR') setRx(hz - nd);
-    api.say((call ? call + ' : ' : '') + M + ' sur ' + (nd / 1000).toLocaleString('fr-BE') + ' kHz' + (M !== 'WSPR' ? ', réception à ' + (hz - nd) + ' Hz.' : '.'), '', 4000);
+    const rxSet = M !== 'WSPR' && M !== 'MSK144'; // MSK144 : réception fixe à 1500 Hz
+    if (rxSet) setRx(hz - nd);
+    api.say((call ? call + ' : ' : '') + M + ' sur ' + (nd / 1000).toLocaleString('fr-BE') + ' kHz' + (rxSet ? ', réception à ' + (hz - nd) + ' Hz.' : '.'), '', 4000);
     return true;
   }
   function bmInit() {
@@ -3522,7 +3547,7 @@
       .replace(/<MYLOC4>/g, String(myGrid || '').slice(0, 4).toUpperCase())
       .replace(/<FREQ>/g, fTx ? (fTx / 1e6).toFixed(3) : '')
       .replace(/<BAND>/g, curBand(r0.dualRx === 1 ? (r0.txVfo === 1 ? 'B' : 'A') : '').toUpperCase())
-      .replace(/<MODE>/g, { rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', jt65: 'JT65', wspr: 'WSPR' }[tab] || mode)
+      .replace(/<MODE>/g, { rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', jt65: 'JT65', msk: 'MSK144', wspr: 'WSPR' }[tab] || mode)
       .replace(/<QSOTIME>/g, p2(t0.getUTCHours()) + p2(t0.getUTCMinutes()))
       .replace(/<VER>/g, 'REMOTE STATION UBA-LGE')
       .replace(/<LT>/g, hmL).replace(/<LD>/g, ymdL).replace(/<LDT>/g, ymdL + ' ' + hmL).replace(/<ILDT>/g, ymdL + 'T' + hmL.slice(0, 2) + ':' + hmL.slice(2) + tzs)
@@ -5505,6 +5530,7 @@
   // Période du correspondant (parité du créneau de son message) : on émet dans l'autre période
   let dxPar = null;
   const SLOT_MS = { FT8: 15000, FT4: 7500, FT2: 3750 };
+  Object.defineProperty(SLOT_MS, 'MSK144', { enumerable: true, get: () => mskPer() * 1000 });
   // Fiche du QSO sous les macros : cachée par défaut (plus de place pour les fenêtres de trafic) ; elle apparaît au choix
   // d'un indicatif et se cache 2 s après l'enregistrement du QSO (log automatique ou ENREGISTRER LE QSO)
   let qsoHideT = 0;
@@ -6752,9 +6778,9 @@
     const t0 = Number(dx.t0) && end - Number(dx.t0) < 3 * 3600 * 1000 && end - Number(dx.t0) >= 0 ? new Date(Number(dx.t0)) : end;
     const hhmm = (d) => p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
     const ymd = (d) => d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
-    const digiRpt = ['FT8', 'FT4', 'FT2', 'JT65', 'WSPR'].indexOf(m) >= 0;
+    const digiRpt = ['FT8', 'FT4', 'FT2', 'MSK144', 'JT65', 'WSPR'].indexOf(m) >= 0;
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const MODES = ['RTTY', 'JTTY', 'CW', 'SSTV', 'FT8', 'FT4', 'FT2', 'JT65', 'PSK31', 'USB', 'LSB', 'FM', 'AM'];
+    const MODES = ['RTTY', 'JTTY', 'CW', 'SSTV', 'FT8', 'FT4', 'FT2', 'MSK144', 'JT65', 'PSK31', 'USB', 'LSB', 'FM', 'AM'];
     // Contest RTTY choisi : échange envoyé (sans le 599) et reçu, identifiant Cabrillo du contest
     // Échange envoyé : celui émis à ce correspondant (macro avec <EXCH>), sinon l'échange à lui donner (report fixe, zone…
     // ou n° de série de ce QSO) ; le n° de série passe au suivant quand le QSO est enregistré
@@ -6793,7 +6819,7 @@
     const f = dlg.querySelector('form');
     const msg = dlg.querySelector('.ql-msg');
     f.mode.addEventListener('change', () => {
-      const d = ['FT8', 'FT4', 'FT2', 'JT65'].indexOf(f.mode.value) >= 0;
+      const d = ['FT8', 'FT4', 'FT2', 'MSK144', 'JT65'].indexOf(f.mode.value) >= 0;
       const ph = ['USB', 'LSB', 'FM', 'AM'].indexOf(f.mode.value) >= 0;
       f.rst_sent.value = d ? dx.rpt || '-10' : ph ? '59' : dx.rst || '599';
       f.rst_rcvd.value = d ? dx.rptRx || '' : ph ? '59' : dx.rstRx || '599';
@@ -6838,6 +6864,7 @@
     if ($('rtcNr') && document.activeElement !== $('rtcNr')) $('rtcNr').value = String(n).padStart(3, '0');
   }
   function setTx(f, side) {
+    if (tab === 'msk') return; // MSK144 : émission toujours centrée sur 1500 Hz
     const v = Math.max(100, Math.min(WF_TOP - 100, Math.round(f)));
     if (side === 'B') { txFB = v; store.set('txfb', v); } else { txF = v; store.set('txf', v); }
     drawScale();
@@ -6846,6 +6873,7 @@
     sendView();
   }
   function setRx(f, side) {
+    if (tab === 'msk') return; // MSK144 : réception toujours à 1500 Hz ± 50 Hz
     const v = Math.max(100, Math.min(WF_TOP - 100, Math.round(f)));
     if (side === 'B') {
       rxFB = v;
@@ -6895,7 +6923,10 @@
   const dxEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const DXS = { on: store.get('dxccOn', '1') === '1', open: false, mode: store.get('dxccMode', 'FT'), data: null, t: 0, txc: '', pick: store.get('dxccCall', ''), w: Number(store.get('dxccW', '')) || 0, big: false, esc: null };
   // « sat » : QSO par satellite (QO-100…), colonne SAT ; le TRX sur une FI QO-100 (case QO-100 cochée) met cette colonne en bleu
-  const DX_BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
+  const DX_HF = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', 'sat'];
+  // Page MSK144 : QSO en MSK144 sur les bandes VHF / UHF
+  const DX_VHF = ['6m', '4m', '2m', '70cm'];
+  const dxMode = () => (tab === 'msk' ? 'MSK144' : DXS.mode);
   function dxShown() { const p = $('dgDx'); return !!p && FT_MODES.indexOf(mode) >= 0 && (ftDual ? DXS.open : DXS.on); }
   function dxAsk(delay) {
     if (!api || !dxShown()) return;
@@ -6903,7 +6934,7 @@
     DXS.t = setTimeout(() => {
       const st = api.state && api.state();
       DXS.txc = String((st && st.txCall) || '').toUpperCase();
-      api.send({ t: 'ft_dxcc', txc: DXS.pick || DXS.txc, mode: DXS.mode });
+      api.send({ t: 'ft_dxcc', txc: DXS.pick || DXS.txc, mode: dxMode() });
     }, delay || 200);
   }
   function dxLayout() {
@@ -6944,6 +6975,7 @@
     const p = $('dgDx');
     if (!p || p.hidden) return;
     const D = DXS.data || { rows: [], qsos: 0, total: 340, txc: '' };
+    const DX_BANDS = tab === 'msk' ? DX_VHF : DX_HF;
     const band = ((b0) => (b0 === '13cm' ? 'sat' : b0))(curBand(ftDual ? sd() : '')); // QO-100 : colonne SAT
     const rows = new Map((D.rows || []).map((r) => [r.p, r]));
     const heard = dxHeard();
@@ -6958,13 +6990,14 @@
     const inTop = new Set(top.map((r) => r.p));
     for (const r of D.rows || []) if (!inTop.has(r.p)) rest.push(Object.assign({ heard: heard.get(r.p) }, r));
     rest.sort((a, b) => a.p.localeCompare(b.p));
-    const bl = (b) => (b === 'sat' ? 'SAT' : b.replace(/m$/, ''));
+    const bl = (b) => (b === 'sat' ? 'SAT' : /cm$/.test(b) ? b : b.replace(/m$/, ''));
     const cell = (r, b) => { const v = r.b[b] || 0; return '<td class="b ' + (b === band ? 'cur ' : '') + (v === 2 ? 'c' : v === 1 ? 'w' : '') + '">' + (v === 2 ? 'C' : v === 1 ? 'W' : '') + '</td>'; };
     const line = (r) => {
       const ttl = (r.n || '') + (r.calls && r.calls.length ? ' — entendu : ' + r.calls.join(', ') : r.heard && r.heard.calls.length ? ' — entendu : ' + r.heard.calls.join(', ') : '');
       return '<tr class="' + (r.tag === 'NEW' ? 'dx-new' : r.tag ? 'dx-newb' : r.heard ? 'dx-hrd' : '') + '" title="' + dxEsc(ttl) + '"><td class="pf">' + dxEsc(r.p) + '</td><td class="ct">' + (r.tag ? '<i class="dx-tag">' + r.tag + '</i>' : '') + dxEsc(r.n || '') + '</td>' + DX_BANDS.map((b) => cell(r, b)).join('') + '</tr>';
     };
-    const modeSel = '<select id="dgDxMode" aria-label="Modes comptés">' + [['FT', 'FT8+FT4+FT2'], ['FT8', 'FT8'], ['FT4', 'FT4'], ['FT2', 'FT2']].map((o) => '<option value="' + o[0] + '"' + (DXS.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+    const modeSel = tab === 'msk' ? '<select id="dgDxMode" aria-label="Modes comptés" disabled><option value="MSK144" selected>MSK144</option></select>' :
+      '<select id="dgDxMode" aria-label="Modes comptés">' + [['FT', 'FT8+FT4+FT2'], ['FT8', 'FT8'], ['FT4', 'FT4'], ['FT2', 'FT2']].map((o) => '<option value="' + o[0] + '"' + (DXS.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
     const keep = p.querySelector('.dx-wrap') ? p.querySelector('.dx-wrap').scrollTop : 0;
     // TX call des statistiques : celui en service (par défaut) ou un autre indicatif du carnet (station, le vôtre)
     const cur = D.txc || DXS.txc || '';
@@ -6978,7 +7011,7 @@
       (ftDual ? '<button class="dg-mini" type="button" data-dxx title="Fermer">✕</button>' : '') + '</div>' +
       '<div class="dx-wrap"><table class="dx-t"><thead><tr><th>Pfx</th><th>Pays</th>' + DX_BANDS.map((b) => '<th class="b' + (b === band ? ' cur' : '') + '">' + bl(b) + '</th>').join('') + '</tr></thead><tbody>' +
       top.map(line).join('') + (top.length && rest.length ? '<tr class="dx-sep"><td colspan="' + (DX_BANDS.length + 2) + '"></td></tr>' : '') + rest.map(line).join('') +
-      (!top.length && !rest.length ? '<tr><td colspan="' + (DX_BANDS.length + 2) + '" class="dx-none">Aucun QSO ' + (DXS.mode === 'FT' ? 'FT8 / FT4 / FT2' : DXS.mode) + ' sous ce TX call.</td></tr>' : '') +
+      (!top.length && !rest.length ? '<tr><td colspan="' + (DX_BANDS.length + 2) + '" class="dx-none">Aucun QSO ' + (dxMode() === 'FT' ? 'FT8 / FT4 / FT2' : dxMode()) + ' sous ce TX call.</td></tr>' : '') +
       '</tbody></table></div>';
     p.querySelector('.dx-wrap').scrollTop = keep;
     colResize(p.querySelector('.dx-t'), 'dxcc2', store); // largeur des colonnes (poignée au bord droit de chaque titre) ; « dxcc2 » : anciennes largeurs trop larges oubliées
@@ -7432,15 +7465,27 @@
   }
   function setMode(m) {
     mode = m;
-    if (m !== 'JT65') store.set('ftmode', m);
+    if (FT_SEG.indexOf(m) >= 0) store.set('ftmode', m);
     modeChanged();
     announce();
+  }
+  // MSK144 : liste T/R (réglage de la station) et période en service ; libellés de la liste Période
+  function mskUi() {
+    const sel = $('dgMskPer');
+    if (!sel || tab !== 'msk') return;
+    const st = api && api.state && api.state();
+    const k = st && st.msk ? st.msk.set + '/' + st.msk.p : '';
+    if (k === mskSeen) return;
+    mskSeen = k;
+    if (st && st.msk && document.activeElement !== sel) sel.value = String(st.msk.set || 0);
+    if ($('dgMskNow')) $('dgMskNow').textContent = st && st.msk ? st.msk.p + ' s' : '';
+    parLabels();
   }
   // Liste Période : début et fin (s) de la 1re et de la 2e période du mode (FT8 0/15 · 15/30, FT4 0/7,5 · 7,5/15, FT2 0/3,75 · 3,75/7,5)
   function parLabels() {
     const p = $('dgPar');
     if (!p) return;
-    const L = { FT8: 15, FT4: 7.5, FT2: 3.75 }[mode] || 15;
+    const L = { FT8: 15, FT4: 7.5, FT2: 3.75, MSK144: mskPer() }[mode] || 15;
     const f = (x) => String(x).replace('.', ',');
     p.options[1].textContent = '0/' + f(L);
     p.options[2].textContent = f(L) + '/' + f(2 * L);
@@ -7448,6 +7493,7 @@
   function modeChanged() {
     parLabels();
     setTimeout(dxLayout, 0); // pas de statistiques DXCC FT en JT65
+    try { DXS.data = null; dxAsk(300); } catch (e) { /* pas encore prêt */ } // MSK144 ⇄ FT : tableau DXCC du mode affiché
     document.querySelectorAll('#dgModes .btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     applyFtDual();
     lastBand = 0;
@@ -7500,9 +7546,9 @@
   }
   // Clic sur un onglet de mode numérique (avec la main) : TRX mis en DATA-U (USB-D sur l'IC-7300) sur le VFO écouté,
   // même sous 10 MHz (les modes numériques se font toujours en bande latérale supérieure)
-  const DATA_TABS = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', jtty: 'JTTY', sstv: 'SSTV' };
+  const DATA_TABS = { ftx: 'FT8 / FT4 / FT2', rtty: 'RTTY', wspr: 'WSPR', jt65: 'JT65', msk: 'MSK144', jtty: 'JTTY', sstv: 'SSTV' };
   // Pages des modes (onglets du dashboard, ligne MODES de la face avant)
-  const PAGE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'jtty', 'cw', 'sstv'];
+  const PAGE_TABS = ['ftx', 'rtty', 'wspr', 'jt65', 'msk', 'jtty', 'cw', 'sstv'];
   function popWin(url, name, w, h) {
     const x = window.open(url, name, window.RSWINPOS ? RSWINPOS.feat(name, w, h) : 'width=' + w + ',height=' + h);
     if (!x) { if (api) api.say('Fenêtre bloquée par le navigateur : autorisez les fenêtres pop-up pour ce site.', 'warn', 6000); return null; }
@@ -7673,7 +7719,7 @@
     qsy();
   }
   function status() {
-    if (!api || (tab !== 'ftx' && tab !== 'jt65' && tab !== 'rtty')) return;
+    if (!api || (!ftPane(tab) && tab !== 'rtty')) return;
     const st = api.state();
     const el = $(tab === 'rtty' ? 'rtStatus' : 'dgStatus');
     let txt = '';
@@ -7681,6 +7727,8 @@
     if (!st || !st.station) { txt = 'Station hors ligne'; warn = true; }
     else if (!st.audio || !st.audio.active) { txt = 'La page Station n’envoie pas la BF : « Activer l’audio » sur le PC du club'; warn = true; }
     else if (tab === 'rtty') txt = ''; // RTTY : rien quand tout va bien (place pour les fenêtres de réception)
+    // MSK144 : les décodages n'arrivent qu'avec les pings (traînées de météores) : rien d'anormal sans décodage
+    else if (mode === 'MSK144') txt = !lastDecode || Date.now() - lastDecode > 120000 ? 'BF reçue · en attente de pings (météores)…' : 'BF reçue · décodage OK';
     else if (!lastDecode || Date.now() - lastDecode > (mode === 'JT65' ? 130000 : mode === 'FT8' ? 40000 : mode === 'FT2' ? 10000 : 20000)) txt = 'BF reçue · décodage au prochain cycle' + (mode === 'JT65' ? ' (vers la 52e seconde de chaque minute)' : '') + '…';
     else txt = 'BF reçue · décodage OK' + (st.digi && st.digi.engine === 'wsjtx' ? ' (moteur WSJT-X)' : '') + (st.digi && st.digi.latency != null ? ' · délai ' + st.digi.latency + ' ms' : '');
     if (st && st.radio && st.radio.mode && !/DATA|USB|-D/i.test(st.radio.mode)) { txt += ' · mode ' + st.radio.mode + ' : passez en DATA-U'; warn = true; }
@@ -7752,7 +7800,7 @@
   function clock() {
     progBar();
     const d = new Date(now());
-    const L = mode === 'JT65' ? 60 : mode === 'FT8' ? 15 : mode === 'FT2' ? 3.75 : 7.5;
+    const L = mode === 'JT65' ? 60 : mode === 'MSK144' ? mskPer() : mode === 'FT8' ? 15 : mode === 'FT2' ? 3.75 : 7.5;
     const s = (d.getTime() / 1000) % L;
     $('dgClock').textContent = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' UTC · ' + (L - s).toFixed(L < 5 ? 1 : 0).padStart(2, ' ') + ' s';
   }
@@ -7895,7 +7943,7 @@
     modeFor,
     goTab(t, m) {
       if (MODE_TABS.indexOf(t) < 0) return false;
-      if (t === 'ftx' && FT_MODES.indexOf(m) >= 0 && m !== mode) setMode(m);
+      if (t === 'ftx' && FT_SEG.indexOf(m) >= 0 && m !== mode) setMode(m);
       if (t !== tab) showTab(t);
       // Bouton d'un mode (face avant, dashboard) : le TRX va sur la fréquence de ce mode s'il n'y est pas (avec la main)
       if (t === 'ftx') { store.set('enterqsy', String(Date.now())); setTimeout(enterQsyCheck, 300); }
@@ -7913,7 +7961,7 @@
     logMode() {
       const t = tab;
       if (t === 'ftx') return mode;
-      return { jt65: 'JT65', rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', wspr: 'WSPR' }[t] || store.get('ftmode', 'FT8');
+      return { jt65: 'JT65', msk: 'MSK144', rtty: 'RTTY', jtty: 'JTTY', cw: 'CW', sstv: 'SSTV', wspr: 'WSPR' }[t] || store.get('ftmode', 'FT8');
     },
     qo100If: () => Object.assign({}, qoIf),
     /** Page « TRX CW » (cw.html) : macros CW, envoi de texte, correspondant, vitesse des macros */
@@ -8280,7 +8328,7 @@
       initMsgs();
       // FT8 / FT4 / FT2 (et JT65) : F1 à F7 = Tx1 à Tx7 (comme un clic sur le bouton), Échap = ■ Arrêter
       document.addEventListener('keydown', (e) => {
-        if (tab !== 'ftx' && tab !== 'jt65') return;
+        if (!ftPane(tab)) return;
         if (detached || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
         if (e.key === 'Escape') {
           const x = api && api.state() && api.state().ftx;
@@ -8317,6 +8365,11 @@
       $('dgPar').value = store.get('ftxpar', 'auto');
       parLabels();
       $('dgPar').addEventListener('change', () => { store.set('ftxpar', $('dgPar').value); ftxCfg(); });
+      // MSK144 : période T/R de la station (celui qui a la main)
+      if ($('dgMskPer')) $('dgMskPer').addEventListener('change', () => {
+        if (!api || !api.iControl()) { mskSeen = ''; mskUi(); return api && api.say('Prenez la main pour changer la période MSK144 (elle est commune à toute la station).', 'warn'); }
+        api.send({ t: 'msk_per', v: Number($('dgMskPer').value) || 0 });
+      });
       // Fenêtre de QSO : saisie à la main du correspondant et des reports
       const fq = (id, fn) => { const el = $(id); if (el) el.addEventListener('change', () => fn(el.value.trim().toUpperCase())); };
       fq('fqCall', (v) => { setDx({ call: v }); syncDx(); });
@@ -8442,7 +8495,7 @@
       }, 1000);
       setInterval(() => {
         if (detached) return;
-        if (tab === 'ftx' || tab === 'jt65') { clock(); status(); followBand(); if (applyFtDual()) announce(); ftDials(); }
+        if (ftPane(tab)) { clock(); status(); followBand(); if (applyFtDual()) announce(); ftDials(); }
         if (tab === 'rtty') { status(); rtHeads(); if (dualAudioOn() !== rtDualAudio) showTab(tab); }
         if (BM_TABS.indexOf(tab) >= 0) { bmPlace(); bmDraw(); }
         if (tab === 'wspr') { wsClock(); if (applyFtDual()) announce(); ftDials(); }
@@ -8652,7 +8705,7 @@
       const R = api && api.rig && api.rig();
       if (R && R.ID !== lastRig) { lastRig = R.ID; refillQo(); }
       qoSync(stx && stx.radio && stx.radio.freq);
-      if (tab === 'ftx' || tab === 'jt65') { status(); followBand(); enterQsyCheck(); }
+      if (ftPane(tab)) { status(); followBand(); enterQsyCheck(); mskUi(); }
       if (tab === 'rtty') enterRtQsyCheck();
       ftxState();
     }

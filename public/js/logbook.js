@@ -24,8 +24,8 @@
   const keepNote = (s) => '<p class="lg-keep">🔒 <b>Vous seul connaissez ces identifiants.</b> Ultimate Remote les garde sur le serveur sans <b>jamais les réafficher</b>, ni à vous ni à personne : <b>perdus, ils ne peuvent pas être récupérés</b> par Ultimate Remote. Notez-les en lieu sûr. En cas de perte : ' + (s ? [KEEP[s]] : Object.values(KEEP)).map((x) => '<span>' + x + '</span>').join(' ') + '</p>'; // une phrase par service : traduite à part
   const SYNC = { lotw: 'Synchronisation LoTW', eqsl: 'Synchronisation eQSL', clublog: 'Synchronisation ClubLog', qrz: 'Synchronisation QRZ' };
   const SHORT = { lotw: 'LoTW', eqsl: 'eQSL', clublog: 'CL', qrz: 'QRZ' };
-  const MODES = ['SSB', 'USB', 'LSB', 'CW', 'AM', 'FM', 'RTTY', 'FT8', 'FT4', 'FT2', 'JT65', 'JTTY', 'SSTV', 'PSK31', 'WSPR', 'C4FM', 'FREEDV', 'DATA'];
-  const DIGI = ['FT8', 'FT4', 'FT2', 'JT65', 'JTTY', 'WSPR'];
+  const MODES = ['SSB', 'USB', 'LSB', 'CW', 'AM', 'FM', 'RTTY', 'FT8', 'FT4', 'FT2', 'MSK144', 'JT65', 'JTTY', 'SSTV', 'PSK31', 'WSPR', 'C4FM', 'FREEDV', 'DATA'];
+  const DIGI = ['FT8', 'FT4', 'FT2', 'MSK144', 'JT65', 'JTTY', 'WSPR'];
   const PHONE = ['SSB', 'USB', 'LSB', 'AM', 'FM', 'C4FM', 'FREEDV'];
   const CONTESTS = ['DX', 'UBA-DX-CW', 'UBA-DX-SSB', 'UBA-SPRING-CW', 'UBA-SPRING-SSB', 'ON-CONTEST', 'IARU-HF', 'CQ-WW-CW', 'CQ-WW-SSB', 'CQ-WPX-CW',
     'CQ-WPX-SSB', 'ARRL-DX-CW', 'ARRL-DX-SSB', 'WAE-CW', 'WAE-SSB', 'EU-HF', 'IARU-VHF', 'IARU-UHF',

@@ -28,7 +28,7 @@
    - [11.1 FTDX101 front panel](#face)
 - [12. Digital modes](#numeriques)
    - [12.1 FT8 · FT4 · FT2](#ft8)
-   - [12.2 JT65](#jt65)
+   - [12.2 JT65 and MSK144](#jt65)
    - [12.3 RTTY](#rtty)
    - [12.4 WSPR](#wspr)
    - [12.5 JTTY](#jtty)
@@ -593,14 +593,14 @@ Address: **https://remote.op0p.be/ftdx101**. The FTDX101MP front panel, where **
 <a id="numeriques"></a>
 ## 12. Digital modes
 
-The centre tabs: **Modes**, **FT8 · FT4 · FT2**, **RTTY**, **WSPR**, **JT65**, **JTTY**, **CW**, **SSTV**, then **Logbooks**, the `Log QSO` button and **Synchro**. With control, clicking the tab of a digital mode (FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY, SSTV) puts the TRX in **DATA-U** (USB-D on the IC-7300) on the VFO being received, even below 10 MHz; the **CW** tab puts it in CW (CW-L below 10 MHz, CW-U above; CW-R / CW on the IC-7300), unless it already is. On the right of the FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY and CW tabs, the **band map** shows the DX cluster spots (see 12.3, « Band map »). You have **no software to install** (no WSJT-X, FLDIGI…): everything happens in the page.
+The centre tabs: **Modes**, **FT8 · FT4 · FT2**, **RTTY**, **WSPR**, **JT65**, **MSK144**, **JTTY**, **CW**, **SSTV**, then **Logbooks**, the `Log QSO` button and **Synchro**. With control, clicking the tab of a digital mode (FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY, SSTV) puts the TRX in **DATA-U** (USB-D on the IC-7300) on the VFO being received, even below 10 MHz; the **CW** tab puts it in CW (CW-L below 10 MHz, CW-U above; CW-R / CW on the IC-7300), unless it already is. On the right of the FT8 · FT4 · FT2, RTTY, WSPR, JT65, JTTY and CW tabs, the **band map** shows the DX cluster spots (see 12.3, « Band map »). You have **no software to install** (no WSJT-X, FLDIGI…): everything happens in the page.
 
 - **Decoding runs on the server**, on the server's (synchronised) clock: the time on your PC and on the club PC does not matter.
 - The TRX audio is only sent while someone is listening or watching a digital-mode tab: decodes start a few seconds after the tab is opened.
 - **Frequency list** (at the top of each tab): choosing a line sends the TRX to that frequency, in **DATA-U** (in CW for the CW tab). You need control. The `↺` button next to it brings the TRX back to the chosen frequency if someone has turned the VFO in the meantime.
 - **Waterfall**: each tab shows the scrolling spectrum from 0 to 3000 Hz. A signal is a coloured trace; its horizontal position is its audio frequency.
 - **Status line** (on the right of the tab bar): reports problems (station offline, audio not enabled, TRX not in DATA-U…) or the decoder state.
-- **Transmitting** in FT8 · FT4 · FT2, RTTY, JTTY, CW and SSTV, under the **TX call** chosen in the Correspondant line (ON5VL or your callsign). You need control and transmit permission. WSPR and JT65 are **receive**-only for now *(soon)*.
+- **Transmitting** in FT8 · FT4 · FT2, MSK144, RTTY, JTTY, CW and SSTV, under the **TX call** chosen in the Correspondant line (ON5VL or your callsign). You need control and transmit permission. WSPR and JT65 are **receive**-only for now *(soon)*.
 
 **Waterfall settings** (above the scale, shared by all tabs and remembered in your browser)
 
@@ -737,9 +737,18 @@ Big FT8 DXpeditions run **FOX** mode: the DXpedition (the FOX) works several sta
 > - Sensitivity: FT8 about −22 dB (−24 dB with a priori help), FT4 about −17.5 dB. A database of ~100,000 callsigns (JTDX's) rejects very weak false decodes.
 
 <a id="jt65"></a>
-### 12.2 JT65
+### 12.2 JT65 and MSK144
 
 Same window as FT8, but with one-minute periods; the TRX goes to the JT65 frequency of its band. Decodes arrive around the 52nd second. Receive only.
+
+**MSK144: meteor scatter, its own page** (0.44.46). **MSK144** tab, next to JT65, in the dashboard and on the MODES row of the front panel: the page opens on this mode (with control, the TRX goes to DATA-U / USB-D). The signal only gets through during **pings**, the few tenths of a second when a meteor trail reflects the wave: decodes therefore arrive at any time in the period, and nothing is wrong if nothing happens for several minutes (“waiting for pings”).
+
+- **Same layout as FT8**: waterfall, Band activity, RX frequency, **Tx1 to Tx7** messages, automatic sequence (double-click on a CQ, answer the 1st caller, give up after N tries, logbook form at the end of the QSO), F1 to F7 and Esc keys. The **T** column (instead of DT) gives the **time of the ping** within the period.
+- **Calling frequencies** (list above the waterfall): 6 m **50.380** and 50.280 MHz, 4 m **70.230**, 2 m **144.360**, 70 cm **432.360** (Region 1, as in WSJT-X).
+- **T/R period**: `AUTO` = **15 s** on 6 m and 4 m, **30 s** on 2 m and 70 cm; or forced to 15 s / 30 s. It is **shared by the whole station** (decoder and transmission), set by whoever has control; the period in use is shown next to it. The other station must use the same.
+- **Fixed audio frequencies**: transmission from 1000 to 2000 Hz (centred on **1500 Hz**, 2000 baud), reception 1500 Hz ± 50 Hz, as in WSJT-X; the waterfall shows the transmitted band (red) and the receive window (green). Clicks on the waterfall change nothing on this page.
+- **Transmission**: the message starts at the beginning of your period and is **repeated continuously** until 0.4 s before its end (the other station receives it whenever a meteor passes). A message clicked during the period starts at once (up to 6 s late), cut at the end of the period. No double message (“RR73; …”), “2 at once”, HOUND or QO-100 on this page.
+- Stations heard: sent to **PSK Reporter** (mode MSK144); QSOs logged as **MSK144** (ADIF MODE=MSK144); DXCC table on 6 m, 4 m, 2 m and 70 cm.
 
 <a id="rtty"></a>
 ### 12.3 RTTY

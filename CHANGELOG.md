@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.46** — MSK144 (météores) sur une page propre : onglet MSK144 (dashboard, ligne MODES de la face avant) avec cascade, activité de bande, Tx1 à Tx7 et séquence automatique ; décodeur temps réel de WSJT-X porté en JavaScript (pings de quelques dixièmes de seconde, moyennes de trames, ± 50 Hz autour de 1500 Hz) ; émission fabriquée par le serveur et jouée par la page Station (rien à changer au club) ; période T/R AUTO (15 s sur 6 m / 4 m, 30 s sur 2 m / 70 cm) ou imposée ; fréquences 50,380 · 50,280 · 70,230 · 144,360 · 432,360 MHz ; carnet (ADIF MSK144), PSK Reporter, tableau DXCC VHF.
 - **0.44.45** — Page FT8 · FT4 · FT2 : bouton 🛰 SKIMMER (à droite de la case QO-100) — le skimmer QO-100 d’OK1CDJ (qo100.ok1cdj.com) dans un cadre par-dessus la droite des listes (largeur et hauteur réglables) ou dans une fenêtre séparée (Maj + clic, ↗ Fenêtre) ; le serveur vérifie seulement si le site accepte d’être affiché dans une autre page ; traductions
 - **0.44.44** — Carnet : colonne Frequ (au lieu de MHz), Réf. et Contest à droite de QRZ ; traductions : titres restés en anglais (Station meters, RF front end…) et infobulles de la Carte DX, TRX CW / SSB, FreeDV, face avant et page Station
 - **0.44.43** — Traductions : les infobulles (texte au survol des boutons) du dashboard, des VFO, de la voix, de la clé, de la propagation, du carnet et des modes numériques ; carnet : intitulés de colonnes plus grands, jamais coupés
