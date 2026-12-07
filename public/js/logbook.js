@@ -1812,7 +1812,7 @@
         '<option value="' + v + '"' + ((c.from || 'all') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><small>Tout le log : par lots de 1000 QSO, quelques minutes pour 165 000 QSO.</small></label>' +
       '<label class="lg-w8">Toutes les (secondes) <input type="number" min="30" max="3600" name="swl.every" value="' + esc(c.every || 60) + '"></label>' +
       '<label class="lg-chk"><input type="checkbox" name="swl.restart"> Recommencer depuis le début au prochain OK (tout est relu ; les QSO déjà au carnet sont ignorés)</label>' +
-      '<p class="lg-note">Relevés jusqu’au QSO n° <b>' + (c.after >= 0 ? esc(c.after) : '—') + '</b> de SWISSLOG Web. <span data-swlst>' + esc(swlState(c.state)) + '</span></p>' +
+      '<p class="lg-note">Relevés jusqu’au QSO n° <b>' + (typeof c.after === 'number' && c.after >= 0 ? esc(c.after) : '— (pas encore commencé)') + '</b> de SWISSLOG Web. <span data-swlst>' + esc(swlState(c.state)) + '</span></p>' +
       '<div class="lg-btns"><button class="btn" type="button" data-test="swl">Tester</button><button class="btn" type="button" data-a="swlnow">Relever maintenant</button><span class="lg-tres" data-tr="swl"></span></div>' +
       '<p class="lg-note">Dans l’autre sens (QSO de ce carnet → SWISSLOG Web) : onglet <b>UDP</b>, adresse 127.0.0.1, le port de l’emplacement « SEULEMENT les requêtes de mise en log de QSO » de SWISSLOG Web (ex. 2238), format WSJT-X « Logged ADIF », vos indicatifs (ex. ON6DP OP0P). Un QSO qui fait l’aller-retour n’est pas doublé.</p></div>';
   }

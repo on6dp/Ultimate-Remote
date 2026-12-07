@@ -5393,13 +5393,14 @@ function onOperator(conn, m) {
       // Configuration › SWISSLOG WEB : état de la relève (bouton ⟳), ou relève tout de suite (« Relever maintenant »)
       if (!conn.user.admin) return;
       if (!m.now) return send(conn, { t: 'log_swl', st: logCfgPublic().swl.state });
+      if (!logCfg.swl.enabled || !logCfg.swl.key) return send(conn, { t: 'log_swl', st: { at: Date.now(), ok: false, msg: !logCfg.swl.key ? 'pas de clé : collez celle de SWISSLOG Web puis OK' : 'case « Relever les QSO de SWISSLOG Web » non cochée : cochez-la puis OK', added: 0, busy: false } });
       swlPoll(true).then(() => send(conn, { t: 'log_swl', st: logCfgPublic().swl.state }));
       return send(conn, { t: 'log_swl', st: Object.assign({}, logCfgPublic().swl.state, { busy: true }) });
     case 'log_test':
       if (conn.user.admin && m.service === 'swl') {
         const c = logCfg.swl;
         if (!c.key) return send(conn, { t: 'log_test', service: 'swl', ok: false, msg: 'Pas de clé : collez celle de SWISSLOG Web puis OK' });
-        swlGet(c, -1, 1).then((j) => send(conn, { t: 'log_test', service: 'swl', ok: true, msg: 'SWISSLOG Web ' + (j.version || '') + ' joint : carnet ' + (j.carnet || '?') + ', dernier n° de QSO ' + j.max + (c.after >= 0 ? ' ; relevés jusqu’au n° ' + c.after : ' ; relève pas encore commencée') }))
+        swlGet(c, -1, 1).then((j) => send(conn, { t: 'log_test', service: 'swl', ok: true, msg: 'SWISSLOG Web ' + (j.version || '') + ' joint : carnet ' + (j.carnet || '?') + ', dernier n° de QSO ' + j.max + (typeof c.after === 'number' && c.after >= 0 ? ' ; relevés jusqu’au n° ' + c.after : ' ; relève pas encore commencée') + (c.enabled ? '' : ' — cochez « Relever les QSO de SWISSLOG Web » puis OK pour la lancer') }))
           .catch((e) => send(conn, { t: 'log_test', service: 'swl', ok: false, msg: String((e && e.cause && e.cause.code) ? e.cause.code + ' : SWISSLOG Web injoignable à ' + c.url : (e && e.message) || e).slice(0, 300) }));
         return;
       }
