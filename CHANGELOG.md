@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.55** — Carnet : Compléter nom / QTH / locator avec QRZ.com pour les QSO déjà enregistrés (Synchronisation ▾ pour toute la vue, ou la sélection Ctrl+clic) — cases vides seulement, une recherche par indicatif, /P : le nom seulement, arrêt possible
 - **0.44.54** — SWISSLOG WEB : « Relever maintenant » signale une case non cochée ou une clé absente ; « Tester » dit « relève pas encore commencée » (au lieu de « n° null ») et rappelle de cocher la case
 - **0.44.53** — SWISSLOG Web → carnet : onglet SWISSLOG WEB de ⚙ Configuration — relève automatique des QSO du log web (tout le log ou à partir de maintenant, puis chaque minute), chaque QSO sous l’indicatif qui l’a fait, doublons ignorés, rien de renvoyé aux logs en ligne ; avec SWISSLOG Web 1.97
 - **0.44.52** — Double réception (FTDX101) : largeur du VFO-A et du VFO-B réglable — poignée sur le trait gris entre les deux cascades et entre les colonnes (30 à 70 %, gardée dans le navigateur, double-clic = moitié-moitié), aussi en JT65, WSPR, JTTY et CW

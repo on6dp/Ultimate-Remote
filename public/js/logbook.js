@@ -45,6 +45,7 @@
   let FDVP = false; // page FreeDV : mode FREEDV seulement
   let items = [];
   let total = 0;
+  let qfRun = false; // « Compléter avec QRZ.com » en cours sur le serveur
   // Colonnes du carnet : largeur par défaut (px), réglable à la souris (bord droit de l'en-tête), gardée dans ce navigateur
   const LG_COLS = [['date', 98], ['utc', 58], ['call', 96], ['band', 70], ['mhz', 82], ['mode', 66], ['env', 58], ['stx', 78], ['recu', 64], ['srx', 78], ['nom', 116],
     ['qth', 136], ['loc', 70], ['dxcc', 116], ['pfx', 76], ['txc', 84], ['op', 84], ['refs', 150], ['ctst', 112], ['lotw', 62], ['eqsl', 62], ['cl', 46], ['qrz', 54], ['fill', 0]];
@@ -146,7 +147,7 @@
       <label class="lg-txf" title="Filtre du carnet : ne montrer que les QSO faits sous cet indicatif (TX call) ; Import/Export ▾ → « Vue affichée » les exporte ensuite. Ce n’est pas l’indicatif d’émission (TX CALL de la ligne des onglets)">Filtre log <select id="lgTxf" aria-label="Filtrer le carnet par TX call"><option value="">Tous</option></select></label>
       <span class="lg-count" id="lgCount"></span>
       <button class="btn lg-fclr" type="button" id="lgFclr" hidden title="Retirer tous les filtres de colonne">✕ Filtres</button>
-      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs », et au logbook du PC des Agents LoTW (« Logbook de ce PC ») : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
+      <span class="lg-msel" id="lgMsel" hidden><b id="lgMselN"></b><button class="btn" type="button" id="lgMselAll" title="Sélectionner tous les QSO affichés">Tout sélectionner</button><button class="btn" type="button" id="lgMselUdp" hidden title="Renvoie les QSO choisis aux logbooks de l’onglet UDP (Swisslog…), selon leur colonne « Indicatifs », et au logbook du PC des Agents LoTW (« Logbook de ce PC ») : logbook fermé au moment du QSO, essai de la liaison (administrateurs)">📤 Renvoyer en UDP</button><button class="btn" type="button" id="lgMselQrz" title="Nom, QTH et locator des QSO choisis complétés avec la fiche QRZ.com du correspondant (cases vides seulement)">🔎 Compléter (QRZ.com)</button><button class="btn lg-mdel" type="button" id="lgMselDel">🗑 Supprimer la sélection</button><button class="btn" type="button" id="lgMselX" title="Désélectionner (Échap)">✕</button></span>
       <span class="lg-sp"></span>
       <div class="lg-menu lg-awm">
         <button class="btn lg-awb" type="button" data-m="aw" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="Diplômes (comme Swisslog) : pays, zones, préfixes, régions, références IOTA / WWFF / POTA / SOTA…, locators — contactés et confirmés, par bande et par mode, pour le TX call choisi">🏆 Diplômes ▾</button>
@@ -159,6 +160,7 @@
           <button type="button" role="menuitem" data-s="eqsl">Synchronisation eQSL…</button>
           <button type="button" role="menuitem" data-s="clublog">Synchronisation ClubLog…</button>
           <button type="button" role="menuitem" data-s="qrz">Synchronisation QRZ…</button>
+          <button type="button" role="menuitem" data-a="qrzfill" title="Les QSO de la liste (TX call choisi, recherche, filtres de colonne : tout le carnet, pas seulement les lignes affichées) dont le nom, le QTH ou le locator manque : complétés avec la fiche QRZ.com du correspondant, cases vides seulement">🔎 Compléter nom / QTH / locator (QRZ.com)…</button>
           <hr class="lg-msep">
           <button type="button" role="menuitem" data-a="cfg" title="Réglages des carnets en ligne, de QRZ.com et des ports UDP">⚙ Configuration…</button>
           <button type="button" role="menuitem" data-a="refs" title="Listes IOTA, WWFF, POTA, BOTA, LLOTA, SOTA téléchargées par le serveur : état et mise à jour">Synchronisation Listes…</button>
@@ -320,6 +322,17 @@
       api.send(Object.assign(v, { fmt: 'cabrillo', contest: String(c).trim().toUpperCase() || 'DX' }));
     }));
     root.querySelector('.lg-mlist [data-a="cfg"]').addEventListener('click', () => { closeMenus(); openCfg(); });
+    // Compléter nom / QTH / locator avec QRZ.com : toute la vue (comme « Vue affichée »), ou arrêter le travail en cours
+    root.querySelector('.lg-mlist [data-a="qrzfill"]').addEventListener('click', () => {
+      closeMenus();
+      if (qfRun) { if (window.confirm('Compléter avec QRZ.com est en cours. L’arrêter ? (ce qui est déjà complété reste)')) api.send({ t: 'log_qrzfill', stop: true }); return; }
+      if (!window.confirm('Compléter avec QRZ.com les QSO de la liste' + (filt.txc ? ' (TX call ' + filt.txc + ')' : '') + ' dont le nom, le QTH ou le locator manque ?\n\n' +
+        '• Tout le carnet selon le TX call, la recherche et les filtres choisis (pas seulement les lignes affichées).\n' +
+        '• Cases vides seulement : rien de ce qui est déjà rempli n’est remplacé.\n' +
+        '• Une recherche QRZ.com par indicatif (3000 au plus par passage ; relancer pour la suite). Indicatif portable (/P, DL/…) : le nom seulement.\n' +
+        '• Le QTH et le locator sont ceux de la fiche QRZ.com d’aujourd’hui (un OM peut avoir déménagé depuis un vieux QSO).')) return;
+      api.send({ t: 'log_qrzfill', q: q$('#lgSearch').value.trim(), f: Object.assign({}, filt), tag: TAG || undefined });
+    });
     root.querySelector('.lg-mlist [data-a="refs"]').addEventListener('click', () => { closeMenus(); openRefsDlg(); });
     root.querySelector('.lg-mlist [data-a="net"]').addEventListener('click', () => { closeMenus(); openNetDlg(); });
     root.querySelector('.lg-mlist [data-a="imp"]').addEventListener('click', () => { closeMenus(); openImport(); });
@@ -351,6 +364,12 @@
       q$('#lgMselN').textContent = 'Renvoi UDP de ' + ids.length + ' QSO…';
       api.send({ t: 'log_udp_resend', ids, tag: TAG || undefined });
     });
+    q$('#lgMselQrz').addEventListener('click', () => {
+      const ids = Array.from(msel.ids);
+      if (!ids.length) return;
+      if (qfRun) return say('Compléter avec QRZ.com : déjà en cours.', 'warn');
+      api.send({ t: 'log_qrzfill', ids, tag: TAG || undefined });
+    });
     q$('#lgMselDel').addEventListener('click', () => {
       const ids = Array.from(msel.ids);
       if (!ids.length) return;
@@ -379,6 +398,9 @@
     q$('[data-m="sync"]').title = canSync ? (me.admin ? '' : 'Vos QSO sous ' + myLogCall() + ' vers VOS logs en ligne (vos propres identifiants)') : 'Réservé aux administrateurs et aux membres qui émettent sous leur propre indicatif';
     root.querySelectorAll('.lg-mlist [data-a="cfg"], .lg-mlist [data-a="refs"], .lg-mlist [data-a="net"]').forEach((b) => { b.hidden = !me.admin; });
     if (q$('#lgMselUdp')) q$('#lgMselUdp').hidden = !me.admin;
+    if (q$('#lgMselQrz')) q$('#lgMselQrz').hidden = ro;
+    const qfb = root.querySelector('.lg-mlist [data-a="qrzfill"]');
+    if (qfb) qfb.hidden = ro;
     const sep = root.querySelector('.lg-mlist .lg-msep');
     if (sep) sep.hidden = !me.admin;
     const sel = f.station;
@@ -895,6 +917,7 @@
     stale = false;
     if (FORM) return api.send({ t: 'log_cfg_get', quiet: true }); // fiche seule : juste la liste des TX call
     api.send({ t: 'log_list', q: q$('#lgSearch').value.trim(), limit: TAG === 'big' ? 1000 : 300, f: filt }); // carnet en grand (fenêtre à part) : 1000 lignes
+    if (!me.rxOnly) api.send({ t: 'log_qrzfill', status: true, tag: TAG || undefined }); // « Compléter avec QRZ.com » en cours ?
     drawFilt();
     txfDraw();
   }
@@ -2237,6 +2260,15 @@
       note.textContent = (m.source === 'compte' ? 'Identifiants propres à ' + m.call + '.' : m.source === 'club' ? 'Identifiants généraux du club (⚙ Configuration), utilisés pour ' + m.call + ' ; vous pouvez lui en donner de propres ici.' : 'Aucun identifiant pour ' + m.call + ' : à renseigner avant la synchronisation.') +
         (missing.length ? ' Manque : ' + missing.map((x) => x[1].toLowerCase()).join(', ') + '.' : '') + (m.saved ? ' ✓ Enregistré.' : '');
       note.classList.toggle('warn', !!missing.length);
+    } else if (m.t === 'log_qrzfill') {
+      // Avancement de « Compléter avec QRZ.com » (toutes les 3 s), puis le bilan
+      const s = m.st || {};
+      qfRun = !!s.running;
+      const b = root && root.querySelector('.lg-mlist [data-a="qrzfill"]');
+      if (b) b.textContent = qfRun ? '⏹ Arrêter « Compléter (QRZ.com) » (' + s.done + ' / ' + s.calls + ')' : '🔎 Compléter nom / QTH / locator (QRZ.com)…';
+      if ((m.tag || '') !== TAG) return;
+      if (m.end) say(m.end, /interrompu/.test(m.end) ? 'warn' : '');
+      else if (qfRun) say('QRZ.com : ' + s.done + ' / ' + s.calls + ' indicatifs · ' + s.filled + ' QSO complétés…');
     } else if (m.t === 'log_udp_done') {
       // Résultat du renvoi UDP, montré dans ce carnet (aussi dans le carnet en grand, fenêtre à part)
       if ((m.tag || '') !== TAG) return;

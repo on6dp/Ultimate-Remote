@@ -1160,7 +1160,7 @@ function saveLogCfg() {
 const SECRETS = { clublog: ['password', 'api'], eqsl: ['password'], lotw: ['password', 'webPassword'], qrz: ['lookupPassword'], swl: ['key'] };
 // Recherche des indicatifs sur QRZ.com (nom, QTH, locator du correspondant) avec le compte QRZ réglé dans le carnet
 const { Qrz } = require('./lib/qrz.js');
-const qrzx = new Qrz(() => ({ user: logCfg.qrz.lookupUser, password: logCfg.qrz.lookupPassword }), 'RemoteStation-' + VERSION);
+const qrzx = new Qrz(() => ({ user: logCfg.qrz.lookupUser, password: logCfg.qrz.lookupPassword }), 'RemoteStation-' + VERSION, typeof cfg.qrzXmlUrl === 'string' && /^http:\/\/127\.0\.0\.1[:/]/.test(cfg.qrzXmlUrl) ? cfg.qrzXmlUrl : undefined); // qrzXmlUrl : essais seulement
 // Identifiants propres à chaque indicatif (TX call) : logCfg[service].accounts[INDICATIF] = { champs du service }.
 // Les identifiants « généraux » (⚙ Configuration) restent ceux des indicatifs du club (ON5VL, OR0L) ; un indicatif
 // personnel n'utilise que les siens (jamais ceux du club : ses QSO iraient sur le compte du club).
@@ -1963,17 +1963,80 @@ function logEditWhy(conn, q) {
 // Nouveau QSO sans nom, QTH ou locator (contest, FT8 automatique…) : complété avec la fiche QRZ.com du correspondant
 // (prénom et nom, ville, locator), cases vides seulement, si un compte QRZ.com est réglé
 const titleCase = (x) => String(x || '').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m0, a, b) => a + b.toUpperCase()).trim();
+// Champs tirés d'une fiche QRZ.com pour un QSO ; indicatif avec « / » (portable, /P, DL/…) : le nom seulement (QTH et locator de la
+// fiche = domicile, pas le lieu du QSO)
+function qrzAdd(q, v) {
+  const add = { name: titleCase([v.fname || v.nick, v.name].filter(Boolean).join(' ')).slice(0, 40) };
+  if (String(q.call || '').indexOf('/') >= 0) return add;
+  add.qth = String(v.qth || '').slice(0, 60);
+  add.gridsquare = String(v.grid || '').toUpperCase().slice(0, 6);
+  // État US (diplôme WAS des statistiques) : seulement pour les États-Unis, Alaska et Hawaï
+  const dx = DXCC.lookupDxcc(q.call);
+  if (dx && ['K', 'KL', 'KH6'].indexOf(dx.pfx) >= 0 && /^[A-Z]{2}$/.test(String(v.state || '').toUpperCase())) add.state = String(v.state).toUpperCase();
+  return add;
+}
 function qrzFill(q) {
   if (!q || !q.id || (q.name && q.qth && q.gridsquare) || !qrzx.configured()) return;
   qrzx.lookup(q.call).then((v) => {
     if (!v) return;
-    const add = { name: titleCase([v.fname || v.nick, v.name].filter(Boolean).join(' ')).slice(0, 40), qth: String(v.qth || '').slice(0, 60), gridsquare: String(v.grid || '').toUpperCase().slice(0, 6) };
-    // État US (diplôme WAS des statistiques) : seulement pour les États-Unis, Alaska et Hawaï
-    const dx = DXCC.lookupDxcc(q.call);
-    if (dx && ['K', 'KL', 'KH6'].indexOf(dx.pfx) >= 0 && /^[A-Z]{2}$/.test(String(v.state || '').toUpperCase())) add.state = String(v.state).toUpperCase();
-    const done = book.merge(q.id, add);
+    const done = book.merge(q.id, qrzAdd(q, v));
     if (done && done.length) for (const c of ops) send(c, { t: 'log_changed' });
   }).catch(() => {});
+}
+// Carnet › « Compléter nom / QTH / locator (QRZ.com) » : QSO déjà enregistrés (sélection, ou toute la vue : TX call, recherche,
+// filtres), cases vides seulement. Une recherche QRZ.com par indicatif (pas par QSO), l'une après l'autre, 3000 indicatifs au plus
+// par passage (relancer pour la suite) ; un seul travail à la fois, arrêt possible ; 3 erreurs QRZ.com de suite = arrêt.
+const QF_MAX = 3000;
+const qf = { running: false, stop: false, by: '', calls: 0, done: 0, qsos: 0, filled: 0, unknown: 0, more: 0, err: '' };
+const qfNeed = (q) => !!q.call && (!q.name || (String(q.call).indexOf('/') < 0 && (!q.qth || !q.gridsquare)));
+// Indicatif cherché sur QRZ.com : sans /P, /M, DL/… (la partie avec chiffre et lettres la plus longue)
+function qfBase(call) {
+  const c = String(call || '').toUpperCase();
+  if (c.indexOf('/') < 0) return c;
+  const parts = c.split('/').filter((p) => p.length >= 3 && /\d/.test(p) && /[A-Z]/.test(p)).sort((a, b) => b.length - a.length);
+  return parts[0] || c.replace(/\//g, '');
+}
+const qfState = () => ({ running: qf.running, by: qf.by, calls: qf.calls, done: qf.done, qsos: qf.qsos, filled: qf.filled, unknown: qf.unknown, more: qf.more, err: qf.err, stopped: qf.stop });
+function qfText(s) {
+  return s.done + ' / ' + s.calls + ' indicatifs cherchés sur QRZ.com · ' + s.filled + ' QSO complétés' + (s.unknown ? ' · ' + s.unknown + ' QSO d’indicatifs inconnus de QRZ.com' : '');
+}
+async function qrzFillMany(conn, list, tag, skipped) {
+  const groups = new Map();
+  for (const q of list) { const b = qfBase(q.call); if (!groups.has(b)) groups.set(b, []); groups.get(b).push(q); }
+  const all = Array.from(groups.entries());
+  const run = all.slice(0, QF_MAX);
+  Object.assign(qf, { running: true, stop: false, by: conn.user.call, calls: run.length, done: 0, qsos: run.reduce((n, [, l]) => n + l.length, 0), filled: 0, unknown: 0, more: all.length - run.length, err: '' });
+  const tell = () => { try { send(conn, { t: 'log_qrzfill', st: qfState(), tag }); } catch (e) { /* page fermée */ } };
+  tell();
+  let pend = [], errs = 0, last = Date.now();
+  try {
+    for (const [base, qs] of run) {
+      if (qf.stop) break;
+      let v = null;
+      try { v = await qrzx.lookup(base); errs = 0; } catch (e) {
+        qf.err = String((e && e.message) || e).slice(0, 200);
+        if (++errs >= 3) break;
+        await new Promise((ok) => setTimeout(ok, 2000));
+        continue;
+      }
+      if (!v) qf.unknown += qs.length;
+      else for (const q of qs) pend.push([q, qrzAdd(q, v)]);
+      qf.done++;
+      if (pend.length >= 200) { qf.filled += book.fillMany(pend); pend = []; }
+      if (Date.now() - last > 3000) { last = Date.now(); tell(); }
+      await new Promise((ok) => setTimeout(ok, 150)); // QRZ.com ménagé : une recherche à la fois, petite pause
+    }
+  } finally {
+    qf.filled += book.fillMany(pend);
+    qf.running = false;
+    const s = qfState();
+    journal('log_qrzfill', { call: conn.user.call, calls: s.done, filled: s.filled, unknown: s.unknown, err: s.err || undefined });
+    const msg = 'Compléter avec QRZ.com ' + (qf.stop ? 'arrêté' : errs >= 3 ? 'interrompu (QRZ.com : ' + s.err + ')' : 'terminé') + ' : ' + qfText(s) +
+      (s.more ? ' — encore ' + s.more + ' indicatifs : relancez pour continuer' : '') + (skipped ? ' · ' + skipped + ' QSO laissés (pas les vôtres, ou sans la main)' : '');
+    tell();
+    try { send(conn, { t: 'notice', level: errs >= 3 ? 'warn' : 'info', msg }); send(conn, { t: 'log_qrzfill', st: s, tag, end: msg }); } catch (e) { /* page fermée */ }
+    if (s.filled) for (const c of ops) send(c, { t: 'log_changed' });
+  }
 }
 // Log d'un contest : pays DXCC et continent du correspondant et de la station (calcul du score dans la page)
 function ctstCty(q) {
@@ -5074,6 +5137,22 @@ function onOperator(conn, m) {
       const lim = Math.max(1, Math.min(1000, Number(m.limit) || 200));
       return send(conn, { t: 'log_list', total: book.qsos.length, count: all.length, items: all.slice(-lim).reverse().map(qsoForClient),
         calls: logCalls(conn), txcalls: conn.user.admin ? txcalls : undefined, stationCalls: stationCalls(), admin: !!conn.user.admin, services: LOG_SERVICES, auto: Object.fromEntries(LOG_SERVICES.map((s) => [s, !!logCfg[s].auto])), tag: logTag(m), engine: book.engine });
+    }
+    case 'log_qrzfill': {
+      // Compléter nom / QTH / locator avec QRZ.com : { ids } (sélection) ou { q, f } (toute la vue) ; { stop } ; { status }
+      if (conn.user.rxOnly) return;
+      if (m.status) return send(conn, { t: 'log_qrzfill', st: qfState(), tag: logTag(m) });
+      if (m.stop) { if (qf.running && (conn.user.admin || qf.by === conn.user.call)) qf.stop = true; return; }
+      if (!qrzx.configured()) return send(conn, { t: 'notice', level: 'error', msg: 'Compléter avec QRZ.com : réglez d’abord un compte QRZ.com (Synchronisation ▾ › ⚙ Configuration › QRZ › Recherche des correspondants)' });
+      if (qf.running) return send(conn, { t: 'notice', level: 'warn', msg: 'Compléter avec QRZ.com : déjà en cours (lancé par ' + qf.by + ', ' + qf.done + ' / ' + qf.calls + ' indicatifs)' });
+      let list;
+      if (Array.isArray(m.ids)) { const want = new Set(m.ids.slice(0, 50000).map(String)); list = book.qsos.filter((q) => want.has(q.id)); }
+      else list = lgFilter(book.query({ q: m.q, from: m.from, to: m.to }), m.f);
+      const need = list.filter(qfNeed);
+      const mine = need.filter((q) => logCanEdit(conn, q));
+      if (!mine.length) return send(conn, { t: 'notice', level: need.length ? 'warn' : 'info', msg: 'Compléter avec QRZ.com : ' + (!list.length ? 'aucun QSO' : !need.length ? 'rien à compléter (' + list.length + ' QSO déjà remplis)' : need.length + ' QSO à compléter, mais pas les vôtres ou sans la main (administrateurs : tous)') });
+      qrzFillMany(conn, mine, logTag(m), need.length - mine.length).catch((e) => console.error('Compléter avec QRZ.com : ' + e.message));
+      return;
     }
     case 'log_merge': {
       // Doublon : la fiche déjà au carnet (ex. enregistrée en fin de QSO) est complétée (nom, QTH…) au lieu d'un 2e QSO
