@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.57** — Aide : la section 11.1 « Faces avant des TRX » est réécrite pour être lisible — un tableau des six TRX, puis pour chacun l'écran en liste et les touches, boutons et menus en tableaux. Le haut de l'aide parle de « la station » au lieu des indicatifs et du serveur du club.
 - **0.44.56** — SSTV : le texte de l'image à émettre prend le bon indicatif (TX call) dès la connexion et quand il change ; avant, <MYCALL> gardait l'indicatif par défaut tant qu'on ne retouchait pas les lignes de texte.
 - **0.44.55** — Carnet : Compléter nom / QTH / locator avec QRZ.com pour les QSO déjà enregistrés (Synchronisation ▾ pour toute la vue, ou la sélection Ctrl+clic) — cases vides seulement, une recherche par indicatif, /P : le nom seulement, arrêt possible
 - **0.44.54** — SWISSLOG WEB : « Relever maintenant » signale une case non cochée ou une clé absente ; « Tester » dit « relève pas encore commencée » (au lieu de « n° null ») et rappelle de cocher la case

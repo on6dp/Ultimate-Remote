@@ -18,6 +18,7 @@ header.top nav a:hover, header.top nav a.on { color: var(--cyan); }
 .toc a:hover { color: var(--cyan); }
 h2 { margin: 40px 0 10px; font-size: 21px; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 6px; scroll-margin-top: 12px; }
 h3 { margin: 24px 0 6px; font-size: 16.5px; color: var(--cyan); scroll-margin-top: 12px; }
+h4 { margin: 26px 0 6px; padding: 6px 12px; font-size: 15.5px; color: #ffe600; border-left: 3px solid #ffe600; border-radius: 6px; background: rgba(255, 230, 0, .06); scroll-margin-top: 12px; }
 p, li { max-width: none; text-align: justify; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .toc a, nav a, th, td, .sub { text-align: left; hyphens: manual; }
 ul, ol { padding-left: 22px; }
