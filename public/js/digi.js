@@ -8807,7 +8807,7 @@
       needHist = true;
       wsNeedHist = true;
       jtNeedHist = true;
-      if (info && info.digiCall) myCall = info.digiCall;
+      if (info && info.digiCall && info.digiCall !== myCall) { myCall = info.digiCall; try { ssCompose(); } catch (e) { /* page SSTV pas encore prête */ } } // texte de l'image SSTV : avec le bon indicatif
       if (info) myGrid = info.stationGrid || '';
       if (info) myQth = info.stationQth || '';
       if (info && info.qo100If && typeof info.qo100If === 'object') qoIf = Object.assign({}, info.qo100If);
@@ -8959,6 +8959,7 @@
       if (tc && tc !== myCall) {
         myCall = tc;
         stationCalls = Array.from(new Set(baseCalls.concat(myCall)));
+        try { ssCompose(); } catch (e) { /* page SSTV pas encore prête */ }
         drawMsgs();
         redrawAll();
         dtxState(stx.ftx); // notes « Émission RTTY / JTTY sous … »

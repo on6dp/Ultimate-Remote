@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.56** — SSTV : le texte de l'image à émettre prend le bon indicatif (TX call) dès la connexion et quand il change ; avant, <MYCALL> gardait l'indicatif par défaut tant qu'on ne retouchait pas les lignes de texte.
 - **0.44.55** — Carnet : Compléter nom / QTH / locator avec QRZ.com pour les QSO déjà enregistrés (Synchronisation ▾ pour toute la vue, ou la sélection Ctrl+clic) — cases vides seulement, une recherche par indicatif, /P : le nom seulement, arrêt possible
 - **0.44.54** — SWISSLOG WEB : « Relever maintenant » signale une case non cochée ou une clé absente ; « Tester » dit « relève pas encore commencée » (au lieu de « n° null ») et rappelle de cocher la case
 - **0.44.53** — SWISSLOG Web → carnet : onglet SWISSLOG WEB de ⚙ Configuration — relève automatique des QSO du log web (tout le log ou à partir de maintenant, puis chaque minute), chaque QSO sous l’indicatif qui l’a fait, doublons ignorés, rien de renvoyé aux logs en ligne ; avec SWISSLOG Web 1.97
