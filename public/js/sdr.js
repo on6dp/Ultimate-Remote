@@ -544,10 +544,17 @@
   }
 
   // ------------------------------------------------------------ drapeaux, bande passante, spots (éléments de la page)
+  // Slice B (SUB) montrée seulement quand le récepteur SUB écoute (DUAL RX / DUAL WATCH), qu'il est choisi (sur le TRX ou
+  // ici) ou qu'il sert à l'émission (SPLIT) ; état de la double réception inconnu : montrée
+  function subShown(s) {
+    if (!dualRx() || !s.freqB) return false;
+    if (s.dualRx == null) return true;
+    return s.dualRx === 1 || s.vfoSel === 1 || L.act === 'B' || txSide(s) === 'B';
+  }
   function slicesOf(p) {
     const s = S(), out = [];
-    if (p.kind === 'sdr') { out.push('A'); if (dualRx() && s.freqB) out.push('B'); }
-    else if (dualScope()) { out.push(p.side ? 'B' : 'A'); const o = p.side ? 'A' : 'B', fo = o === 'B' ? s.freqB : s.freq, v = viewOf(p); if (fo && fo > v.lo && fo < v.hi) out.push(o); }
+    if (p.kind === 'sdr') { out.push('A'); if (subShown(s)) out.push('B'); }
+    else if (dualScope()) { out.push(p.side ? 'B' : 'A'); const o = p.side ? 'A' : 'B', fo = o === 'B' ? s.freqB : s.freq, v = viewOf(p); if (fo && fo > v.lo && fo < v.hi && (o === 'A' || subShown(s))) out.push(o); }
     else out.push('A');
     return out;
   }

@@ -852,7 +852,7 @@ Le spectre vient de l'une de ces deux **sources** :
 | **RX888** | tous les TRX | Le récepteur SDR de la station (RX888 MkII, par SDR++ et l'agent SDR) : **0 à 60 MHz**, avec un zoom jusqu'à quelques kHz. |
 
 - **AUTO** (bouton `SRC`) : la page passe toute seule sur le **RX888** quand le récepteur choisi est sur l'antenne du RX888 (**ANT 2**), et revient au scope du TRX avec une autre antenne. Sur un TRX sans scope (Yaesu), le RX888 reste affiché avec un bandeau « le RX888 écoute l'antenne d'ANT 2 ». `SRC` permet aussi de forcer l'une ou l'autre source.
-- **Drapeau** de chaque récepteur (A = MAIN, B = SUB) : antenne, largeur du filtre, **TX** (rouge : récepteur qui émet ; SPLIT sur l'IC-7300), la **fréquence en grand** (clic : la taper, par exemple 14.074 ou 14074) et le mode. Trait **rouge** : fréquence d'émission ; jaune : l'autre récepteur.
+- **Drapeau** de chaque récepteur (A = MAIN, B = SUB) : antenne, largeur du filtre, **TX** (rouge : récepteur qui émet ; SPLIT sur l'IC-7300), la **fréquence en grand** (clic : la taper, par exemple 14.074 ou 14074) et le mode. Trait **rouge** : fréquence d'émission ; jaune : l'autre récepteur. Le drapeau **B** n'apparaît que quand le SUB écoute (DUAL RX, DUAL WATCH sur l'IC-7760), qu'il est choisi (sur le TRX ou par `B · SUB`) ou qu'il émet en SPLIT (0.44.59).
 - **Bande passante grisée** sur le spectre et la cascade. Sur les Icom, ses **bords se tirent à la souris** : c'est le TWIN PBT (largeur et décalage). `PBT CLR` la remet entière.
 
 | Geste | Ce que ça fait |

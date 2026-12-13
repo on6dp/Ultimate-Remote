@@ -843,7 +843,7 @@ The spectrum comes from one of two **sources**:
 | **RX888** | all rigs | The station SDR receiver (RX888 MkII, via SDR++ and the SDR agent): **0 to 60 MHz**, with zoom down to a few kHz. |
 
 - **AUTO** (`SRC` button): the page switches to the **RX888** by itself when the selected receiver is on the RX888 antenna (**ANT 2**), and back to the rig scope with another antenna. On a rig without a scope (Yaesu), the RX888 stays on screen with a banner "the RX888 listens to the ANT 2 antenna". `SRC` also lets you force either source.
-- **Flag** of each receiver (A = MAIN, B = SUB): antenna, filter width, **TX** (red: the transmitting receiver; SPLIT on the IC-7300), the **large frequency** (click to type it, e.g. 14.074 or 14074) and the mode. **Red** line: transmit frequency; yellow: the other receiver.
+- **Flag** of each receiver (A = MAIN, B = SUB): antenna, filter width, **TX** (red: the transmitting receiver; SPLIT on the IC-7300), the **large frequency** (click to type it, e.g. 14.074 or 14074) and the mode. **Red** line: transmit frequency; yellow: the other receiver. The **B** flag only appears when the SUB is listening (DUAL RX, DUAL WATCH on the IC-7760), is selected (on the rig or with `B · SUB`) or transmits in SPLIT (0.44.59).
 - **Grey passband** on the spectrum and the waterfall. On Icom rigs its **edges can be dragged**: this is TWIN PBT (width and shift). `PBT CLR` restores the full passband.
 
 | Gesture | What it does |
