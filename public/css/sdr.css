@@ -84,9 +84,12 @@
 .pb-e.l { left: -5px; } .pb-e.r { right: -5px; }
 .pb.adj .pb-e::after, .pb.adj .pb-e::before { content: ''; position: absolute; left: 3px; width: 4px; height: 22px; border-radius: 2px; background: rgba(230, 236, 245, .55); }
 .pb.adj .pb-e::after { top: calc(var(--sh) * .45); }
-/* Poignée aussi dans la cascade : on tire le bord là aussi */
-.pb.adj .pb-e::before { top: calc(var(--sh) + 28px); }
-.pb.adj .pb-e:hover::after, .pb.adj .pb-e:hover::before { background: var(--sdr-acc); }
+/* Poignées (spectre et cascade) : éléments à part, au-dessus du trait de la slice */
+.pb.adj .pb-e::after, .pb.adj .pb-e::before { display: none; }
+.pb-g { position: absolute; width: 16px; height: 26px; margin-left: -8px; cursor: ew-resize; z-index: 3; }
+.pb-g::after { content: ''; position: absolute; left: 6px; top: 2px; width: 4px; height: 22px; border-radius: 2px; background: rgba(235, 240, 248, .7); box-shadow: 0 0 3px rgba(0, 0, 0, .9); }
+.pb-g:hover::after { background: var(--sdr-acc); }
+.pb-g[hidden] { display: none; }
 .pb.adj .pb-e:hover { background: linear-gradient(90deg, transparent 4px, rgba(255, 194, 26, .55) 4px, rgba(255, 194, 26, .55) 6px, transparent 6px); }
 .sl { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0px; background: var(--sdr-acc); box-shadow: 0 0 3px rgba(255, 194, 26, .6); cursor: ew-resize; }
 .sl::before { content: ''; position: absolute; left: -5px; right: -5px; top: 0; bottom: 0; }

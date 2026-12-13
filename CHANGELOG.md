@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.63** — Page SDR : poignées des bords du filtre au-dessus du trait du VFO (en SSB le trait prenait le geste), « max » quand le TRX ne va pas plus large, sens du geste quand la bande passante est très étroite
 - **0.44.62** — Page SDR : bords de la bande passante à tirer aussi dans la cascade et sur les Yaesu (WIDTH + IF SHIFT ; IC-7760 : élargit aussi le filtre ; Maj : les deux bords), NAR et SHIFT 0 au panneau FILTRE des Yaesu ; RX888 : un panorama par VFO (A en haut, B en bas, chacun sa bande) sur les TRX à deux récepteurs
 - **0.44.61** — Yaesu FT-710 pris en charge (en essai, d'après le manuel CAT officiel) ; page SDR : RX888 simulé (« Tester sans RX888 ») ; bouton 📡 SDR toujours affiché
 - **0.44.60** — Page SDR : main partagée avec le dashboard du même opérateur — la page SDR accorde le TRX (fréquence, mode, bande, réception) sans prendre la main ; le dashboard suit et reste prêt à émettre

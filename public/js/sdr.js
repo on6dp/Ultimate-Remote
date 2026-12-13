@@ -654,7 +654,7 @@
     const s = S(), W = p.W, SH = p.SH, H = p.H, v = viewOf(p);
     const want = slicesOf(p), tx = txSide(s);
     p.flagRects = [];
-    for (const k of Object.keys(p.slices)) if (want.indexOf(k) < 0) { for (const e of Object.values(p.slices[k])) if (e && e.remove) e.remove(); delete p.slices[k]; }
+    for (const k of Object.keys(p.slices)) if (want.indexOf(k) < 0) { for (const e of Object.values(p.slices[k])) { if (Array.isArray(e)) e.forEach((g) => g.remove()); else if (e && e.remove) e.remove(); } delete p.slices[k]; }
     for (const k of want) {
       const x = k === 'B' ? 'B' : '', pb = pbOf(x), o = p.slices[k] || (p.slices[k] = mkSlice(p, k));
       if (!pb) { o.pb.hidden = o.line.hidden = o.flag.hidden = true; continue; }
@@ -666,6 +666,11 @@
       const txSlice = dualRx() ? tx === k : k === 'A' && !s.split;
       o.line.classList.toggle('tx', txSlice);
       o.pb.classList.toggle('adj', pb.adj);
+      for (const g of o.grips) {
+        const top = g.dataset.wf === '1' ? SH + 28 : Math.round(SH * 0.45);
+        g.hidden = !vis || !pb.adj || top + 24 > H;
+        g.style.left = Math.round(g.dataset.e === 'L' ? xa : xb) + 'px'; g.style.top = top + 'px';
+      }
       // Drapeau : à droite du trait (à gauche près du bord droit), dans la vue même si la slice en sort (flèche)
       o.flag.hidden = false;
       const fw = o.flag.offsetWidth || 170, left = xc + 8 + fw > W - 46 ? xc - 8 - fw : xc + 8;
@@ -720,8 +725,10 @@
     for (const e of [f, o.line]) e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); L.act = k; render(); if (e === o.line) sliceDrag(p, k, ev); });
     o.freq.addEventListener('click', () => freqEdit(o, k));
     o.flag.addEventListener('wheel', (ev) => { ev.preventDefault(); ev.stopPropagation(); wheelTune(k, ev); }, { passive: false });
-    p.ov.append(o.pb, o.line, f);
-    for (const [e, side] of [[o.edgeL, 'L'], [o.edgeR, 'R']]) e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); edgeDrag(p, x, side, ev); });
+    // Poignées des bords (spectre et cascade) : au-dessus du trait de la slice, qui est tout près du bord en SSB
+    o.grips = [['L', 0], ['R', 0], ['L', 1], ['R', 1]].map(([side, wf]) => { const g = el('i', 'pb-g'); g.dataset.e = side; g.dataset.wf = wf; g.title = 'Tirer : élargir / rétrécir le filtre (Maj : les deux bords)'; return g; });
+    p.ov.append(o.pb, o.line, ...o.grips, f);
+    for (const [e, side] of [[o.edgeL, 'L'], [o.edgeR, 'R'], ...o.grips.map((g) => [g, g.dataset.e])]) e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); edgeDrag(p, x, side, ev); });
     return o;
   }
   function freqEdit(o, k) {
@@ -869,17 +876,26 @@
   // Bord de la bande passante tiré (sur le spectre ou la cascade) : la largeur s'affiche sous la souris
   function edgeDrag(p, x, edge, ev) {
     if (!needControl()) return;
-    const b = p.body, st0 = pbOf(x);
+    const b = p.body, st0 = pbOf(x), x0 = ev.clientX;
     if (!st0 || !st0.adj) return;
+    // Bande passante plus étroite que les poignées : le sens du geste choisit le bord (gauche / droite)
+    if (xOf(p, st0.hi) - xOf(p, st0.lo) < 16) edge = null;
     p.edging = true;
     b.style.cursor = 'ew-resize';
     const mv = (e) => {
       const pb = pbOf(x);
       if (!pb || !pb.adj) return;
+      if (!edge) { if (Math.abs(e.clientX - x0) < 2) return; edge = e.clientX < x0 ? 'L' : 'R'; }
       const r = b.getBoundingClientRect(), mx = e.clientX - r.left;
-      dragEdge(pb, st0, edge, fOf(p, mx), e.shiftKey);
+      const fe = fOf(p, mx);
+      dragEdge(pb, st0, edge, fe, e.shiftKey);
       const nb = pbOf(x);
-      if (nb) { p.hov.textContent = 'BW ' + kTxt(nb.bw); p.hov.style.left = clamp(mx, 30, p.W - 70) + 'px'; p.hov.hidden = false; }
+      if (nb) {
+        // Plus large que le TRX ne le permet (SSB 4.0K sur les Yaesu, largeur du FIL sur l'IC-7300…) : « max »
+        const v = viewOf(p), px = (v.hi - v.lo) / p.W, out = edge === 'L' ? nb.lo - fe : fe - nb.hi;
+        p.hov.textContent = 'BW ' + kTxt(nb.bw) + (out > Math.max(350, 8 * px) ? ' · max' : '');
+        p.hov.style.left = clamp(mx, 30, p.W - 70) + 'px'; p.hov.hidden = false;
+      }
     };
     const up = () => { p.edging = false; p.hov.hidden = true; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
