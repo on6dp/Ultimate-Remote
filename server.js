@@ -4824,6 +4824,18 @@ function loggedIn(conn, call, rec, sessionTok) {
   broadcast();
 }
 
+// Page SDR d'un opérateur qui a la main dans un autre onglet (dashboard, face avant) : fréquence, mode, bande et réglages
+// de réception passent avec cette main ; l'émission (PTT, TUNE, mémoires vocales, puissance, réglages TX) reste à l'onglet
+// qui a la main. Ainsi le dashboard suit la fréquence choisie sur la page SDR et reste prêt à émettre.
+function sdrShared(conn, m) {
+  if (!conn.sdrPage || !controller || controller === conn || controller.user.call !== conn.user.call) return false;
+  if (m.power != null) return false;
+  if (m.ctl != null) {
+    const c = rig().CONTROL && rig().CONTROL[m.ctl];
+    if (!c || c.transmits || c.type === 'seq' || c.g === 'tx') return false;
+  }
+  return true;
+}
 function onOperator(conn, m) {
   const now = Date.now();
   switch (m.t) {
@@ -4831,6 +4843,10 @@ function onOperator(conn, m) {
       // Page Face avant (IC-7300) : veut le scope du TRX ; renouvelé toutes les 20 s, false à la fermeture de l'onglet
       conn.scopeSub = m.on ? now : 0;
       return updateScopeWant();
+    case 'sdr_page':
+      // Page SDR (autre écran / onglet) : elle accorde le TRX avec la main du même opérateur, sans la lui prendre
+      conn.sdrPage = true;
+      return;
     case 'sdr_view':
       // Page SDR : vue du spectre de l'agent SDR (bas, haut, nombre de points), renouvelée toutes les 20 s
       return SDRA.setView(conn, m);
@@ -5744,7 +5760,7 @@ function onOperator(conn, m) {
       return broadcast();
 
     case 'set':
-      if (controller !== conn) return send(conn, { t: 'notice', level: 'error', msg: 'Prenez d’abord la main' });
+      if (controller !== conn && !sdrShared(conn, m)) return send(conn, { t: 'notice', level: 'error', msg: controller && conn.sdrPage && controller.user.call === conn.user.call ? 'Page SDR : cette commande se fait depuis l’onglet qui a la main' : 'Prenez d’abord la main' });
       if (!station) return send(conn, { t: 'notice', level: 'error', msg: 'Station hors ligne' });
       if (ptt.active) return send(conn, { t: 'notice', level: 'error', msg: 'Impossible pendant l’émission' });
       lastCtrlActivity = now;

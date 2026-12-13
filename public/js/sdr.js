@@ -90,8 +90,11 @@
     if (t && ms !== 0) msgTimer = setTimeout(() => { m.textContent = ''; m.className = 'sdr-msg'; }, ms || 5000);
   }
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  // Main partagée : même opérateur avec la main dans un autre onglet (dashboard sur l'autre écran) — la page SDR accorde
+  // le TRX avec cette main sans la prendre ; l'émission reste sur l'autre onglet
+  const shared = () => !iControl() && otherTab();
   function needControl() {
-    if (iControl()) return true;
+    if (iControl() || shared()) return true;
     say(st && st.controller && !otherTab() ? st.controller + ' a la main : demandez-la, ou attendez qu’elle soit libre.' : 'Prenez d’abord la main (bouton en haut à droite).', 'warn');
     const b = $('ctrlBtn');
     b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
@@ -1163,8 +1166,9 @@
     lamp('lampTrx', s.connected, s.tx ? 'tx' : '');
     $('rigLabel').textContent = (st && st.rigName) || 'TRX';
     const c = $('ctrlBtn');
-    c.textContent = iControl() ? 'Rendre la main' : st && st.controller && !otherTab() ? st.controller + ' a la main' : 'Prendre la main';
-    c.classList.toggle('on', iControl());
+    c.textContent = iControl() ? 'Rendre la main' : shared() ? 'Main partagée' : st && st.controller ? st.controller + ' a la main' : 'Prendre la main';
+    c.title = shared() ? 'Vous avez la main dans un autre onglet (dashboard) : cette page accorde le TRX avec elle, l’émission reste sur l’autre onglet. Clic : prendre la main ici.' : '';
+    c.classList.toggle('on', iControl() || shared());
     $('listenBtn').classList.toggle('on', L.listening);
     $('listenBtn').setAttribute('aria-pressed', String(L.listening));
     $('txLamp').classList.toggle('on', !!s.tx);
@@ -1237,6 +1241,7 @@
         $('meCall').textContent = m.call;
         if (m.stationCall) $('stationCall').textContent = m.stationCall;
         if (m.session) { creds = { session: m.session }; store.set('rs.sess', m.session); }
+        send({ t: 'sdr_page' }); // accord avec la main du dashboard du même opérateur (main partagée)
         wantAudio();
         scopeOn = null; scopeSubscribe(); viewSent = '';
         render();
@@ -1290,7 +1295,8 @@
   $('ctrlBtn').addEventListener('click', () => {
     if (!st) return;
     if (iControl()) send({ t: 'release' });
-    else if (!st.controller || otherTab()) send({ t: 'take' });
+    else if (shared()) { if (confirm('Prendre la main sur cette page ?\nL’autre onglet (dashboard) ne pourra plus émettre tant que vous ne l’y reprenez pas.')) send({ t: 'take' }); }
+    else if (!st.controller) send({ t: 'take' });
     else if (me && me.admin && confirm('Reprendre la main à ' + st.controller + ' ?')) send({ t: 'take', force: true });
   });
   const sess = store.get('rs.sess', '');

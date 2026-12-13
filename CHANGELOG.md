@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.60** — Page SDR : main partagée avec le dashboard du même opérateur — la page SDR accorde le TRX (fréquence, mode, bande, réception) sans prendre la main ; le dashboard suit et reste prêt à émettre
 - **0.44.59** — Page SDR : le drapeau B (SUB) n'apparaît que quand le SUB écoute (DUAL RX / DUAL WATCH), qu'il est choisi ou qu'il émet en SPLIT
 - **0.44.58** — Page SDR comme SmartSDR (Flex) : panadapter et cascade, drapeaux de slice, bande passante à tirer (TWIN PBT des Icom), clic ou glisser pour accorder, spots du cluster, vue téléphone ; sources : scope de l'IC-7300 / IC-7760 ou RX888 MkII de la station (0–60 MHz) par SDR++ et le nouvel agent SDR ; AUTO : RX888 quand le récepteur est sur ANT 2
 - **0.44.57** — Aide : la section 11.1 « Faces avant des TRX » est réécrite pour être lisible — un tableau des six TRX, puis pour chacun l'écran en liste et les touches, boutons et menus en tableaux. Le haut de l'aide parle de « la station » au lieu des indicatifs et du serveur du club.
