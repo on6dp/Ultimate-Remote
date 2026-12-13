@@ -1475,6 +1475,7 @@
         $('login').hidden = true;
         $('meCall').textContent = m.call;
         if (m.stationCall) $('stationCall').textContent = m.stationCall;
+        showVer(m.version);
         if (m.session) { creds = { session: m.session }; store.set('rs.sess', m.session); }
         send({ t: 'sdr_page' }); // accord avec la main du dashboard du même opérateur (main partagée)
         wantAudio();
@@ -1513,6 +1514,9 @@
     if (lastMsg && Date.now() - lastMsg > 15000) { try { ws.close(); } catch (e) { /* */ } return; }
     send({ t: 'ping', ts: Date.now() });
   }, 5000);
+  // Version du serveur à côté de « Ultimate Remote SDR », comme au dashboard
+  function showVer(v) { const e = $('appVer'); if (e && v) { e.textContent = 'V.' + v; e.hidden = false; } }
+  fetch('/api/info', { cache: 'no-store' }).then((r) => r.json()).then((i) => showVer(i.version)).catch(() => {});
   function showLogin(msg) {
     $('login').hidden = false;
     $('loginErr').textContent = msg || '';

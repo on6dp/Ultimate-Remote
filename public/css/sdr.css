@@ -24,7 +24,10 @@
 .sdr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 10px; background: linear-gradient(180deg, #1a2230, #0e141d); border-bottom: 1px solid #000; }
 .st-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .st-logo { height: 30px; width: auto; }
-.st-sdr { font-size: 15px; letter-spacing: .12em; color: #fff; }
+.st-name { font-size: 16px; font-weight: 700; letter-spacing: .03em; color: #fff; white-space: nowrap; }
+.st-sdr { font-size: 16px; font-weight: 800; letter-spacing: .12em; color: var(--sdr-acc); }
+.st-ver { font: 700 12px/1.2 ui-monospace, 'Roboto Mono', Consolas, monospace; color: #6fd6ff; letter-spacing: .04em; white-space: nowrap; }
+.st-ver[hidden] { display: none; }
 .st-call { color: var(--sdr-acc); font-weight: 700; letter-spacing: .04em; }
 .st-r { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .st-me { color: var(--sdr-acc); font-weight: 700; margin-right: 4px; }
@@ -183,7 +186,7 @@
   .side-off .sdr-main { grid-template-columns: 1fr; }
   .sdr-side { max-height: 45vh; border-left: 0; border-top: 1px solid #1d2635; display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
   .sdr-top { flex-wrap: nowrap; padding: 3px 6px; }
-  .st-call, .st-me, .st-sdr { display: none; }
+  .st-call, .st-me, .st-sdr, .st-name, .st-ver { display: none; }
   .st-r { flex-wrap: nowrap; gap: 4px; }
   .flag { min-width: 0; }
   .fl-r3 { display: none; }

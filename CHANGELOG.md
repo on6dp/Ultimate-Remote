@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.65** — Page SDR : en-tête « Ultimate Remote SDR » avec la version, à la place de l'indicatif de la station
 - **0.44.64** — Page SDR : panneau FILTRE des Yaesu, largeurs 3.0K, 3.5K et 4.0K en DATA et en RTTY (elles n'y étaient qu'en SSB)
 - **0.44.63** — Page SDR : poignées des bords du filtre au-dessus du trait du VFO (en SSB le trait prenait le geste), « max » quand le TRX ne va pas plus large, sens du geste quand la bande passante est très étroite
 - **0.44.62** — Page SDR : bords de la bande passante à tirer aussi dans la cascade et sur les Yaesu (WIDTH + IF SHIFT ; IC-7760 : élargit aussi le filtre ; Maj : les deux bords), NAR et SHIFT 0 au panneau FILTRE des Yaesu ; RX888 : un panorama par VFO (A en haut, B en bas, chacun sa bande) sur les TRX à deux récepteurs
