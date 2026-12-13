@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.67** — Guide des administrateurs traduit en anglais (ADMIN-GUIDE.md), néerlandais (BEHEERDERSGIDS.md) et allemand (ADMINISTRATOR-HANDBUCH.md), notes de version comprises ; liens entre les quatre guides, dans README, LISEZMOI et l'aide.
 - **0.44.66** — Aide imprimée ou en PDF : boutons et touches lisibles (ils étaient noirs sur noir), titres en jaune foncé
 - **0.44.65** — Page SDR : en-tête « Ultimate Remote SDR » avec la version, à la place de l'indicatif de la station
 - **0.44.64** — Page SDR : panneau FILTRE des Yaesu, largeurs 3.0K, 3.5K et 4.0K en DATA et en RTTY (elles n'y étaient qu'en SSB)

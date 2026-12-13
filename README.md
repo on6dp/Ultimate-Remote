@@ -11,7 +11,7 @@ Pilotage à distance des transceivers du club depuis un navigateur.
  TRX ──USB──► PC du club (Chrome, page /station) ──internet──► VPS remote.op0p.be ◄── membres (navigateur)
 ```
 
-**Version actuelle : 0.44.66** — historique dans [CHANGELOG.md](CHANGELOG.md).
+**Version actuelle : 0.44.67** — historique dans [CHANGELOG.md](CHANGELOG.md).
 
 **Télécharger une version prête à installer** : dossier [releases/](releases/README.md) du dépôt. Chaque version y a son archive serveur
 `remote-station-X.Y.Z.tar.gz`, son installateur Windows `RemoteStation-Setup-X.Y.Z.exe` et le fichier `SHA256SUMS.txt` des empreintes.
@@ -20,7 +20,7 @@ L'archive s'installe avec la procédure « Mettre à jour le serveur » ci-desso
 | Document | Pour qui |
 |---|---|
 | **[MANUEL.md](MANUEL.md)** · [USER-MANUAL.md](USER-MANUAL.md) | Les membres : manuel complet pour débutants (lexique, premiers pas guidés, chaque commande expliquée). Aussi dans le dashboard, bouton **HELP**. |
-| **[GUIDE-ADMINISTRATEUR.md](GUIDE-ADMINISTRATEUR.md)** | Les administrateurs : serveur, mises à jour, membres, réglages, PC du club, phonie à distance, égaliseurs, sauvegarde, dépannage. |
+| **[GUIDE-ADMINISTRATEUR.md](GUIDE-ADMINISTRATEUR.md)** · [ADMIN-GUIDE.md](ADMIN-GUIDE.md) (English) · [BEHEERDERSGIDS.md](BEHEERDERSGIDS.md) (Nederlands) · [ADMINISTRATOR-HANDBUCH.md](ADMINISTRATOR-HANDBUCH.md) (Deutsch) | Les administrateurs : serveur, mises à jour, membres, réglages, PC du club, phonie à distance, égaliseurs, sauvegarde, dépannage. |
 | [LISEZMOI.md](LISEZMOI.md) | Notes techniques détaillées (historique de l'installation, fonctions par TRX). |
 | [windows/LISEZMOI-WINDOWS.md](windows/LISEZMOI-WINDOWS.md) | Installation sous Windows (PC du club, serveur). |
 | Ce fichier | Aide-mémoire des opérations courantes. |

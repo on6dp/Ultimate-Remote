@@ -1778,7 +1778,7 @@ Un clic sur le voyant `● Station` ouvre le menu **TRX du club** :
 | `🔊 Relancer la carte son du TRX` | Seulement pour ON6DP et ON4LUC (`stationEditors`). Redémarre la carte son USB du TRX sur le PC du club, quand la BF ne passe plus (section 18). Confirmation demandée ; refusé pendant une émission. Le résultat s'affiche sous les bandes (« Carte son du TRX : … redémarré ; audio relancé »). |
 | `⌨ Lecture CAT…` | Diagnostic : lit une valeur brute du TRX (lecture seulement, liste de commandes autorisées). Plusieurs lectures sur une ligne (« VS;FT;ST; ») ; `Effacer` vide la fenêtre. |
 
-Les administrateurs ont aussi accès au menu Synchronisation du carnet (14.4 et 14.5), à l'export de tous les TX call, et peuvent reprendre la main (section 6). Ils peuvent enregistrer le **réglage du club** de l'égaliseur du TRX (bouton `TRX EQ`) et ouvrir la page des **statistiques** (bouton 📊 STATS). La gestion des membres, des mots de passe et du serveur est décrite dans le **Guide des administrateurs** (`GUIDE-ADMINISTRATEUR.md`, dépôt du projet).
+Les administrateurs ont aussi accès au menu Synchronisation du carnet (14.4 et 14.5), à l'export de tous les TX call, et peuvent reprendre la main (section 6). Ils peuvent enregistrer le **réglage du club** de l'égaliseur du TRX (bouton `TRX EQ`) et ouvrir la page des **statistiques** (bouton 📊 STATS). La gestion des membres, des mots de passe et du serveur est décrite dans le **Guide des administrateurs** (`GUIDE-ADMINISTRATEUR.md`, dépôt du projet ; traductions `ADMIN-GUIDE.md` en anglais, `BEHEERDERSGIDS.md` en néerlandais, `ADMINISTRATOR-HANDBUCH.md` en allemand).
 
 <a id="club"></a>
 ## 18. Le PC de la station (page Station)
@@ -1844,7 +1844,7 @@ Il arrive que la carte son USB intégrée au TRX se fige en silence : barre de n
 - Si la relance ne suffit pas : éteindre et rallumer le TRX (le FTX-1 ne peut pas être rallumé par CAT).
 - **Assistant version 6** (0.43.80) : la mise à l'heure de Windows **saute directement** à la bonne heure (comme NetTime), contrôle toutes les 15 minutes, correction dès 20 ms. Pour l'installer : page Station → lien de téléchargement de l'assistant → décompresser → double-clic sur `installer-carte-son.cmd` (il remplace l'ancien). Puis désinstallez NetTime.
 
-Installation et réglages du serveur : voir le **Guide des administrateurs**, `GUIDE-ADMINISTRATEUR.md` (dépôt du projet).
+Installation et réglages du serveur : voir le **Guide des administrateurs**, `GUIDE-ADMINISTRATEUR.md` (dépôt du projet ; aussi en anglais, néerlandais et allemand).
 
 <a id="installer"></a>
 ## 19. Installer Remote Station (Windows ou Linux)

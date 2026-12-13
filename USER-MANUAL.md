@@ -1766,7 +1766,7 @@ A click on the `● Station` lamp opens the **TRX du club** (club TRX) menu:
 | `🔊 Relancer la carte son du TRX` (restart the TRX sound card) | Only for ON6DP and ON4LUC (`stationEditors`). Restarts the TRX USB sound card on the club PC when the audio no longer comes through (section 18). Asks for confirmation; refused while transmitting. The result shows under the bands (« Carte son du TRX : … redémarré ; audio relancé »). |
 | `⌨ Lecture CAT…` (CAT read) | Diagnostics: reads a raw value from the TRX (read only, list of allowed commands). Several reads on one line (« VS;FT;ST; »); `Effacer` (clear) empties the window. |
 
-Administrators also have access to the logbook Synchronisation menu (14.4 and 14.5), to the export of every TX call, and can take back control (section 6). They can save the **club setting** of the TRX equaliser (`TRX EQ` button) and open the **statistics** page (📊 STATS button). Management of members, passwords and the server is described in the **Administrator guide** (`GUIDE-ADMINISTRATEUR.md`, project repository, in French).
+Administrators also have access to the logbook Synchronisation menu (14.4 and 14.5), to the export of every TX call, and can take back control (section 6). They can save the **club setting** of the TRX equaliser (`TRX EQ` button) and open the **statistics** page (📊 STATS button). Management of members, passwords and the server is described in the **Administrator guide** (`ADMIN-GUIDE.md`, project repository; also in Dutch, `BEHEERDERSGIDS.md`, and German, `ADMINISTRATOR-HANDBUCH.md`; French original `GUIDE-ADMINISTRATEUR.md`).
 
 <a id="club"></a>
 ## 18. The station PC (Station page)
@@ -1832,7 +1832,7 @@ The TRX's built-in USB sound card sometimes freezes silent: empty level bar on t
 - If the restart is not enough: switch the TRX off and on (the FTX-1 cannot be switched on by CAT).
 - **Assistant version 6** (0.43.80): the Windows time setting **steps directly** to the right time (like NetTime), checked every 15 minutes, corrected from 20 ms. To install: Station page → assistant download link → unzip → double-click `installer-carte-son.cmd` (it replaces the old one). Then uninstall NetTime.
 
-Server installation and settings: see the Administrator guide, `GUIDE-ADMINISTRATEUR.md` (project repository).
+Server installation and settings: see the Administrator guide, `ADMIN-GUIDE.md` (project repository).
 
 <a id="installer"></a>
 ## 19. Installing Remote Station (Windows or Linux)

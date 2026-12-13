@@ -1,9 +1,11 @@
 # ULTIMATE REMOTE — guide des administrateurs
 
+*Français · [English](ADMIN-GUIDE.md) · [Nederlands](BEHEERDERSGIDS.md) · [Deutsch](ADMINISTRATOR-HANDBUCH.md)*
+
 Ce guide s'adresse aux personnes qui gèrent Ultimate Remote : le serveur (VPS), le PC du club et les comptes des membres.
 Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi dans le dashboard, bouton **HELP**).
 
-**Version décrite : 0.44.66.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+**Version décrite : 0.44.67.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -555,6 +557,7 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **Guide des administrateurs traduit** (0.44.67) : `ADMIN-GUIDE.md` (anglais), `BEHEERDERSGIDS.md` (néerlandais), `ADMINISTRATOR-HANDBUCH.md` (allemand), notes de version comprises ; le guide français reste la référence. Liens entre les quatre en tête de chaque guide, dans `README.md` et `LISEZMOI.md` ; aide anglaise (`help.html`) : renvoi vers `ADMIN-GUIDE.md`. À chaque version, la note va dans les quatre guides.
 - **Aide imprimée** (0.44.66) : `css/manual.css`, `@media print` — touches et boutons (`.k`, `kbd`) sur fond clair (ils étaient noirs sur noir à l'impression ou en PDF) et titres `h4` en jaune foncé.
 - **Page SDR : en-tête** (0.44.65) : « Ultimate Remote SDR » et la version du serveur (`/api/info`, puis `hello.version`) à la place de « SDR » et de l'indicatif de la station ; masqués sur un téléphone.
 - **Page SDR : largeurs DATA / RTTY jusqu'à 4.0K** (0.44.64) : le panneau FILTRE des Yaesu donnait en DATA, PSK et RTTY les mêmes largeurs qu'en CW (50 … 2.4K), sans 3.0K ni 4.0K (utiles en FT8). Listes par mode : SSB 1.8K … 4.0K, CW 50 … 2.4K, RTTY 250 … 4.0K, DATA / PSK 250 … 4.0K (largeur la plus proche de la table du pilote).
