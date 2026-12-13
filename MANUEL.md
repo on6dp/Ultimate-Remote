@@ -871,7 +871,7 @@ Le spectre vient de l'une de ces deux **sources** :
 | Bande grise entre spectre et cascade | Glisser : leurs hauteurs. |
 
 - Colonne de gauche : `BAND` (bandes ; le TRX reprend la dernière fréquence et le dernier mode de chaque bande, et la vue du RX888 couvre la bande), `ANT` (antenne du récepteur), `DISP` (couleurs de la cascade, noir, contraste, durée, moyenne, pic, spots, bords des bandes, pas d'accord ; commandes du scope du TRX : CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
-- Panneau de droite (bouton `☰` sur un téléphone) : S-mètre, A · MAIN / B · SUB, modes, filtres (Icom : FIL1 / FIL2 / FIL3, BW − / + sur l'IC-7760, PBT CLR ; Yaesu : largeurs toutes prêtes, `NAR` et `SHIFT 0`), écoute et volume.
+- Panneau de droite (bouton `☰` sur un téléphone) : S-mètre, A · MAIN / B · SUB, modes, filtres (Icom : FIL1 / FIL2 / FIL3, BW − / + sur l'IC-7760, PBT CLR ; Yaesu : largeurs toutes prêtes — SSB 1.8K à 4.0K, CW 50 à 2.4K, DATA et RTTY 250 à 4.0K —, `NAR` et `SHIFT 0`), écoute et volume.
 - Tout passe par le serveur comme au dashboard : il faut **la main** pour accorder, et les mêmes sécurités s'appliquent.
 - **Deux écrans** (0.44.60) : page SDR sur un écran, dashboard sur l'autre. Prenez la main **au dashboard** : la page SDR affiche `Main partagée` et accorde le TRX avec cette main, **sans la prendre**. Le dashboard suit la fréquence et le mode et reste **prêt à émettre** (PTT, FT8…). L'émission, le TUNE et la puissance restent au dashboard. Clic sur `Main partagée` : prendre la main sur la page SDR (le dashboard ne peut alors plus émettre).
 

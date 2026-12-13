@@ -862,7 +862,7 @@ The spectrum comes from one of two **sources**:
 | Grey bar between spectrum and waterfall | Drag: their heights. |
 
 - Left column: `BAND` (bands; the rig returns to the last frequency and mode used on each band, and the RX888 view covers the band), `ANT` (receiver antenna), `DISP` (waterfall colours, black level, contrast, duration, average, peak, spots, band edges, tuning step; rig scope controls: CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
-- Right panel (`☰` button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths, `NAR` and `SHIFT 0`), listening and volume.
+- Right panel (`☰` button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths — SSB 1.8K to 4.0K, CW 50 to 2.4K, DATA and RTTY 250 to 4.0K —, `NAR` and `SHIFT 0`), listening and volume.
 - Everything goes through the server as on the dashboard: you need **control** to tune, and the same safety rules apply.
 - **Two screens** (0.44.60): SDR page on one screen, dashboard on the other. Take control **on the dashboard**: the SDR page shows `Main partagée` (shared control) and tunes the rig with that control, **without taking it**. The dashboard follows the frequency and mode and stays **ready to transmit** (PTT, FT8…). Transmitting, TUNE and power stay on the dashboard. Clicking `Main partagée` takes control on the SDR page (the dashboard can then no longer transmit).
 

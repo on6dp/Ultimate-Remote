@@ -1280,8 +1280,11 @@
         const c = el('button', 'sb', 'PBT CLR'); c.type = 'button'; c.title = 'TWIN PBT au milieu (bande passante entière)'; c.addEventListener('click', () => { setCtl('pbtIn' + x, 128); setCtl('pbtOut' + x, 128); }); SIDE.fil.appendChild(c);
       } else if (R && R.widthTable && R.CONTROL && R.CONTROL['width' + x]) {
         const tab = R.widthTable(md) || [];
-        // Largeurs proches de celles de SmartSDR (SSB 1,8 … 3,0 k ; CW 50 … 1,2 k), sinon 8 largeurs réparties
-        const want = /SB$/.test(md) ? [1800, 2100, 2400, 2700, 3000, 3200, 3600, 4000] : [50, 100, 250, 400, 500, 800, 1200, 2400];
+        // Largeurs proches de celles de SmartSDR : SSB 1,8 … 4,0 k ; CW 50 … 2,4 k ; RTTY / DATA / PSK jusqu'à 4,0 k (FT8 : 3,0 k ou plus)
+        const want = /SB$/.test(md) ? [1800, 2100, 2400, 2700, 3000, 3200, 3600, 4000]
+          : /^CW/.test(md) ? [50, 100, 250, 400, 500, 800, 1200, 2400]
+          : /^RTTY/.test(md) ? [250, 300, 500, 1200, 2400, 3000, 3500, 4000]
+          : [250, 500, 800, 1200, 2400, 3000, 3500, 4000];
         const picked = [];
         for (const w of want) { let bi = -1, bd = 1e9; tab.forEach((h, i) => { const dd = Math.abs(h - w); if (dd < bd) { bd = dd; bi = i; } }); if (bi >= 0 && picked.indexOf(bi) < 0) picked.push(bi); }
         picked.sort((a2, b2) => tab[a2] - tab[b2]);
