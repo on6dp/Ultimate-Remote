@@ -76,7 +76,7 @@ Après une mise à jour du serveur, appuyez sur <kbd>Ctrl</kbd> + <kbd>F5</kbd> 
 
 <h2 id="intro">1. Avant de commencer</h2>
 <p><b>Ultimate Remote</b> permet aux opérateurs autorisés d'utiliser le <b>transceiver (TRX) de la station</b> depuis chez eux, avec un simple navigateur.
-Le TRX (un Yaesu FTX-1, FTDX10, FTDX101D / MP ou FTDX5000, un Icom IC-7300 ou IC-7760) est à la station, relié à un PC. Ce PC est relié par internet au serveur
+Le TRX (un Yaesu FTX-1, FTDX10, FT-710, FTDX101D / MP ou FTDX5000, un Icom IC-7300 ou IC-7760) est à la station, relié à un PC. Ce PC est relié par internet au serveur
 <b>Ultimate Remote</b>, et c'est ce serveur que vous ouvrez dans votre navigateur.</p>
 <ol>
   <li>Vous cliquez sur un bouton du dashboard (par exemple « 20M »).</li>
@@ -166,7 +166,7 @@ Le TRX (un Yaesu FTX-1, FTDX10, FTDX101D / MP ou FTDX5000, un Icom IC-7300 ou IC
 </ol>
 <div class="note">À la station, la page Station met le menu « source de modulation » du TRX sur USB juste avant votre émission, puis le remet comme avant 20 s après votre dernière émission ou dès que vous rendez la main : le micro de la station refonctionne. Le niveau de votre voix à l'entrée du TRX se règle sur la page Station (« Niveau phonie à distance ») : l'ALC doit à peine bouger.</div>
 <div class="note"><b>Voix hachée ou robotique sur l'air</b> (corrigé dans la 0.43.70) : la page Station lit maintenant la phonie à distance et les mémoires vocales avec un <b>lecteur continu</b> (plus de raccord toutes les 20 ms) et une <b>file d'attente</b> de 0,15 s qui grandit toute seule (0,6 s au plus) si le son arrive par à-coups : un seul petit silence au lieu d'une voix hachée. Les mémoires vocales partent avec 0,5 s d'avance. Si le son est quand même arrivé par à-coups, un message le dit à la fin de l'émission (nombre de trous, file d'attente atteinte). <b>Page Station à recharger à la station</b> pour en profiter. Pendant une mémoire vocale, votre micro n'est plus mélangé à la mémoire.</div>
-<p><b>Égaliseur du TRX</b> (FTX-1, FTDX10, FTDX101) : bouton <span class="k">TRX EQ</span> du même cadre. Ce sont les menus PRMTRC EQ1 à EQ3 du TRX (PROC coupé, puis PROC en service). Prenez la main, <span class="k">Lire le TRX</span>, réglez, <span class="k">Essayer sur le TRX</span>, puis <span class="k">Enregistrer mon profil</span> : votre profil est mis au TRX chaque fois que vous prenez la main, et le réglage de la station est remis quand vous la rendez. Les administrateurs peuvent enregistrer le réglage de la station.</p>
+<p><b>Égaliseur du TRX</b> (FTX-1, FTDX10, FT-710, FTDX101) : bouton <span class="k">TRX EQ</span> du même cadre. Ce sont les menus PRMTRC EQ1 à EQ3 du TRX (PROC coupé, puis PROC en service). Prenez la main, <span class="k">Lire le TRX</span>, réglez, <span class="k">Essayer sur le TRX</span>, puis <span class="k">Enregistrer mon profil</span> : votre profil est mis au TRX chaque fois que vous prenez la main, et le réglage de la station est remis quand vous la rendez. Les administrateurs peuvent enregistrer le réglage de la station.</p>
 
 <h3 id="p-ft8">4.3 Un QSO en FT8</h3>
 <p>Le FT8 est le mode le plus simple à distance : tout se fait à la souris et le dashboard gère la séquence comme WSJT-X.</p>
@@ -197,7 +197,7 @@ Le TRX (un Yaesu FTX-1, FTDX10, FTDX101D / MP ou FTDX5000, un Icom IC-7300 ou IC
   <tr><th>Élément</th><th>Ce que c'est</th><th>Ce qu'il fait</th></tr>
   <tr><td><span class="k">● Serveur</span></td><td>Voyant de liaison entre votre navigateur et le serveur.</td><td>Vert = connecté. Rouge ou gris : vérifiez votre internet, la page se reconnecte toute seule.</td></tr>
   <tr><td><span class="k">● Station</span></td><td>Voyant de la page Station du PC de la station.</td><td>Vert = le PC de la station est en ligne. Pour les administrateurs, un clic ouvre le menu du TRX (section 17).</td></tr>
-  <tr><td><span class="k">● FTDX5000</span></td><td>Le TRX en service (FTX-1, FTDX10, FTDX101D / MP, FTDX5000, IC-7300 ou IC-7760). La liste des TRX est dans le menu <b>Station</b> (administrateurs).</td><td>Vert = le TRX répond par le CAT ; rouge = le TRX émet.</td></tr>
+  <tr><td><span class="k">● FTDX5000</span></td><td>Le TRX en service (FTX-1, FTDX10, FT-710, FTDX101D / MP, FTDX5000, IC-7300 ou IC-7760). La liste des TRX est dans le menu <b>Station</b> (administrateurs).</td><td>Vert = le TRX répond par le CAT ; rouge = le TRX émet.</td></tr>
   <tr><td>Cadre au centre (fond bleu nuit)</td><td>Logo, nom de la station et lieu. Les indicatifs de la station sont dans le titre de l'onglet du navigateur.</td><td>—</td></tr>
   <tr><td><span class="k">👥 n</span></td><td>Nombre de membres connectés.</td><td>Ouvre le volet <b>Opérateurs</b> : qui est là, qui a la main, discussion (section 10). Un point rouge signale un nouveau message.</td></tr>
   <tr><td>Votre indicatif</td><td>Le compte avec lequel vous êtes connecté.</td><td>—</td></tr>
@@ -546,6 +546,7 @@ Certaines n'existent que sur un TRX : elles sont grisées ou absentes sur les au
   <tr><td><a href="#face-ftdx101"><b>FTDX101D / MP</b></a></td><td>/ftdx101</td><td>sous la face avant</td><td>2 : MAIN et SUB</td></tr>
   <tr><td><a href="#face-ftdx5000"><b>FTDX5000</b></a> (en essai)</td><td>/ftdx5000</td><td>/ftdx5000/digi.html</td><td>2 : VFO-A (MAIN) et VFO-B (SUB)</td></tr>
   <tr><td><a href="#face-ftdx10"><b>FTDX10</b></a></td><td>/ftdx10</td><td>/ftdx10/digi.html</td><td>1</td></tr>
+  <tr><td><b>FT-710</b> (en essai, 0.44.61)</td><td>pas encore (pas de photo de sa face avant)</td><td>dans le dashboard</td><td>1</td></tr>
   <tr><td><a href="#face-ftx1"><b>FTX-1</b></a> (tête Field et ampli Optima)</td><td>/ftx1</td><td>/ftx1/digi.html</td><td>2 : SUB à gauche, MAIN à droite</td></tr>
   <tr><td><a href="#face-ic7300"><b>IC-7300</b></a></td><td>/ic7300</td><td>/ic7300/digi.html</td><td>1</td></tr>
   <tr><td><a href="#face-ic7760"><b>IC-7760</b></a> (en essai)</td><td>/ic7760</td><td>/ic7760/digi.html</td><td>2 : MAIN et SUB</td></tr>
@@ -821,12 +822,13 @@ Certaines n'existent que sur un TRX : elles sont grisées ou absentes sur les au
 </table>
 
 <h3 id="sdr">11.2 Page SDR (comme SmartSDR de Flex)</h3>
-<p>Nouvelle page de la 0.44.58, à l'adresse <b>https://votre-serveur/sdr</b> (bouton <span class="k">📡 SDR</span> du dashboard et des faces avant de l'IC-7300 et de l'IC-7760). Elle montre la bande comme le logiciel <b>SmartSDR</b> des Flexradio : un grand <b>spectre</b> (panadapter) en haut, la <b>cascade</b> dessous, et <b>vous accordez le TRX en cliquant sur les signaux</b>. Elle sert aussi sur un téléphone.</p>
+<p>Nouvelle page de la 0.44.58, à l'adresse <b>https://votre-serveur/sdr</b> (bouton <span class="k">📡 SDR</span> du dashboard et des faces avant). Elle montre la bande comme le logiciel <b>SmartSDR</b> des Flexradio : un grand <b>spectre</b> (panadapter) en haut, la <b>cascade</b> dessous, et <b>vous accordez le TRX en cliquant sur les signaux</b>. Elle sert aussi sur un téléphone.</p>
 <p>Le spectre vient de l'une de ces deux <b>sources</b> :</p>
 <table>
   <tr><th>Source</th><th>TRX</th><th>Ce qu'on voit</th></tr>
   <tr><td><b>Scope du TRX</b></td><td>IC-7300, IC-7760</td><td>Le scope de l'écran du TRX (envoyé par le CI-V). CENTER : ±2,5 kHz à ±500 kHz autour du VFO ; FIX : entre les bords EDGE. IC-7760 en DUAL : MAIN en haut, SUB en bas.</td></tr>
   <tr><td><b>RX888</b></td><td>tous les TRX</td><td>Le récepteur SDR de la station (RX888 MkII, par SDR++ et l'agent SDR) : <b>0 à 60 MHz</b>, avec un zoom jusqu'à quelques kHz.</td></tr>
+  <tr><td><b>RX888 simulé</b> (0.44.61)</td><td>tous les TRX</td><td>Pour essayer la page sans récepteur, comme « Tester sans radio » de la page Station : bouton <span class="k">Tester sans RX888 (simulation)</span>, ou <span class="k">SRC</span> → « RX888 simulé (démo) ». Spectre 0–60 MHz <b>inventé</b> (CW, FT8, SSB, radiodiffusion, un signal à chaque spot du cluster), bandeau orange « SIMULATION ». Les clics accordent quand même le vrai TRX.</td></tr>
 </table>
 <ul>
   <li><b>AUTO</b> (bouton <span class="k">SRC</span>) : la page passe toute seule sur le <b>RX888</b> quand le récepteur choisi est sur l'antenne du RX888 (<b>ANT 2</b>), et revient au scope du TRX avec une autre antenne. Sur un TRX sans scope (Yaesu), le RX888 reste affiché avec un bandeau « le RX888 écoute l'antenne d'ANT 2 ». <span class="k">SRC</span> permet aussi de forcer l'une ou l'autre source.</li>

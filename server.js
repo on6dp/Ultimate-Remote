@@ -15,6 +15,7 @@ const ULAW = require('./public/js/ulaw.js');
 const DRIVERS = {
   ftx1: require('./public/js/ftx1.js'),
   ftdx10: require('./public/js/ftdx10.js'),
+  ft710: require('./public/js/ft710.js'),
   ftdx101: require('./public/js/ftdx101.js'),
   ftdx5000: require('./public/js/ftdx5000.js'),
   ic7300: require('./public/js/ic7300.js'),

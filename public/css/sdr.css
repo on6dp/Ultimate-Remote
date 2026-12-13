@@ -76,6 +76,7 @@
 .pan-hov { position: absolute; top: calc(var(--sh) - 34px); transform: translateX(-50%); padding: 1px 6px; border-radius: 4px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 11px; pointer-events: none !important; }
 .pan-warn { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); max-width: 80%; padding: 6px 14px; border-radius: 8px; background: rgba(40, 30, 0, .85); border: 1px solid var(--sdr-acc); color: #ffe27a; font-weight: 600; text-align: center; pointer-events: none !important; }
 .pan-warn[hidden] { display: none; }
+.pan-simtag { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 12px; border-radius: 6px; background: rgba(120, 60, 0, .85); border: 1px solid #ff9a1f; color: #ffd9a6; font-size: 11px; font-weight: 700; letter-spacing: .06em; pointer-events: auto; }
 
 /* Bande passante (grisée sur le spectre et la cascade), trait de la slice, drapeau */
 .pb { position: absolute; top: 0; bottom: 0; background: rgba(205, 215, 230, .13); border-left: 1px solid rgba(220, 228, 240, .35); border-right: 1px solid rgba(220, 228, 240, .35); pointer-events: none !important; }

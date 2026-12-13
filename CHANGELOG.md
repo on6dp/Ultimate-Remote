@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.61** — Yaesu FT-710 pris en charge (en essai, d'après le manuel CAT officiel) ; page SDR : RX888 simulé (« Tester sans RX888 ») ; bouton 📡 SDR toujours affiché
 - **0.44.60** — Page SDR : main partagée avec le dashboard du même opérateur — la page SDR accorde le TRX (fréquence, mode, bande, réception) sans prendre la main ; le dashboard suit et reste prêt à émettre
 - **0.44.59** — Page SDR : le drapeau B (SUB) n'apparaît que quand le SUB écoute (DUAL RX / DUAL WATCH), qu'il est choisi ou qu'il émet en SPLIT
 - **0.44.58** — Page SDR comme SmartSDR (Flex) : panadapter et cascade, drapeaux de slice, bande passante à tirer (TWIN PBT des Icom), clic ou glisser pour accorder, spots du cluster, vue téléphone ; sources : scope de l'IC-7300 / IC-7760 ou RX888 MkII de la station (0–60 MHz) par SDR++ et le nouvel agent SDR ; AUTO : RX888 quand le récepteur est sur ANT 2

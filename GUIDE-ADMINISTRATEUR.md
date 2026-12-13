@@ -3,7 +3,7 @@
 Ce guide s'adresse aux personnes qui gèrent Ultimate Remote : le serveur (VPS), le PC du club et les comptes des membres.
 Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi dans le dashboard, bouton **HELP**).
 
-**Version décrite : 0.44.60.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+**Version décrite : 0.44.61.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -43,7 +43,7 @@ Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi
 
 - Le PC du club **se connecte vers** le VPS : aucun port à ouvrir au club (le CGNAT de Starlink ne gêne pas).
 - Le serveur n'utilise **aucun paquet npm** : seulement Node.js.
-- TRX pris en charge : **Yaesu FTX-1**, **FTDX10**, **FTDX101D / MP**, **FTDX5000** (en essai), **Icom IC-7300**, **Icom IC-7760** (en essai). Un seul est en service à la fois, mais plusieurs peuvent rester branchés au PC du club.
+- TRX pris en charge : **Yaesu FTX-1**, **FTDX10**, **FT-710** (en essai), **FTDX101D / MP**, **FTDX5000** (en essai), **Icom IC-7300**, **Icom IC-7760** (en essai). Un seul est en service à la fois, mais plusieurs peuvent rester branchés au PC du club.
 
 ---
 
@@ -265,6 +265,7 @@ Installation ou mise à jour : sur la page Station (administrateur connecté), l
 |---|---|---|---|
 | **FTX-1** (firmware MAIN 1.08 ou plus) | Operation setting → General : CAT-1 RATE 38400, CAT-1 CAT-3 STOP BIT 1 bit, RPTT SELECT OFF, PC KEYING OFF | Enhanced COM Port (CAT-1) | 38400 |
 | **FTDX10** | Operation setting → General : CAT RATE 38400, **CAT RTS OFF**, RPTT SELECT OFF | Enhanced COM Port | 38400 |
+| **FT-710** (en essai) | OPERATION SETTING → GENERAL : CAT-1 RATE 38400 ; RPTT SELECT OFF dans les menus des modes ; PC KEYING OFF (mis sur DTR par la station pour la CW au manipulateur, si choisi) | Enhanced COM Port | 38400 |
 | **FTDX101D / MP** | OPERATION SETTING → GENERAL : CAT RATE 38400, **CAT RTS OFF**, CAT TOT 100 ms, RPTT SELECT OFF | Enhanced COM Port (le Standard sert à la manipulation DTR) | 38400 |
 | **IC-7300** | MENU → SET → Connectors → CI-V : USB Baud Rate 115200, Address 94h, USB Echo Back OFF ; USB SEND et USB Keying OFF | port USB de l'IC-7300 | 115200 |
 | **FTDX5000** (pas de port USB) | Menu 032 CAT RATE 38400, 033 CAT TIME OUT TIMER 100 ms, **034 CAT RTS DISABLE** ; son : interface USB (RigExpert TI-5000, SignaLink…) sur la prise DATA, 069 DATA IN SELECT = DATA | adaptateur USB ↔ RS-232 (FTDI) sur la prise CAT | 38400, **2 bits de stop** (1 si le TRX ne répond pas) |
@@ -433,6 +434,7 @@ Le membre active son micro dans le cadre TX (**SSB CONFIGURATION → Configurati
 |---|---|
 | FTX-1 | MOD SOURCE : EX010113 (SSB), EX010213 (AM), EX010312 (FM) → USB |
 | FTDX10 | SSB MOD SOURCE EX010113 → REAR, REAR SELECT EX010114 → USB |
+| FT-710 | MOD SOURCE : EX010114 (SSB), EX010214 (AM), EX010313 (FM) → USB |
 | FTDX101D / MP | SSB MOD SOURCE EX010111 → REAR, REAR SELECT EX010112 → USB |
 | FTDX5000 | SSB MIC SELECT EX103 → DATA (prise de l'interface son) |
 | IC-7300 | DATA OFF MOD (CI-V 1A 05 00 66) → USB |
@@ -450,7 +452,7 @@ Chaque membre règle l'égaliseur de **son** micro (**MICRO EQ**) : coupe-bas, 3
 ### Égaliseur du TRX (Yaesu : menus PRMTRC)
 
 **Equalizer TRX** règle les menus PRMTRC EQ1 à EQ3 du TRX (PROC coupé et PROC en service) :
-FTX-1 EX030402 à 19, FTDX10 EX030302 à 19, FTDX101 EX030303 à 20.
+FTX-1 EX030402 à 19, FTDX10 et FT-710 EX030302 à 19, FTDX101 EX030303 à 20.
 
 - Chaque membre peut enregistrer **son profil** : il est mis au TRX quand il prend la main.
 - Le **réglage du club** est remis quand il rend la main. La première fois qu'un profil est mis au TRX, le réglage en place est relu et gardé comme réglage du club.
@@ -553,6 +555,8 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **Yaesu FT-710 (en essai)** (0.44.61) : pilote `js/ft710.js` sur la base Yaesu, d'après le manuel CAT officiel (édition 2212-B, ID 0800) ; seulement des commandes documentées. Différences avec le FTDX10 : TUNE `AC003` (accord en cours et HI-SWR lus par `RI0`), pas de filtre de toit (`RF`), largeurs CW / DATA 50 … 3000, 3500, 4000 Hz (Table 3), MOD SOURCE `EX010114` / `EX010214` / `EX010313` (1 = USB), PC KEYING `EX020115` (2 = DTR), CW en mémoire TEXT 5 (`EX020210` = 0, `KM5`, `KY05`, arrêt `KY00`), égaliseur `EX030302`–`EX030319` (BWTH 00–10), squelch 000–100, PROC 001–100. Ajouté au catalogue, au serveur (`DRIVERS`) et aux pages (dashboard, Station, faces, SDR). Pas de page face avant (pas de photo). À vérifier au premier essai sur le vrai TRX.
+- **Page SDR : RX888 simulé** (0.44.61) : source `sim` (SRC → « RX888 simulé (démo) », ou « Tester sans RX888 (simulation) » quand rien d'autre n'est disponible). Spectre 0–60 MHz calculé dans le navigateur (`simFrame`, 10 images/s, en dBFS comme l'agent) : bruit de fond plus fort en bas, CW manipulée, FT8 par périodes de 15 s, SSB, radiodiffusion AM, porteuses fixes et un signal à chaque spot du cluster ; bandeau « SIMULATION ». Rien n'est demandé à l'agent ni au serveur ; les clics accordent le vrai TRX. Bouton 📡 SDR maintenant toujours affiché (dashboard, faces avant).
 - **Page SDR : main partagée avec le dashboard** (0.44.60) : la page SDR s'annonce (`sdr_page`) ; `sdrShared(conn, m)` laisse passer son `set` quand la main est à un autre onglet du **même indicatif** — fréquence, mode, bande et réglages hors émission ; refusés : `power`, commandes `transmits` (TUNE, mémoires vocales), `seq`, groupe `tx`. La main reste à l'onglet qui l'a (`controllerCid` inchangé) : le dashboard suit et reste prêt à émettre ; l'activité de la page SDR compte pour la main (`lastCtrlActivity`). Bouton de la page : « Main partagée ».
 - **Page SDR : slice B seulement quand le SUB sert** (0.44.59) : `subShown(s)` dans `js/sdr.js` — B montrée si `dualRx` = 1 (DUAL RX des Yaesu, DUAL WATCH de l'IC-7760), `vfoSel` = 1, B choisi sur la page ou VFO d'émission B (SPLIT) ; état `dualRx` inconnu : montrée. Même règle pour le récepteur de l'autre scope de l'IC-7760.
 - **Page SDR comme SmartSDR, agent SDR pour le RX888** (0.44.58) : page `/sdr` (`sdr.html`, `js/sdr.js`, `css/sdr.css`) ; scope du TRX (abonnement `scope_sub` seulement quand il est montré) ou lignes de l'agent SDR (`sdr_view` { lo, hi, n } renouvelé toutes les 20 s, `sdr_line` { lo, hi, db0, dbs, d }). Serveur : `lib/sdr-agent.js` (appairage par code, registre `logs/sdr-agents.json`, regroupement des vues), état public `sdr` (agent en service, débit, plage, résolution) et `sdrAnt`. Agent : `agent/agent-sdr.js` + `agent/agent-sdr.cmd` (téléchargés depuis `/agent/…`). Boutons 📡 SDR au dashboard et sur les faces avant (TRX avec scope ou agent appairé). Section 6 « Page SDR et agent SDR », aide 11.2.

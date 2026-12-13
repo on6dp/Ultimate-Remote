@@ -61,7 +61,7 @@
 <a id="intro"></a>
 ## 1. Before you start
 
-The **Remote Station** lets authorised operators use the **station transceiver (TRX)** from home, with nothing more than a web browser. The TRX (a Yaesu FTX-1 with its SPA-1 amplifier, or depending on the setup an FTDX10, an FTDX101D / MP or an IC-7300, FTDX5000 or IC-7760) is at the station, connected to a PC. That PC is linked over the internet to the server **Ultimate Remote** server, and that server is what you open in your browser.
+The **Remote Station** lets authorised operators use the **station transceiver (TRX)** from home, with nothing more than a web browser. The TRX (a Yaesu FTX-1 with its SPA-1 amplifier, or depending on the setup an FTDX10, an FT-710, an FTDX101D / MP or an IC-7300, FTDX5000 or IC-7760) is at the station, connected to a PC. That PC is linked over the internet to the server **Ultimate Remote** server, and that server is what you open in your browser.
 
 1. You click a button on the dashboard (for example "20M").
 2. The server passes the command on to the station PC.
@@ -159,7 +159,7 @@ Your microphone (PC microphone, headset, USB microphone…) is sent to the TRX w
 > [!NOTE]
 > **Choppy or robotic voice on air** (fixed in 0.43.70): the Station page now plays remote voice and voice memories with a **continuous player** (no more joins every 20 ms) and a 0.15 s **queue** that grows by itself (0.6 s at most) if the sound arrives in bursts: one short silence instead of a choppy voice. Voice memories are sent 0.5 s ahead. If the sound still arrived in bursts, a message says so at the end of the transmission (number of gaps, queue reached). **Reload the Station page at the station** to benefit. During a voice memory, your microphone is no longer mixed into it.
 
-**TRX equaliser** (FTX-1, FTDX10, FTDX101): `TRX EQ` button in the same panel. These are the TRX's own PRMTRC EQ1 to EQ3 menus (PROC off, then PROC on). Take control, `Lire le TRX`, adjust, `Essayer sur le TRX`, then `Enregistrer mon profil`: your profile is put on the TRX whenever you take control, and the station setting is restored when you release it. Administrators can save the station setting.
+**TRX equaliser** (FTX-1, FTDX10, FT-710, FTDX101): `TRX EQ` button in the same panel. These are the TRX's own PRMTRC EQ1 to EQ3 menus (PROC off, then PROC on). Take control, `Lire le TRX`, adjust, `Essayer sur le TRX`, then `Enregistrer mon profil`: your profile is put on the TRX whenever you take control, and the station setting is restored when you release it. Administrators can save the station setting.
 
 <a id="p-ft8"></a>
 ### 4.3 An FT8 QSO
@@ -195,7 +195,7 @@ The top banner buttons, the panel tabs and the logbook bar all share the same fo
 |---|---|---|
 | `● Serveur` | Link lamp between your browser and the server. | Green = connected. Red or grey: check your internet connection; the page reconnects by itself. |
 | `● Station` | Lamp of the Station page on the station PC. | Green = the station PC is online. For administrators, a click opens the TRX menu (section 17). |
-| `● FTDX5000` | The transceiver in use (FTX-1, FTDX10, FTDX101D / MP, FTDX5000, IC-7300 or IC-7760). The list of transceivers is in the **Station** menu (administrators). | Green = the TRX answers over CAT; red = the TRX is transmitting. |
+| `● FTDX5000` | The transceiver in use (FTX-1, FTDX10, FT-710, FTDX101D / MP, FTDX5000, IC-7300 or IC-7760). The list of transceivers is in the **Station** menu (administrators). | Green = the TRX answers over CAT; red = the TRX is transmitting. |
 | Box in the centre (navy blue) | Logo, station name and place. The station callsigns are in the browser tab title. | — |
 | `👥 n` | Number of members online. | Opens the **Opérateurs** (operators) panel: who is there, who has control, chat (section 10). A red dot means a new message. |
 | Your callsign | The account you are logged in with. | — |
@@ -566,6 +566,7 @@ Each supported TRX has its **front panel in the browser**: a separate page where
 | [**FTDX101D / MP**](#face-ftdx101) | /ftdx101 | below the front panel | 2: MAIN and SUB |
 | [**FTDX5000**](#face-ftdx5000) (trial) | /ftdx5000 | /ftdx5000/digi.html | 2: VFO-A (MAIN) and VFO-B (SUB) |
 | [**FTDX10**](#face-ftdx10) | /ftdx10 | /ftdx10/digi.html | 1 |
+| **FT-710** (on trial, 0.44.61) | not yet (no photo of its front panel) | in the dashboard | 1 |
 | [**FTX-1**](#face-ftx1) (Field head and Optima amplifier) | /ftx1 | /ftx1/digi.html | 2: SUB on the left, MAIN on the right |
 | [**IC-7300**](#face-ic7300) | /ic7300 | /ic7300/digi.html | 1 |
 | [**IC-7760**](#face-ic7760) (trial) | /ic7760 | /ic7760/digi.html | 2: MAIN and SUB |
@@ -833,7 +834,7 @@ Photo of the controller (Icom). Two receivers: **MAIN on the left**, **SUB on th
 <a id="sdr"></a>
 ### 11.2 SDR page (like Flex SmartSDR)
 
-New in 0.44.58, at **https://your-server/sdr** (`📡 SDR` button on the dashboard and on the IC-7300 and IC-7760 front panels). It shows the band like Flexradio's **SmartSDR**: a large **spectrum** (panadapter) on top, the **waterfall** below, and **you tune the rig by clicking on signals**. It also works on a phone.
+New in 0.44.58, at **https://your-server/sdr** (`📡 SDR` button on the dashboard and on the front panels). It shows the band like Flexradio's **SmartSDR**: a large **spectrum** (panadapter) on top, the **waterfall** below, and **you tune the rig by clicking on signals**. It also works on a phone.
 
 The spectrum comes from one of two **sources**:
 
@@ -841,6 +842,7 @@ The spectrum comes from one of two **sources**:
 |---|---|---|
 | **Rig scope** | IC-7300, IC-7760 | The rig's own scope (sent over CI-V). CENTER: ±2.5 kHz to ±500 kHz around the VFO; FIX: between the EDGE limits. IC-7760 in DUAL: MAIN on top, SUB below. |
 | **RX888** | all rigs | The station SDR receiver (RX888 MkII, via SDR++ and the SDR agent): **0 to 60 MHz**, with zoom down to a few kHz. |
+| **Simulated RX888** (0.44.61) | all rigs | To try the page without a receiver, like "Test without a radio" on the Station page: `Tester sans RX888 (simulation)` button, or `SRC` → "RX888 simulé (démo)". **Made-up** 0–60 MHz spectrum (CW, FT8, SSB, broadcast, a signal at each cluster spot), orange "SIMULATION" banner. Clicks still tune the real rig. |
 
 - **AUTO** (`SRC` button): the page switches to the **RX888** by itself when the selected receiver is on the RX888 antenna (**ANT 2**), and back to the rig scope with another antenna. On a rig without a scope (Yaesu), the RX888 stays on screen with a banner "the RX888 listens to the ANT 2 antenna". `SRC` also lets you force either source.
 - **Flag** of each receiver (A = MAIN, B = SUB): antenna, filter width, **TX** (red: the transmitting receiver; SPLIT on the IC-7300), the **large frequency** (click to type it, e.g. 14.074 or 14074) and the mode. **Red** line: transmit frequency; yellow: the other receiver. The **B** flag only appears when the SUB is listening (DUAL RX, DUAL WATCH on the IC-7760), is selected (on the rig or with `B · SUB`) or transmits in SPLIT (0.44.59).

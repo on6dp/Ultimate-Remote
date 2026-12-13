@@ -197,6 +197,7 @@
   // ------------------------------------------------------------ source du spectre
   // AUTO : RX888 quand le récepteur actif est sur l'antenne du RX888 (ou si le TRX n'a pas de scope), sinon le scope du TRX
   function source() {
+    if (L.src === 'sim') return 'sim'; // RX888 simulé (démo, sans récepteur)
     const sd = sdrInfo(), paired = !!sd, on = !!(sd && sd.on);
     if (L.src === 'trx' && hasScope()) return 'trx';
     if (L.src === 'sdr' && paired) return 'sdr';
@@ -281,7 +282,7 @@
   function layout() {
     const src = source();
     let key = 'none';
-    if (src === 'sdr') key = 'sdr';
+    if (src === 'sdr' || src === 'sim') key = src;
     else if (src === 'trx') {
       const now = Date.now(), a = now - RFS[0].at < 1500, b = now - RFS[1].at < 1500;
       const s = S();
@@ -296,7 +297,7 @@
     pans = [];
     $('none').hidden = src != null;
     if (!src) noneMsg();
-    if (src === 'sdr') pans.push(mkPan(0, 'sdr'));
+    if (src === 'sdr' || src === 'sim') pans.push(mkPan(0, 'sdr', src === 'sim'));
     else if (src === 'trx') for (const sd of key.split('|')[0].slice(4).split(',').map(Number)) pans.push(mkPan(sd, 'trx'));
     for (const p of pans) $('pans').appendChild(p.el);
     $('pans').classList.toggle('two', pans.length > 1);
@@ -313,11 +314,14 @@
     else p.textContent = 'Le ' + ((R && R.NAME) || (st && st.rigName) || 'TRX') + ' n’envoie pas son scope par CAT, et aucun récepteur SDR (RX888 par SDR++ et l’agent SDR) n’est relié à la station. ' +
       'Le scope du TRX arrive avec l’IC-7300 et l’IC-7760 ; le RX888 avec l’agent SDR (voir l’aide, section « Page SDR »).';
     n.append(h, p);
+    const sb = el('button', 'sb', 'Tester sans RX888 (simulation)'); sb.type = 'button';
+    sb.addEventListener('click', () => { L.src = 'sim'; store.set('rs.sdr.src', 'sim'); layout(); render(); });
+    n.appendChild(sb);
     if (me && me.admin) { const b = el('button', 'sb', '⚙ Appairer l’agent SDR'); b.type = 'button'; b.addEventListener('click', () => agentDlg()); n.appendChild(b); }
   }
 
-  function mkPan(side, kind) {
-    const p = { side, kind, frame: null, wfRange: null, peak: null, avg: null, W: 0, H: 0, slices: {}, spotEls: [] };
+  function mkPan(side, kind, sim) {
+    const p = { side, kind, sim: !!sim, frame: null, wfRange: null, peak: null, avg: null, W: 0, H: 0, slices: {}, spotEls: [] };
     const e = p.el = el('section', 'pan');
     e.dataset.side = side;
     // Colonne de boutons de gauche (comme SmartSDR) : zoom, bande, antenne, affichage, source
@@ -329,7 +333,7 @@
     btn('ANT', 'Antenne du récepteur', (b) => flyToggle(p, 'ant', b));
     btn('DISP', 'Affichage : couleurs, contraste, pic, moyenne, spots, scope du TRX', (b) => flyToggle(p, 'disp', b));
     btn('SRC', 'Source du spectre : scope du TRX ou RX888', (b) => flyToggle(p, 'src', b));
-    const tag = el('span', 'ps-tag', kind === 'sdr' ? 'RX888' : side ? 'SUB' : (dualScope() ? 'MAIN' : 'TRX'));
+    const tag = el('span', 'ps-tag', sim ? 'SIMUL.' : kind === 'sdr' ? 'RX888' : side ? 'SUB' : (dualScope() ? 'MAIN' : 'TRX'));
     strip.appendChild(tag);
     const body = p.body = el('div', 'pan-body');
     const spec = p.spec = el('div', 'pan-spec');
@@ -340,6 +344,7 @@
     const ov = p.ov = el('div', 'pan-ov');
     p.hov = el('div', 'pan-hov'); ov.appendChild(p.hov);
     p.warn = el('div', 'pan-warn'); ov.appendChild(p.warn);
+    if (sim) { const t = el('div', 'pan-simtag', 'SIMULATION — RX888 virtuel, signaux inventés'); t.title = 'Démonstration sans récepteur : le spectre est calculé dans ce navigateur. Les clics accordent quand même le vrai TRX.'; ov.appendChild(t); }
     p.scale = el('div', 'pan-scale'); p.scale.title = 'Échelle (dB) : glisser vers le haut / le bas ; molette : plage ; double-clic : automatique';
     body.append(spec, grip, wf, ov, p.scale);
     p.flyEl = el('div', 'pan-fly'); p.flyEl.hidden = true;
@@ -606,9 +611,9 @@
     p.txm.hidden = !ftx || xOf(p, ftx) < 0 || xOf(p, ftx) > W;
     if (ftx) p.txm.style.left = Math.round(xOf(p, ftx)) + 'px';
     // Bandeau : RX888 sur une autre antenne que celle du récepteur
-    const w = p.kind === 'sdr' ? (sdrInfo() && !sdrInfo().on ? 'Agent SDR hors ligne : le RX888 ne transmet rien.' : sdrInfo() && sdrInfo().err ? sdrInfo().err : antWarn()) : '';
+    const w = p.kind === 'sdr' && !p.sim ? (sdrInfo() && !sdrInfo().on ? 'Agent SDR hors ligne : le RX888 ne transmet rien.' : sdrInfo() && sdrInfo().err ? sdrInfo().err : antWarn()) : '';
     p.warn.textContent = w; p.warn.hidden = !w;
-    p.el.classList.toggle('dim', p.kind === 'sdr' && !!antWarn());
+    p.el.classList.toggle('dim', p.kind === 'sdr' && !p.sim && !!antWarn());
     drawSpots(p, v);
   }
   function mkSlice(p, k) {
@@ -813,7 +818,7 @@
   }
 
   // ------------------------------------------------------------ vue du RX888, zoom
-  function coverage() { const i = sdrInfo(); return i && i.f1 > i.f0 ? { lo: i.f0, hi: i.f1 } : { lo: 0, hi: 60e6 }; }
+  function coverage() { if (source() === 'sim') return { lo: 0, hi: 60e6 }; const i = sdrInfo(); return i && i.f1 > i.f0 ? { lo: i.f0, hi: i.f1 } : { lo: 0, hi: 60e6 }; }
   function setView(lo, hi, live) {
     const cv = coverage(), maxS = cv.hi - cv.lo, minS = 5000;
     let span = clamp(hi - lo, minS, maxS), c = (lo + hi) / 2;
@@ -840,7 +845,8 @@
   }
   // La slice sort de la vue (accord, bande) : la vue la suit (RX888), comme SmartSDR
   function follow(force, hz) {
-    if (source() !== 'sdr' || !pans[0] || pans[0].drag) return;
+    const sc = source();
+    if ((sc !== 'sdr' && sc !== 'sim') || !pans[0] || pans[0].drag) return;
     const s = S(), f = hz || (actX() ? s.freqB : s.freq), v = L.view;
     if (!f) return;
     // Seulement quand la fréquence change (accord) : une vue déplacée à la main garde la slice hors de l'écran
@@ -852,7 +858,7 @@
   }
   let viewSent = '', viewAt = 0, viewT = 0;
   function sdrViewSend(now) {
-    const p = pans.find((q) => q.kind === 'sdr');
+    const p = pans.find((q) => q.kind === 'sdr' && !q.sim);
     if (!p || !p.W || !me) { if (viewSent && me) { send({ t: 'sdr_view', on: false }); viewSent = ''; } return; }
     if (!L.view) follow(true);
     const v = L.view || coverage(), n = clamp(Math.round(p.W), 64, 4096);
@@ -873,6 +879,95 @@
     scopeSubscribe();
     if (document.visibilityState === 'visible') sdrViewSend(true); else if (viewSent) { send({ t: 'sdr_view', on: false }); viewSent = ''; }
   });
+
+  // ------------------------------------------------------------ RX888 simulé (démo), comme « Tester sans radio » de la page Station
+  // Spectre 0–60 MHz calculé dans ce navigateur, en dBFS comme l'agent SDR : bruit de fond (plus fort en bas du spectre),
+  // CW manipulée, FT8 par périodes de 15 s, SSB, radiodiffusion AM, porteuses fixes, et un signal à la fréquence de chaque
+  // spot du DX cluster. Signaux fixes d'un affichage à l'autre (tirage pseudo-aléatoire par case de fréquence).
+  const hsh = (a, b) => { let h = Math.imul(a | 0, 0x9E3779B1) ^ Math.imul((b | 0) + 0x7F4A7C15, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+  const SIMP = {
+    cw: [[1810e3, 1838e3], [3500e3, 3570e3], [7000e3, 7040e3], [10100e3, 10130e3], [14000e3, 14070e3], [18068e3, 18095e3], [21000e3, 21070e3], [24890e3, 24915e3], [28000e3, 28070e3], [50000e3, 50100e3]],
+    ft8: [1840e3, 3573e3, 5357e3, 7074e3, 10136e3, 14074e3, 18100e3, 21074e3, 24915e3, 28074e3, 50313e3],
+    ssb: [[1843e3, 2000e3], [3600e3, 3800e3], [7060e3, 7200e3], [14100e3, 14350e3], [18110e3, 18168e3], [21151e3, 21450e3], [24931e3, 24990e3], [28300e3, 29000e3], [50150e3, 50300e3]],
+    bc: [[153e3, 279e3, 9e3], [531e3, 1602e3, 9e3], [3900e3, 4000e3, 5e3], [4750e3, 5060e3, 5e3], [5900e3, 6200e3, 5e3], [7200e3, 7450e3, 5e3], [9400e3, 9900e3, 5e3], [11600e3, 12100e3, 5e3],
+      [13570e3, 13870e3, 5e3], [15100e3, 15800e3, 5e3], [17480e3, 17900e3, 5e3], [21450e3, 21850e3, 5e3], [25670e3, 26100e3, 5e3]],
+    car: [[77.5e3, -45], [4996e3, -78], [5000e3, -75], [9996e3, -80], [10000e3, -70], [14996e3, -85], [15000e3, -80], [14100e3, -92], [18110e3, -95], [21150e3, -96], [24930e3, -98], [28200e3, -95]]
+  };
+  function simFrame() {
+    const p = pans[0];
+    if (!p || !p.W || source() !== 'sim') return;
+    const v = viewOf(p), n = clamp(Math.round(p.W), 64, 4096), span = v.hi - v.lo, hzpx = span / n, t = Date.now() / 1000;
+    const db = new Float32Array(n), ix = (f) => (f - v.lo) / hzpx;
+    // Bruit de fond : plus fort en ondes moyennes / courtes basses (bruit atmosphérique), et un peu plus haut quand un point couvre beaucoup de fréquences
+    const wide = 3 * Math.log10(Math.max(1, hzpx / 61));
+    for (let i = 0; i < n; i++) {
+      const f = v.lo + (i + 0.5) * hzpx, low = Math.max(0, (10e6 - f) / 10e6);
+      db[i] = -127 + 22 * low * low + wide + (Math.random() + Math.random() + Math.random() - 1.5) * 3.2;
+    }
+    // Un signal : niveau (dBFS), centre, largeur (Hz), forme 'cw' (gaussienne étroite), 'ssb' (bloc irrégulier) ou 'am' (porteuse + bandes latérales)
+    const sig = (f, w, lvl, shape, seed) => {
+      if (f + w < v.lo || f - w > v.hi) return;
+      const a = Math.floor(ix(f - w / 2)), b = Math.ceil(ix(f + w / 2));
+      for (let i = Math.max(0, a); i <= Math.min(n - 1, b); i++) {
+        const fc = v.lo + (i + 0.5) * hzpx, d = (fc - f) / (w / 2);
+        let l;
+        if (shape === 'ssb') l = lvl - 8 * hsh(seed, Math.floor(fc / 50)) - (Math.abs(d) > 0.85 ? 10 : 0);
+        else if (shape === 'am') l = Math.abs(fc - f) < Math.max(hzpx, 60) ? lvl : lvl - 18 - 10 * Math.abs(d) - 6 * hsh(seed, Math.floor(fc / 100) + Math.floor(t * 4));
+        else l = lvl - 12 * d * d;
+        if (b - a <= 1) l = lvl; // plus étroit qu'un point : le point prend le niveau du signal
+        if (l > db[i]) db[i] = l + (Math.random() - 0.5) * 1.5;
+      }
+    };
+    const qsb = (seed) => 5 * Math.sin(t * (0.15 + 0.3 * hsh(seed, 7)) + 6.28 * hsh(seed, 8));
+    // CW : une case tous les 400 Hz, manipulation aléatoire (~8 éléments/s), QSO de 20 s
+    for (const [lo, hi] of SIMP.cw) {
+      if (hi < v.lo || lo > v.hi) continue;
+      for (let c = Math.floor(Math.max(lo, v.lo) / 400); c * 400 <= Math.min(hi, v.hi); c++) {
+        if (hsh(c, 1) > 0.22) continue;
+        const on = hsh(c, Math.floor(t / 20)) < 0.8 && hsh(c, Math.floor(t * 8 + 100 * hsh(c, 2))) < 0.62;
+        if (on) sig(c * 400 + 400 * hsh(c, 3), 40, -102 + 45 * hsh(c, 4) + qsb(c), 'cw', c);
+      }
+    }
+    // FT8 : signaux de 50 Hz de 200 à 3000 Hz au-dessus de la fréquence d'appel, émis 0,5 à 13,1 s dans leur période de 15 s
+    const per = Math.floor(t / 15), inP = t % 15;
+    for (const d0 of SIMP.ft8) {
+      if (d0 + 3000 < v.lo || d0 > v.hi) continue;
+      for (let k = 0; k < 56; k++) {
+        const id = Math.round(d0 / 1000) * 100 + k;
+        if (hsh(id, 11) > 0.4 || inP < 0.5 || inP > 13.1 || hsh(id, per) > 0.55) continue;
+        sig(d0 + 200 + k * 50 + 25, 50, -112 + 30 * hsh(id, per + 5) + qsb(id), 'cw', id);
+      }
+    }
+    // SSB : une case tous les 3 kHz, voix (variations rapides) et pauses
+    for (const [lo, hi] of SIMP.ssb) {
+      if (hi < v.lo || lo > v.hi) continue;
+      for (let c = Math.floor(Math.max(lo, v.lo) / 3000); c * 3000 <= Math.min(hi, v.hi); c++) {
+        if (hsh(c, 21) > 0.33 || hsh(c, Math.floor(t / 8) + 900) > 0.85) continue;
+        sig(c * 3000 + 1500, 2500, -100 + 38 * hsh(c, 22) + qsb(c) - 12 * hsh(c, Math.floor(t * 6)), 'ssb', c);
+      }
+    }
+    // Radiodiffusion AM : une station par canal (9 ou 5 kHz), forte, avec un QSB lent
+    for (const [lo, hi, ch] of SIMP.bc) {
+      if (hi < v.lo || lo > v.hi) continue;
+      for (let c = Math.ceil(Math.max(lo, v.lo) / ch); c * ch <= Math.min(hi, v.hi); c++) {
+        if (hsh(c, ch) > 0.5) continue;
+        sig(c * ch, 9000, -78 + 45 * hsh(c, ch + 1) + qsb(c + ch), 'am', c);
+      }
+    }
+    for (const [f, l] of SIMP.car) sig(f, 30, l + qsb(f), 'cw', f);
+    // Spots du DX cluster : un signal à chaque fréquence spottée (FT8 étroit, CW manipulée, SSB en phonie)
+    for (const sp of spots.values()) {
+      const f = sp.f * 1000;
+      if (f < v.lo - 3000 || f > v.hi + 3000) continue;
+      const id = Math.round(sp.f * 10), c = (sp.cmt || '').toUpperCase();
+      const ssb = !/FT8|FT4|CW|WPM|RTTY|PSK|JT/.test(c) && SIMP.ssb.some(([lo, hi]) => f >= lo && f <= hi);
+      if (ssb) sig(f + (f < 10e6 ? -1500 : 1500), 2500, -82 + 15 * hsh(id, 31) + qsb(id), 'ssb', id);
+      else if (/CW|WPM/.test(c) || sp.skim) { if (hsh(id, Math.floor(t * 8)) < 0.65) sig(f, 40, -80 + 15 * hsh(id, 32) + qsb(id), 'cw', id); }
+      else sig(f, 50, -90 + 15 * hsh(id, 33) + qsb(id), 'cw', id);
+    }
+    frameIn(p, { lo: v.lo, hi: v.hi, lv: null, db });
+  }
+  setInterval(() => { if (source() === 'sim' && document.visibilityState === 'visible') simFrame(); }, 100);
 
   // ------------------------------------------------------------ volets des boutons de gauche (BAND, ANT, DISP, SRC)
   function flyClose() { for (const p of pans) { p.flyEl.hidden = true; p.flyEl.textContent = ''; } L.fly = null; for (const b of document.querySelectorAll('.ps.on')) b.classList.remove('on'); }
@@ -963,7 +1058,7 @@
     } else if (kind === 'src') {
       head('Source du spectre');
       const sd = sdrInfo();
-      const opts = [['auto', 'AUTO (selon l’antenne)'], ['trx', 'Scope du TRX'], ['sdr', 'RX888 (agent SDR)']];
+      const opts = [['auto', 'AUTO (selon l’antenne)'], ['trx', 'Scope du TRX'], ['sdr', 'RX888 (agent SDR)'], ['sim', 'RX888 simulé (démo)']];
       for (const [k, t] of opts) {
         const r = el('label', 'fr rad'), i = el('input'); i.type = 'radio'; i.name = 'src'; i.checked = L.src === k;
         i.disabled = (k === 'trx' && !hasScope()) || (k === 'sdr' && !sd);
@@ -988,7 +1083,7 @@
     const m = mem[b[0]], f = m && m.f >= b[1] && m.f <= b[2] ? m.f : b[3], md = m && m.m ? m.m : b[4];
     tuneTo(k, f);
     if (md) setTimeout(() => setMode(k, md), 200);
-    if (source() === 'sdr') { const w = b[2] - b[1]; setView(b[1] - w * 0.05, b[2] + w * 0.05); store.set('rs.sdr.view', JSON.stringify(L.view)); }
+    if (source() === 'sdr' || source() === 'sim') { const w = b[2] - b[1]; setView(b[1] - w * 0.05, b[2] + w * 0.05); store.set('rs.sdr.view', JSON.stringify(L.view)); }
     flyClose();
   }
 
@@ -1185,7 +1280,8 @@
       parts.push('RX888');
       if (sd && sd.on && sd.iq) { parts.push(((sd.rate || 0) / 1e6) + ' MS/s'); if (sd.binHz) parts.push(Math.round(sd.binHz) + ' Hz/pt'); if (sd.fft) parts.push('FFT ' + (sd.fft >= 1048576 ? sd.fft / 1048576 + ' M' : sd.fft / 1024 + ' k')); }
       else parts.push(sd && sd.on ? 'en attente de SDR++' : 'agent SDR hors ligne');
-    } else if (src === 'trx') parts.push('Scope du TRX', (R && R.NAME) || 'TRX');
+    } else if (src === 'sim') parts.push('RX888 simulé', '0–60 MHz', 'SIMULATION');
+    else if (src === 'trx') parts.push('Scope du TRX', (R && R.NAME) || 'TRX');
     if (src && L.src === 'auto') parts.push('AUTO');
     if (a != null) parts.push('ANT ' + a);
     const sk = parts.join('|');
@@ -1194,7 +1290,7 @@
       parts.forEach((t, i) => { if (i) $('srcInfo').appendChild(document.createTextNode(' · ')); $('srcInfo').appendChild(el('span', null, t)); });
     }
     for (const p of pans) { if (!p.W) sizePan(p); if (p.frame) drawSpec(p); else { p.show = null; drawSpec(p); } }
-    if (src === 'sdr') follow(false);
+    if (src === 'sdr' || src === 'sim') follow(false);
     drawSide();
   }
   setInterval(() => { const d = new Date(); $('utc').textContent = d.toISOString().slice(11, 19) + ' UTC'; }, 1000);
