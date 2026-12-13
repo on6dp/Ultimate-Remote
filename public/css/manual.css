@@ -40,5 +40,8 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 12px;
   :root { --bg: #fff; --card: #f3f5f8; --line: #c8d0da; --text: #111; --dim: #555; --head: #000; --cyan: #005f8a; --green: #1a7f3c; --red: #b3261e; }
   .toc { columns: 2; } header.top nav { display: none; } h2 { break-after: avoid; } table, .note, .warn, .tip { break-inside: avoid; }
   a { text-decoration: none; }
+  /* Touches et boutons lisibles sur papier (fond clair), titres h4 en jaune foncé */
+  .k, kbd { background: #eef2f6; color: #111; border-color: #9aa6b4; }
+  h4 { color: #6b5200; border-left-color: #c9a400; background: #fff8d6; }
 }
 @media (max-width: 600px) { p, li { text-align: left; } .k { white-space: normal; } table { font-size: 13px; } th, td { padding: 5px 6px; overflow-wrap: anywhere; } }
