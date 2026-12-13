@@ -8362,6 +8362,7 @@
         document.addEventListener('pointerdown', () => { send({ t: 'stay' }); say(''); }, { once: true });
       } else if (m.t === 'state') {
         st = m;
+        if ($('sdrLink')) $('sdrLink').hidden = !((R && R.SCOPE) || st.sdr); // page SDR : scope du TRX ou RX888 de la station
         // TRX à la fréquence demandée : affichée encore 0,7 s, puis celle du TRX
         if (st.radio) for (const w of ['A', 'B']) if (pendF[w] != null && !pendF['new' + w] && (w === 'A' ? st.radio.freq : st.radio.freqB) === pendF[w]) pendF['at' + w] = Math.min(pendF['at' + w], Date.now() - PEND_HOLD + 700);
         render();

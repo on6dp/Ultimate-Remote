@@ -3,7 +3,7 @@
 Ce guide s'adresse aux personnes qui gèrent Ultimate Remote : le serveur (VPS), le PC du club et les comptes des membres.
 Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi dans le dashboard, bouton **HELP**).
 
-**Version décrite : 0.44.57.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+**Version décrite : 0.44.58.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -192,6 +192,7 @@ sudo systemctl restart remote-station
 | `remoteVoice` | `true` | Phonie à distance (section 9). `false` : le PTT garde le micro du club |
 | `bandPlan` | `true` | MODE AUTO, plan de bande IARU Région 1 (section 10) |
 | `refData` | `true` | Téléchargement des listes IOTA / WWFF / POTA / BOTA / LLOTA / SOTA pour le carnet (section 11). `false` : pas de téléchargement, les cases de référence restent utilisables à la main |
+| `sdrAnt` | 2 | Antenne du TRX (ANT n) qui est aussi celle du RX888 : la page SDR passe toute seule sur le RX888 quand le récepteur choisi est sur cette antenne (section 6, « Page SDR et agent SDR ») |
 | `autoSideband` | `true` | LSB sous 10 MHz, USB au-dessus, au changement de bande (section 10) |
 | `controlIdleMinutes` / `sessionIdleMinutes` | 15 / 15 | Main libérée / membre déconnecté après ce temps sans action |
 | `idleExempt` | ON6DP, ON4LUC et l’indicatif de la station | Jamais déconnectés pour inactivité (la main est quand même libérée) |
@@ -317,6 +318,47 @@ Installation ou mise à jour : sur la page Station (administrateur connecté), l
 | ↻ Recharger la page Station | Recharge la page du PC du club (nouvelle version, page bloquée) |
 | 🔊 Relancer la carte son du TRX | Responsables seulement : redémarre la carte son USB du TRX quand la BF ne passe plus (assistant carte son installé sur le PC du club) |
 | ⌨ Lecture CAT… | Diagnostic : lit des valeurs brutes du TRX (lecture seulement) |
+
+### Page SDR et agent SDR (RX888 MkII, 0.44.58)
+
+La page **/sdr** (bouton **📡 SDR**) montre la bande comme SmartSDR (Flex) : panadapter, cascade, un drapeau par récepteur, bande passante grisée (bords à tirer sur les Icom : TWIN PBT), clic ou glisser pour accorder, spots du cluster. Deux sources :
+
+- **le scope du TRX** (IC-7300, IC-7760 : courbe CI-V 27 00 relayée par la page Station, comme pour les faces avant) ;
+- **le RX888 de la station**, par **SDR++** et l'**agent SDR** (`agent/agent-sdr.js`, Node.js 22, sans dépendance) : 0 à 60 MHz.
+
+**AUTO** : RX888 quand le récepteur choisi est sur l'antenne `sdrAnt` (2 par défaut, config.json), sinon scope du TRX ; sans scope (Yaesu), RX888 avec un bandeau. Le membre peut forcer la source (bouton SRC).
+
+**Chemin des données.** SDR++ pilote le RX888 (firmware, débit, gain). Son module **IQ Exporter** (mode *Baseband*, *TCP (Server)*, 127.0.0.1:1234, *Int16*) envoie l'IQ brut (I et Q sur 16 bits, sans en-tête) à l'agent, sur le même PC.
+
+L'agent :
+- lit l'IQ seulement quand une page SDR est ouverte (sans page, il coupe la liaison avec SDR++ après 15 s) ;
+- mesure le débit (4, 8, 16, 32 ou 64 MS/s) ;
+- calcule une FFT de 2^12 à 2^20 points, assez fine pour la vue la plus zoomée : fenêtre de Blackman-Harris, FFT « quatre étapes » dans un fil d'exécution à part, puissance moyennée ;
+- envoie, pour chaque **vue** demandée par une page (bas, haut, nombre de points), une ligne de valeurs 0–255 en dBFS (−160 dBFS + 0,625 dB par pas ; 0 = pas de donnée), 10 fois par seconde.
+
+Le serveur regroupe les vues identiques (16 au plus), les transmet à l'agent (`sdr_views`) et relaie chaque ligne (`sdr_line`) aux pages qui ont cette vue. Une ligne de 1500 points pèse environ 2 ko.
+
+**Appairage** (administrateurs) : page SDR → SRC → ⚙ Agent SDR → code de 8 caractères (15 minutes, une fois). Ensuite, sur le PC de la station :
+
+```
+node agent-sdr.js --serveur https://votre-serveur --appairer ABCD-EFGH
+agent-sdr.cmd            (boucle : relance l'agent s'il s'arrête, par exemple après sa mise à jour automatique)
+node agent-sdr.js --etat (réglages, liaison avec SDR++, débit mesuré)
+```
+
+Le serveur ne garde que l'empreinte SHA-256 du jeton de l'agent (`logs/sdr-agents.json`, jamais publié). Le jeton est dans `agent-sdr.json`, à côté de l'agent, sur le PC de la station seulement. L'agent ne peut qu'envoyer son état et des lignes de spectre : il ne commande ni le TRX ni le serveur.
+
+Réglages de l'agent (gardés dans `agent-sdr.json`) :
+- `--iq 127.0.0.1:1234` : adresse de l'IQ Exporter ;
+- `--centre 32` : fréquence centrale de SDR++ en MHz (défaut : la moitié du débit) ;
+- `--debit 64` : débit en MS/s (défaut : mesuré) ;
+- `--bande 0-60` : plage montrée, en MHz ;
+- `--ips 10` : images par seconde ;
+- `--fft-max 20` : 2^20 points au plus ; 21 si le PC suit.
+
+Charge mesurée sur une machine de test à 2 cœurs : FFT de 2^20 points en 90 ms environ (2^19 : 40 ms) ; un PC de bureau récent fait mieux. Le gros du travail reste la lecture des 256 Mo/s de l'IQ par SDR++.
+
+Antenne : le RX888 est sur une **antenne de réception séparée**. Son entrée doit rester protégée pendant les émissions de la station.
 
 ---
 
@@ -511,6 +553,7 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **Page SDR comme SmartSDR, agent SDR pour le RX888** (0.44.58) : page `/sdr` (`sdr.html`, `js/sdr.js`, `css/sdr.css`) ; scope du TRX (abonnement `scope_sub` seulement quand il est montré) ou lignes de l'agent SDR (`sdr_view` { lo, hi, n } renouvelé toutes les 20 s, `sdr_line` { lo, hi, db0, dbs, d }). Serveur : `lib/sdr-agent.js` (appairage par code, registre `logs/sdr-agents.json`, regroupement des vues), état public `sdr` (agent en service, débit, plage, résolution) et `sdrAnt`. Agent : `agent/agent-sdr.js` + `agent/agent-sdr.cmd` (téléchargés depuis `/agent/…`). Boutons 📡 SDR au dashboard et sur les faces avant (TRX avec scope ou agent appairé). Section 6 « Page SDR et agent SDR », aide 11.2.
 - **Aide en ligne : section 11.1 réécrite** (0.44.57) : « Faces avant des TRX » — tableau des six TRX (adresse, page des modes numériques, récepteurs), puis une sous-section par TRX (`<h4 id="face-ftdx101">`… `face-ic7760`) avec l’écran en liste et les touches, boutons et menus en tableaux, au lieu d’un long paragraphe par TRX ; en français et en anglais (les autres langues reprennent l’anglais pour ces nouveaux segments). Style `h4` ajouté à `manual.css`. Le haut de l’aide (titre, sections 1 à 7) ne cite plus les indicatifs ni le serveur du club : « la station », « votre serveur ».
 - **SSTV : bon indicatif sur l’image** (0.44.56) : `digi.js` refait `ssCompose()` quand `myCall` change (hello du serveur avec `digiCall`, TX call de l’état) ; avant, le texte `<MYCALL>` de l’image à émettre gardait la valeur par défaut tant qu’on ne retouchait pas les lignes de texte.
 - **Compléter nom / QTH / locator avec QRZ.com** (0.44.55) : `log_qrzfill` { ids } (sélection) ou { q, f } (la vue : `lgFilter(book.query(…))`, comme « Vue affichée »), { stop }, { status }. QSO retenus : `qfNeed` (nom vide, ou QTH / locator vide sauf indicatif avec « / »), puis `logCanEdit`. `qrzFillMany` : une recherche `qrzx.lookup` par indicatif de base (`qfBase` : sans /P, DL/…), l'une après l'autre (pause 150 ms), 3000 indicatifs au plus par passage, 3 erreurs QRZ.com de suite = arrêt ; champs par `qrzAdd` (partagé avec `qrzFill` des nouveaux QSO : nom en casse de titre, QTH, locator, État US ; indicatif avec « / » : le nom seulement) ; écriture par `book.fillMany` (cases vides seulement, une transaction par 200 QSO). Avancement `log_qrzfill` { st } toutes les 3 s, bilan { end } + notice, journal `log_qrzfill`. `cfg.qrzXmlUrl` (http://127.0.0.1… seulement) : faux QRZ.com pour les essais.
@@ -940,7 +983,7 @@ sudo chown -R remotestation:remotestation /opt/remote-station && sudo systemctl 
 ## 15. Fichiers secrets
 
 Ces fichiers restent **sur le VPS** (et dans vos sauvegardes privées), jamais dans le dépôt GitHub, dans une archive de version ni dans un message :
-`config.json` (jeton), `users.json`, `comptes-*.csv`, `sessions.json`, `macros.json`, `profiles.json`, `logs/logbook.json`, `logs/logbook-config.json`, `logs/station-sessions.json`, `logs/lotw-agents.json`, `logs/*.log`, `logs/usage-*.jsonl`, `sstv/`. Sur le PC d'un membre : `agent-lotw.json` (jeton d'appairage de l'Agent LoTW).
+`config.json` (jeton), `users.json`, `comptes-*.csv`, `sessions.json`, `macros.json`, `profiles.json`, `logs/logbook.json`, `logs/logbook-config.json`, `logs/station-sessions.json`, `logs/lotw-agents.json`, `logs/sdr-agents.json`, `logs/*.log`, `logs/usage-*.jsonl`, `sstv/`. Sur le PC d'un membre : `agent-lotw.json` (jeton d'appairage de l'Agent LoTW).
 Le certificat LoTW et son mot de passe ne quittent jamais le PC où TQSL est installé.
 Les mots de passe SSH, les clés et le jeton ne s'envoient jamais par e-mail ni par chat.
 

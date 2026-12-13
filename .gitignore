@@ -35,6 +35,10 @@ lotw-agents.json
 lotw-agents.json.tmp
 agent-lotw.json
 agent-lotw.json.tmp
+sdr-agents.json
+sdr-agents.json.tmp
+agent-sdr.json
+agent-sdr.json.tmp
 station-tx.json
 
 # Historique de la propagation (serveur)

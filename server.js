@@ -224,7 +224,7 @@ function helpBuilt(l) {
   helpBuiltAt[l] = { t: Date.now(), ok };
   return ok;
 }
-const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/help-nl': '/help-nl.html', '/help-de': '/help-de.html', '/help-es': '/help-es.html', '/help-it': '/help-it.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html' };
+const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/help-nl': '/help-nl.html', '/help-de': '/help-de.html', '/help-es': '/help-es.html', '/help-it': '/help-it.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html', '/sdr': '/sdr.html' };
 
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -318,10 +318,10 @@ const server = makeServer((req, res) => {
     return frameCheck(k, String(req.headers.host || '')).then((ok) => sendJson(res, 200, { ok, url: FRAME_SITES[k] }));
   }
   // Agent LoTW : programme et script d'installation Linux (publics : aucun secret dedans)
-  if (p === '/agent/agent-lotw.js' || p === '/agent/install-agent-lotw.sh') {
+  if (p === '/agent/agent-lotw.js' || p === '/agent/install-agent-lotw.sh' || p === '/agent/agent-sdr.js' || p === '/agent/agent-sdr.cmd') {
     return fs.readFile(path.join(ROOT, 'agent', path.basename(p)), (err, data) => {
       if (err) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline; filename="' + path.basename(p) + '"' });
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': (/^\/agent\/agent-sdr/.test(p) ? 'attachment' : 'inline') + '; filename="' + path.basename(p) + '"' });
       res.end(req.method === 'HEAD' ? undefined : data);
     });
   }
@@ -1333,6 +1333,11 @@ const AGENTS = new LotwAgents({
   journal: (ev, d) => journal(ev, d)
 });
 AGENTS.on('change', () => { for (const c of ops) if (c.wantAgents) send(c, { t: 'log_agents', list: AGENTS.list(c.user) }); });
+// Agent SDR (agent/agent-sdr.js) : spectre d'un récepteur SDR de la station (RX888 MkII par SDR++) pour la page /sdr ;
+// registre sdr-agents.json (jamais publié). Les lignes du spectre vont seulement aux pages SDR qui les demandent.
+const { SdrAgents } = require('./lib/sdr-agent.js');
+const SDRA = new SdrAgents({ file: path.join(LOG_DIR, 'sdr-agents.json'), send: (c, m) => send(c, m), journal: (ev, d) => journal(ev, d) });
+SDRA.on('change', () => { broadcast(); for (const c of ops) if (c.wantSdrAgents) send(c, { t: 'sdr_agent_list', list: SDRA.list() }); });
 // Lecture automatique des confirmations LoTW : 3 min après le démarrage puis toutes les heures, pour chaque indicatif dont
 // l'identifiant et le mot de passe du site LoTW sont réglés (club et comptes personnels). Les QSO confirmés passent en
 // « C » dans les statistiques et le tableau DXCC de la page FT, et l'alerte « pas encore confirmé » se met à jour.
@@ -3199,6 +3204,9 @@ function publicState() {
       ntp: ntpState.at ? ntpState : null, club: station && station.clock ? station.clock : null, flow: flowState(), late: ftLate.slice(-10) },
     rigName: station ? rig().NAME : null,
     rigModel: station ? rig().ID : null,
+    // Agent SDR (RX888 par SDR++) : en service, plage couverte, résolution ; null si aucun agent appairé
+    sdr: SDRA.pub(),
+    sdrAnt: Number(cfg.sdrAnt) || 2, // antenne du TRX reliée au RX888 : la page SDR passe sur le RX888 quand elle est choisie
     // Modèle DX Commander : boutons des séquences de Commander (n° et nom) proposés par la page Station
     dxcSeq: station && rig().ID === 'dxcommander' && station.dxcSeq && station.dxcSeq.length ? station.dxcSeq : null,
     // TRX dont le port série est mémorisé sur le PC du club (changement à distance possible)
@@ -4823,6 +4831,22 @@ function onOperator(conn, m) {
       // Page Face avant (IC-7300) : veut le scope du TRX ; renouvelé toutes les 20 s, false à la fermeture de l'onglet
       conn.scopeSub = m.on ? now : 0;
       return updateScopeWant();
+    case 'sdr_view':
+      // Page SDR : vue du spectre de l'agent SDR (bas, haut, nombre de points), renouvelée toutes les 20 s
+      return SDRA.setView(conn, m);
+    case 'sdr_agent_list':
+    case 'sdr_agent_code':
+    case 'sdr_agent_forget': {
+      if (!conn.user.admin) return send(conn, { t: 'notice', level: 'error', msg: 'Agent SDR : réservé aux administrateurs' });
+      conn.wantSdrAgents = true;
+      if (m.t === 'sdr_agent_code') {
+        const r = SDRA.newCode(conn.user.call);
+        journal('sdr_agent_code', { call: conn.user.call, ip: conn.ip });
+        return send(conn, { t: 'sdr_agent_code', code: r.code, exp: r.exp, list: SDRA.list() });
+      }
+      if (m.t === 'sdr_agent_forget' && SDRA.forget(String(m.id || ''))) journal('sdr_agent_forget', { call: conn.user.call });
+      return send(conn, { t: 'sdr_agent_list', list: SDRA.list() });
+    }
     case 'take':
       if (controller && controller !== conn && controller.user.call === conn.user.call) {
         // même indicatif dans un autre onglet ou sur un autre appareil : la main passe ici, sans forcer
@@ -6457,6 +6481,9 @@ ws.attach(server, {
       if (m.t === 'net_hello' && !conn.user && !conn.isStation) { clearTimeout(authTimer); conn.isNet = true; return NET.accept(conn, m); }
       // Agent LoTW (TQSL du PC d'un membre)
       if (conn.isAgent) return AGENTS.onMsg(conn, m);
+      // Agent SDR (spectre du RX888 de la station)
+      if (conn.isSdrAgent) return SDRA.onMsg(conn, m);
+      if ((m.t === 'sdr_agent' || m.t === 'sdr_agent_pair') && !conn.user && !conn.isStation) { clearTimeout(authTimer); return SDRA.accept(conn, m); }
       if ((m.t === 'lotw_agent' || m.t === 'lotw_agent_pair') && !conn.user && !conn.isStation) { clearTimeout(authTimer); return AGENTS.accept(conn, m); }
       if (conn.isStation) return onStation(conn, m);
       if (conn.user) {
@@ -6484,6 +6511,8 @@ ws.attach(server, {
       clearTimeout(authTimer);
       if (conn.isNet) return NET.connClosed(conn);
       if (conn.isAgent) return AGENTS.closed(conn);
+      if (conn.isSdrAgent) return SDRA.closed(conn);
+      SDRA.dropConn(conn); // vue de la page SDR oubliée
       // Connexion fermée avant toute identification (page Station qui n'arrive pas à s'annoncer, robot…)
       if (!conn.user && !conn.everStation) journal('ws_noauth', { ip: conn.ip, by: conn.closeBy || '?', code: conn.closeCode || null, s: Math.round((Date.now() - conn.openedAt) / 1000) });
       if (conn.isStation && station && station.conn === conn) {

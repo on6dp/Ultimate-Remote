@@ -1664,6 +1664,8 @@
   }
   function render() {
     lamp('lampLink', ws && ws.readyState === 1 && me ? 'on' : null);
+    // Page SDR : TRX dont le scope passe par le CAT (IC-7300, IC-7760) ou agent SDR (RX888) appairé
+    if ($('sdrBtn')) $('sdrBtn').hidden = !(st && ((st.radio && st.station && RIG().SCOPE) || st.sdr));
     drawTxCall();
     if ($('txwBtn')) {
       // TXW juste à droite de DUAL RX (sinon de SPLIT) dans la rangée MAIN / SUB / SPLIT…

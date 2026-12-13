@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimate Remote — SDR</title>
+<meta name="theme-color" content="#05080d">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="stylesheet" href="/css/rp-tokens.css">
+<link rel="stylesheet" href="/css/rp.css">
+<link rel="stylesheet" href="/css/sdr.css">
+</head>
+<body class="sdr-page">
+<!-- Page SDR (0.44.58), à la manière de SmartSDR (Flex) : panadapter et cascade, un drapeau par récepteur (slice),
+     bande passante grisée dont on tire les bords (TWIN PBT des Icom), clic ou glisser pour accorder le TRX, spots du
+     DX cluster. Deux sources : le scope du TRX (IC-7300, IC-7760, par le CI-V) et un récepteur SDR de la station
+     (RX888 MkII par SDR++ et l'agent SDR : 0 à 60 MHz). -->
+<header class="sdr-top">
+  <div class="st-l"><img class="st-logo rs-logo" src="/img/rs-logo.svg" alt="Ultimate Remote" width="92" height="40"><b class="st-sdr">SDR</b><span class="st-call" id="stationCall"></span></div>
+  <div class="st-r">
+    <span class="st-me" id="meCall">—</span>
+    <button class="sb" id="ctrlBtn" type="button">Prendre la main</button>
+    <button class="sb" id="listenBtn" type="button" aria-pressed="false" title="Entendre la BF du TRX dans ce navigateur">🔊 Écouter</button>
+    <a class="sb" id="faceLink" href="/" title="Face avant du TRX en service">Face avant</a>
+    <a class="sb" href="/" title="Revenir au dashboard">Dashboard</a>
+    <a class="sb" href="/aide#sdr" target="_blank" rel="noopener">HELP</a>
+  </div>
+</header>
+
+<main class="sdr-main">
+  <section class="sdr-left">
+    <p class="sdr-msg" id="msg" role="status" aria-live="polite"></p>
+    <!-- Un panadapter par scope (IC-7760 en DUAL : MAIN en haut, SUB en bas) ; un seul avec le RX888 -->
+    <div class="sdr-pans" id="pans"></div>
+    <div class="sdr-none" id="none" hidden></div>
+  </section>
+  <!-- Panneau de droite, comme celui de SmartSDR : S-mètre, mode, filtre, audio du récepteur actif -->
+  <aside class="sdr-side" id="side" aria-label="Commandes du récepteur actif"></aside>
+</main>
+
+<footer class="sdr-status" id="status">
+  <span class="lamp" id="lampLink" title="Serveur"><i></i><span>Serveur</span></span>
+  <span class="lamp" id="lampStation" title="Station"><i></i><span>Station</span></span>
+  <span class="lamp" id="lampTrx" title="TRX"><i></i><span id="rigLabel">TRX</span></span>
+  <span class="ss-src" id="srcInfo"></span>
+  <span class="ss-sp"></span>
+  <span class="ss-tx" id="txLamp">TX</span>
+  <span class="ss-utc" id="utc">—</span>
+  <button class="sb ss-side" id="sideBtn" type="button" aria-expanded="false" title="Commandes du récepteur (S-mètre, mode, filtre, audio)">☰</button>
+</footer>
+
+<div class="login" id="login" hidden>
+  <form id="loginForm" autocomplete="on">
+    <h1>Ultimate Remote</h1>
+    <p>Page SDR : connectez-vous avec votre indicatif et votre mot de passe.</p>
+    <label>Indicatif<input name="call" id="loginCall" autocomplete="username" required maxlength="12" autocapitalize="characters" spellcheck="false"></label>
+    <label>Mot de passe<input name="pass" id="loginPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary" type="submit" id="loginBtn">Se connecter</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<script src="/js/i18n-ui.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/yaesu.js"></script>
+<script src="/js/ftx1.js"></script>
+<script src="/js/ftdx10.js"></script>
+<script src="/js/ftdx101.js"></script>
+<script src="/js/ftdx5000.js"></script>
+<script src="/js/ic7300.js"></script>
+<script src="/js/ic7760.js"></script>
+<script src="/js/ulaw.js"></script>
+<script src="/js/sdr.js"></script>
+</body>
+</html>

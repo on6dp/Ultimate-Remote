@@ -26,6 +26,7 @@
 - [10. Opérateurs et discussion](#operateurs)
 - [11. Disposition et fenêtres séparées](#disposition)
    - [11.1 Faces avant des TRX](#face)
+   - [11.2 Page SDR (comme SmartSDR)](#sdr)
 - [12. Modes numériques](#numeriques)
    - [12.1 FT8 · FT4 · FT2](#ft8)
    - [12.2 JT65 et MSK144](#jt65)
@@ -837,6 +838,40 @@ Photo de la tête de commande (Icom). Deux récepteurs : **MAIN à gauche**, **S
 | **ANTENNA** | ANTENNA MEMORY : antenne 1 – 4 de chacune des 12 tranches de fréquences (tranche en cours en bleu clair ; clic : antenne suivante) ; [ANT] Switch Manual / Auto ; Temporary Memory ; TYPE ANT1 – ANT4, RX-ANT et tuner externe en lecture seule. Les réglages de l'ANTENNA MEMORY, TEMP-M et [ANT] SW sont réservés aux administrateurs. Sortie : ↩ ou EXIT. |
 | **SET** | **Tone Control/TBW** : RX (SSB, AM, FM, CW, RTTY, PSK : RX HPF/LPF, RX Bass, RX Treble) et TX (SSB : TX Bass, TX Treble, TBW ; SSB-D : TBW ; AM, FM : TX Bass, TX Treble) — clic sur un réglage : fenêtre + / − (ou grand bouton, ou molette) ; ↩ ou EXIT envoie la valeur au TRX. **Display** (3 pages, dans l'ordre du TRX : LCD Backlight, LED Bright, Display Font, Meter Response / Type / Peak Hold, Memory Name, Filter Effect Screen, Screen Saver, External Display, Opening Message ; My Call et Display Language en lecture seule). Un réglage à liste ouvre une fenêtre de choix (valeur en service en bleu clair). **Others → Information** : versions du firmware (pas lisibles par le CI-V : relevées à la main, à mettre à jour après une mise à jour du TRX). **Network** : lecture seule, administrateurs ; jamais modifié à distance (cela couperait la liaison entre la tête et le bloc RF). DPD Adjustment, SD Card, USB Flash Drive : au TRX. |
 | **MEMORY**, **SCAN**, **MPAD**, **RECORD**, **PRESET** | Grisés : pas encore à distance. |
+
+<a id="sdr"></a>
+### 11.2 Page SDR (comme SmartSDR de Flex)
+
+Nouvelle page de la 0.44.58, à l'adresse **https://votre-serveur/sdr** (bouton `📡 SDR` du dashboard et des faces avant de l'IC-7300 et de l'IC-7760). Elle montre la bande comme le logiciel **SmartSDR** des Flexradio : un grand **spectre** (panadapter) en haut, la **cascade** dessous, et **vous accordez le TRX en cliquant sur les signaux**. Elle sert aussi sur un téléphone.
+
+Le spectre vient de l'une de ces deux **sources** :
+
+| Source | TRX | Ce qu'on voit |
+|---|---|---|
+| **Scope du TRX** | IC-7300, IC-7760 | Le scope de l'écran du TRX (envoyé par le CI-V). CENTER : ±2,5 kHz à ±500 kHz autour du VFO ; FIX : entre les bords EDGE. IC-7760 en DUAL : MAIN en haut, SUB en bas. |
+| **RX888** | tous les TRX | Le récepteur SDR de la station (RX888 MkII, par SDR++ et l'agent SDR) : **0 à 60 MHz**, avec un zoom jusqu'à quelques kHz. |
+
+- **AUTO** (bouton `SRC`) : la page passe toute seule sur le **RX888** quand le récepteur choisi est sur l'antenne du RX888 (**ANT 2**), et revient au scope du TRX avec une autre antenne. Sur un TRX sans scope (Yaesu), le RX888 reste affiché avec un bandeau « le RX888 écoute l'antenne d'ANT 2 ». `SRC` permet aussi de forcer l'une ou l'autre source.
+- **Drapeau** de chaque récepteur (A = MAIN, B = SUB) : antenne, largeur du filtre, **TX** (rouge : récepteur qui émet ; SPLIT sur l'IC-7300), la **fréquence en grand** (clic : la taper, par exemple 14.074 ou 14074) et le mode. Trait **rouge** : fréquence d'émission ; jaune : l'autre récepteur.
+- **Bande passante grisée** sur le spectre et la cascade. Sur les Icom, ses **bords se tirent à la souris** : c'est le TWIN PBT (largeur et décalage). `PBT CLR` la remet entière.
+
+| Geste | Ce que ça fait |
+|---|---|
+| **Clic** sur le spectre ou la cascade | La bande passante se place sous la souris (en CW : le signal pile sur la fréquence). |
+| **Clic sur un spot** (indicatif en haut du spectre) | Le TRX s'accorde sur le spot du DX cluster. |
+| **Molette** (ou flèches ← →) | Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10. |
+| **Glisser** le fond | RX888 : déplace la vue dans la bande (la fréquence ne change pas). Scope du TRX : accord continu. |
+| **Glisser le trait** d'un récepteur | Accord continu. |
+| **Ctrl + molette**, boutons `+` `−` | Zoom (RX888) ou SPAN du scope du TRX. |
+| **Échelle de droite** (RX888, en dBFS) | Glisser vers le haut / le bas ; molette : plage ; double-clic : automatique. |
+| Bande grise entre spectre et cascade | Glisser : leurs hauteurs. |
+
+- Colonne de gauche : `BAND` (bandes ; le TRX reprend la dernière fréquence et le dernier mode de chaque bande, et la vue du RX888 couvre la bande), `ANT` (antenne du récepteur), `DISP` (couleurs de la cascade, noir, contraste, durée, moyenne, pic, spots, bords des bandes, pas d'accord ; commandes du scope du TRX : CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
+- Panneau de droite (bouton `☰` sur un téléphone) : S-mètre, A · MAIN / B · SUB, modes, filtres (Icom : FIL1 / FIL2 / FIL3, BW − / + sur l'IC-7760, PBT CLR ; Yaesu : largeurs toutes prêtes), écoute et volume.
+- Tout passe par le serveur comme au dashboard : il faut **la main** pour accorder, et les mêmes sécurités s'appliquent.
+
+> [!NOTE]
+> **RX888 : mise en route (administrateurs).** SDR++ garde le RX888 sur le PC Windows de la station. Le petit **agent SDR** (Node.js 22) calcule le spectre sur ce PC et n'envoie que les lignes des vues ouvertes : quelques ko/s au lieu des 256 Mo/s du RX888. Dans SDR++ : source RX888 (SDDC), **64 MS/s**, fréquence centrale **32 MHz** (0 à 64 MHz). Module **IQ Exporter** (Module Manager) : mode **Baseband**, **TCP (Server)**, 127.0.0.1, port 1234, **Int16**, puis Start. Installez Node.js 22 ou plus, puis enregistrez `https://votre-serveur/agent/agent-sdr.js` et `agent-sdr.cmd` dans un dossier. Page SDR → `SRC` → `⚙ Agent SDR` → nouveau code. Dans ce dossier, une fois : `node agent-sdr.js --serveur https://votre-serveur --appairer CODE`. Lancez `agent-sdr.cmd` (il relance l'agent s'il s'arrête). `node agent-sdr.js --etat` vérifie la liaison avec SDR++ et mesure le débit. Réglages possibles : `--centre 32` (MHz, si SDR++ n'est pas centré sur la moitié du débit), `--bande 0-60`, `--ips 10` (images par seconde), `--fft-max 20` (2^20 points : 61 Hz par point à 64 MS/s). Antenne du RX888 côté TRX : `"sdrAnt": 2` dans config.json.
 
 <a id="numeriques"></a>
 ## 12. Modes numériques

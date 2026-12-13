@@ -26,6 +26,7 @@
 - [10. Operators and chat](#operateurs)
 - [11. Layout and separate windows](#disposition)
    - [11.1 TRX front panels](#face)
+   - [11.2 SDR page (like SmartSDR)](#sdr)
 - [12. Digital modes](#numeriques)
    - [12.1 FT8 · FT4 · FT2](#ft8)
    - [12.2 JT65 and MSK144](#jt65)
@@ -828,6 +829,40 @@ Photo of the controller (Icom). Two receivers: **MAIN on the left**, **SUB on th
 | **ANTENNA** | ANTENNA MEMORY: antenna 1 – 4 for each of the 12 frequency ranges (current range in light blue; click: next antenna); [ANT] Switch Manual / Auto; Temporary Memory; TYPE ANT1 – ANT4, RX-ANT and external tuner read-only. The ANTENNA MEMORY, TEMP-M and [ANT] SW settings are for administrators. Exit: ↩ or EXIT. |
 | **SET** | **Tone Control/TBW**: RX (SSB, AM, FM, CW, RTTY, PSK: RX HPF/LPF, RX Bass, RX Treble) and TX (SSB: TX Bass, TX Treble, TBW; SSB-D: TBW; AM, FM: TX Bass, TX Treble) — click a setting: + / − window (or main dial, or wheel); ↩ or EXIT sends the value to the TRX. **Display** (3 pages, in the TRX's order: LCD Backlight, LED Bright, Display Font, Meter Response / Type / Peak Hold, Memory Name, Filter Effect Screen, Screen Saver, External Display, Opening Message; My Call and Display Language read-only). A list setting opens a choice window (value in use in light blue). **Others → Information**: firmware versions (not readable through CI-V: noted by hand, to update after a TRX update). **Network**: read-only, administrators; never changed remotely (it would cut the link between the controller and the RF unit). DPD Adjustment, SD Card, USB Flash Drive: on the TRX. |
 | **MEMORY**, **SCAN**, **MPAD**, **RECORD**, **PRESET** | Greyed: not remotely yet. |
+
+<a id="sdr"></a>
+### 11.2 SDR page (like Flex SmartSDR)
+
+New in 0.44.58, at **https://your-server/sdr** (`📡 SDR` button on the dashboard and on the IC-7300 and IC-7760 front panels). It shows the band like Flexradio's **SmartSDR**: a large **spectrum** (panadapter) on top, the **waterfall** below, and **you tune the rig by clicking on signals**. It also works on a phone.
+
+The spectrum comes from one of two **sources**:
+
+| Source | Rig | What you see |
+|---|---|---|
+| **Rig scope** | IC-7300, IC-7760 | The rig's own scope (sent over CI-V). CENTER: ±2.5 kHz to ±500 kHz around the VFO; FIX: between the EDGE limits. IC-7760 in DUAL: MAIN on top, SUB below. |
+| **RX888** | all rigs | The station SDR receiver (RX888 MkII, via SDR++ and the SDR agent): **0 to 60 MHz**, with zoom down to a few kHz. |
+
+- **AUTO** (`SRC` button): the page switches to the **RX888** by itself when the selected receiver is on the RX888 antenna (**ANT 2**), and back to the rig scope with another antenna. On a rig without a scope (Yaesu), the RX888 stays on screen with a banner "the RX888 listens to the ANT 2 antenna". `SRC` also lets you force either source.
+- **Flag** of each receiver (A = MAIN, B = SUB): antenna, filter width, **TX** (red: the transmitting receiver; SPLIT on the IC-7300), the **large frequency** (click to type it, e.g. 14.074 or 14074) and the mode. **Red** line: transmit frequency; yellow: the other receiver.
+- **Grey passband** on the spectrum and the waterfall. On Icom rigs its **edges can be dragged**: this is TWIN PBT (width and shift). `PBT CLR` restores the full passband.
+
+| Gesture | What it does |
+|---|---|
+| **Click** on the spectrum or waterfall | The passband moves under the mouse (in CW: the signal right on frequency). |
+| **Click a spot** (callsign at the top of the spectrum) | The rig tunes to the DX cluster spot. |
+| **Wheel** (or ← → keys) | Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10. |
+| **Drag** the background | RX888: moves the view along the band (the frequency does not change). Rig scope: continuous tuning. |
+| **Drag a receiver line** | Continuous tuning. |
+| **Ctrl + wheel**, `+` `−` buttons | Zoom (RX888) or rig scope SPAN. |
+| **Right-hand scale** (RX888, dBFS) | Drag up / down; wheel: range; double-click: automatic. |
+| Grey bar between spectrum and waterfall | Drag: their heights. |
+
+- Left column: `BAND` (bands; the rig returns to the last frequency and mode used on each band, and the RX888 view covers the band), `ANT` (receiver antenna), `DISP` (waterfall colours, black level, contrast, duration, average, peak, spots, band edges, tuning step; rig scope controls: CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
+- Right panel (`☰` button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths), listening and volume.
+- Everything goes through the server as on the dashboard: you need **control** to tune, and the same safety rules apply.
+
+> [!NOTE]
+> **RX888 setup (administrators).** SDR++ keeps the RX888 on the station's Windows PC. The small **SDR agent** (Node.js 22) computes the spectrum on that PC and only sends the lines of the open views: a few kB/s instead of the RX888's 256 MB/s. In SDR++: RX888 source (SDDC), **64 MS/s**, centre frequency **32 MHz** (0 to 64 MHz). **IQ Exporter** module (Module Manager): **Baseband** mode, **TCP (Server)**, 127.0.0.1, port 1234, **Int16**, then Start. Install Node.js 22 or later, then save `https://your-server/agent/agent-sdr.js` and `agent-sdr.cmd` in a folder. SDR page → `SRC` → `⚙ SDR agent` → new code. In that folder, once: `node agent-sdr.js --serveur https://your-server --appairer CODE`. Run `agent-sdr.cmd` (it restarts the agent if it stops). `node agent-sdr.js --etat` checks the link with SDR++ and measures the sample rate. Options: `--centre 32` (MHz, if SDR++ is not centred on half the sample rate), `--bande 0-60`, `--ips 10` (frames per second), `--fft-max 20` (2^20 points: 61 Hz per point at 64 MS/s). Rig antenna used by the RX888: `"sdrAnt": 2` in config.json.
 
 <a id="numeriques"></a>
 ## 12. Digital modes

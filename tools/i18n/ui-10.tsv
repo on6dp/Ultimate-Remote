@@ -1,0 +1,67 @@
+# Lot 0.44.58 : page SDR (comme SmartSDR), agent SDR (RX888 par SDR++)
+Écouter	Listen	Luisteren	Hören	Escuchar	Ascolta
+Face avant	Front panel	Frontpaneel	Frontplatte	Panel frontal	Pannello frontale
+Rendre la main	Release control	Controle teruggeven	Kontrolle abgeben	Ceder el control	Rilascia il controllo
+Page SDR : connectez-vous avec votre indicatif et votre mot de passe.	SDR page: log in with your callsign and password.	SDR-pagina: meld u aan met uw roepnaam en wachtwoord.	SDR-Seite: Melden Sie sich mit Rufzeichen und Passwort an.	Página SDR: conéctese con su indicativo y su contraseña.	Pagina SDR: accedi con il tuo nominativo e la password.
+Zoom avant (Ctrl + molette sur le spectre)	Zoom in (Ctrl + wheel on the spectrum)	Inzoomen (Ctrl + muiswiel op het spectrum)	Hineinzoomen (Strg + Mausrad auf dem Spektrum)	Acercar (Ctrl + rueda sobre el espectro)	Ingrandisci (Ctrl + rotellina sullo spettro)
+Zoom arrière	Zoom out	Uitzoomen	Herauszoomen	Alejar	Riduci
+Bandes	Bands	Banden	Bänder	Bandas	Bande
+Antenne du récepteur	Receiver antenna	Antenne van de ontvanger	Antenne des Empfängers	Antena del receptor	Antenna del ricevitore
+Affichage : couleurs, contraste, pic, moyenne, spots, scope du TRX	Display: colours, contrast, peak, average, spots, rig scope	Weergave: kleuren, contrast, piek, gemiddelde, spots, scope van de TRX	Anzeige: Farben, Kontrast, Spitze, Mittelwert, Spots, Scope des TRX	Pantalla: colores, contraste, pico, promedio, spots, scope del TRX	Visualizzazione: colori, contrasto, picco, media, spot, scope del TRX
+Source du spectre : scope du TRX ou RX888	Spectrum source: rig scope or RX888	Bron van het spectrum: scope van de TRX of RX888	Quelle des Spektrums: Scope des TRX oder RX888	Fuente del espectro: scope del TRX o RX888	Sorgente dello spettro: scope del TRX o RX888
+Glisser : hauteur du spectre et de la cascade	Drag: height of the spectrum and waterfall	Slepen: hoogte van spectrum en waterval	Ziehen: Höhe von Spektrum und Wasserfall	Arrastrar: altura del espectro y de la cascada	Trascina: altezza di spettro e cascata
+Pas de spectre à montrer	No spectrum to show	Geen spectrum om te tonen	Kein Spektrum anzuzeigen	No hay espectro que mostrar	Nessuno spettro da mostrare
+La station est hors ligne.	The station is offline.	Het station is offline.	Die Station ist offline.	La estación está fuera de línea.	La stazione è offline.
+Appairer l’agent SDR	Pair the SDR agent	SDR-agent koppelen	SDR-Agent koppeln	Emparejar el agente SDR	Associa l’agente SDR
+Antenne	Antenna	Antenne	Antenne	Antena	Antenna
+Cascade	Waterfall	Waterval	Wasserfall	Cascada	Cascata
+Couleurs	Colours	Kleuren	Farben	Colores	Colori
+Feu	Fire	Vuur	Feuer	Fuego	Fuoco
+Vert	Green	Groen	Grün	Verde	Verde
+Gris	Grey	Grijs	Grau	Gris	Grigio
+Noir automatique	Automatic black level	Automatisch zwartniveau	Automatischer Schwarzpegel	Negro automático	Nero automatico
+Niveau du noir	Black level	Zwartniveau	Schwarzpegel	Nivel de negro	Livello del nero
+Contraste	Contrast	Contrast	Kontrast	Contraste	Contrasto
+Durée	Duration	Duur	Dauer	Duración	Durata
+Spectre	Spectrum	Spectrum	Spektrum	Espectro	Spettro
+Moyenne	Average	Gemiddelde	Mittelwert	Promedio	Media
+Pic (peak hold)	Peak hold	Piek vasthouden (peak hold)	Spitzenwert halten (Peak Hold)	Retención de pico (peak hold)	Mantenimento picco (peak hold)
+Spots du DX cluster	DX cluster spots	DX-clusterspots	DX-Cluster-Spots	Spots del DX cluster	Spot del DX cluster
+Bords des bandes	Band edges	Bandgrenzen	Bandgrenzen	Límites de banda	Limiti di banda
+Pas d’accord	Tuning step	Afstemstap	Abstimmschritt	Paso de sintonía	Passo di sintonia
+Échelle automatique	Automatic scale	Automatische schaal	Automatische Skala	Escala automática	Scala automatica
+Plage (dB)	Range (dB)	Bereik (dB)	Bereich (dB)	Rango (dB)	Intervallo (dB)
+Scope du TRX	Rig scope	Scope van de TRX	Scope des TRX	Scope del TRX	Scope del TRX
+Scope du TRX (MAIN)	Rig scope (MAIN)	Scope van de TRX (MAIN)	Scope des TRX (MAIN)	Scope del TRX (MAIN)	Scope del TRX (MAIN)
+Scope du TRX (SUB)	Rig scope (SUB)	Scope van de TRX (SUB)	Scope des TRX (SUB)	Scope del TRX (SUB)	Scope del TRX (SUB)
+DUAL (MAIN et SUB)	DUAL (MAIN and SUB)	DUAL (MAIN en SUB)	DUAL (MAIN und SUB)	DUAL (MAIN y SUB)	DUAL (MAIN e SUB)
+Source du spectre	Spectrum source	Bron van het spectrum	Quelle des Spektrums	Fuente del espectro	Sorgente dello spettro
+AUTO (selon l’antenne)	AUTO (by antenna)	AUTO (volgens de antenne)	AUTO (je nach Antenne)	AUTO (según la antena)	AUTO (secondo l’antenna)
+RX888 (agent SDR)	RX888 (SDR agent)	RX888 (SDR-agent)	RX888 (SDR-Agent)	RX888 (agente SDR)	RX888 (agente SDR)
+Aucun agent SDR appairé.	No SDR agent paired.	Geen SDR-agent gekoppeld.	Kein SDR-Agent gekoppelt.	Ningún agente SDR emparejado.	Nessun agente SDR associato.
+Agent SDR hors ligne.	SDR agent offline.	SDR-agent offline.	SDR-Agent offline.	Agente SDR fuera de línea.	Agente SDR offline.
+Agent SDR (appairage)	SDR agent (pairing)	SDR-agent (koppelen)	SDR-Agent (Kopplung)	Agente SDR (emparejamiento)	Agente SDR (associazione)
+Agent SDR hors ligne : le RX888 ne transmet rien.	SDR agent offline: the RX888 sends nothing.	SDR-agent offline: de RX888 stuurt niets.	SDR-Agent offline: der RX888 sendet nichts.	Agente SDR fuera de línea: el RX888 no envía nada.	Agente SDR offline: l’RX888 non invia nulla.
+Agent SDR ancien : il se met à jour tout seul au prochain démarrage.	Old SDR agent: it updates itself at the next start.	Oude SDR-agent: hij werkt zichzelf bij bij de volgende start.	Alter SDR-Agent: Er aktualisiert sich beim nächsten Start selbst.	Agente SDR antiguo: se actualiza solo en el próximo arranque.	Agente SDR vecchio: si aggiorna da solo al prossimo avvio.
+S-mètre	S-meter	S-meter	S-Meter	S-metro	S-meter
+Mode	Mode	Mode	Betriebsart	Modo	Modo
+Filtre	Filter	Filter	Filter	Filtro	Filtro
+Audio	Audio	Audio	Audio	Audio	Audio
+Volume	Volume	Volume	Lautstärke	Volumen	Volume
+Écouter le TRX	Listen to the rig	Naar de TRX luisteren	TRX hören	Escuchar el TRX	Ascolta il TRX
+Écoute en cours (couper)	Listening (stop)	Luisteren bezig (stoppen)	Hören läuft (stoppen)	Escuchando (cortar)	Ascolto in corso (interrompi)
+Largeur fixe dans ce mode.	Fixed width in this mode.	Vaste breedte in deze mode.	Feste Breite in dieser Betriebsart.	Ancho fijo en este modo.	Larghezza fissa in questo modo.
+Commandes du récepteur (S-mètre, mode, filtre, audio)	Receiver controls (S-meter, mode, filter, audio)	Bediening van de ontvanger (S-meter, mode, filter, audio)	Empfängerbedienung (S-Meter, Betriebsart, Filter, Audio)	Controles del receptor (S-metro, modo, filtro, audio)	Comandi del ricevitore (S-meter, modo, filtro, audio)
+TWIN PBT au milieu (bande passante entière)	TWIN PBT centred (full passband)	TWIN PBT in het midden (volledige doorlaatband)	TWIN PBT in der Mitte (volle Bandbreite)	TWIN PBT al centro (banda de paso completa)	TWIN PBT al centro (banda passante intera)
+Agent SDR — RX888 par SDR++	SDR agent — RX888 via SDR++	SDR-agent — RX888 via SDR++	SDR-Agent — RX888 über SDR++	Agente SDR — RX888 mediante SDR++	Agente SDR — RX888 tramite SDR++
+Nouveau code d’appairage (15 minutes)	New pairing code (15 minutes)	Nieuwe koppelcode (15 minuten)	Neuer Kopplungscode (15 Minuten)	Nuevo código de emparejamiento (15 minutos)	Nuovo codice di associazione (15 minuti)
+Aucun PC appairé.	No PC paired.	Geen pc gekoppeld.	Kein PC gekoppelt.	Ningún PC emparejado.	Nessun PC associato.
+Retirer	Remove	Verwijderen	Entfernen	Quitar	Rimuovi
+Fermer	Close	Sluiten	Schließen	Cerrar	Chiudi
+Clic : taper une fréquence (14.074 ou 14074 ou 14074000)	Click: type a frequency (14.074 or 14074 or 14074000)	Klik: typ een frequentie (14.074 of 14074 of 14074000)	Klick: Frequenz eingeben (14.074 oder 14074 oder 14074000)	Clic: escriba una frecuencia (14.074 o 14074 o 14074000)	Clic: digita una frequenza (14.074 o 14074 o 14074000)
+Échelle (dB) : glisser vers le haut / le bas ; molette : plage ; double-clic : automatique	Scale (dB): drag up / down; wheel: range; double-click: automatic	Schaal (dB): omhoog / omlaag slepen; muiswiel: bereik; dubbelklik: automatisch	Skala (dB): nach oben / unten ziehen; Mausrad: Bereich; Doppelklick: automatisch	Escala (dB): arrastrar arriba / abajo; rueda: rango; doble clic: automática	Scala (dB): trascina su / giù; rotellina: intervallo; doppio clic: automatica
+Page SDR (comme SmartSDR) : panadapter et cascade, clic sur un signal = le TRX s’y accorde	SDR page (like SmartSDR): panadapter and waterfall, click a signal = the rig tunes to it	SDR-pagina (zoals SmartSDR): panadapter en waterval, klik op een signaal = de TRX stemt erop af	SDR-Seite (wie SmartSDR): Panadapter und Wasserfall, Klick auf ein Signal = der TRX stimmt darauf ab	Página SDR (como SmartSDR): panadapter y cascada, clic en una señal = el TRX se sintoniza en ella	Pagina SDR (come SmartSDR): panadapter e cascata, clic su un segnale = il TRX si sintonizza
+Page SDR (comme SmartSDR) : panadapter et cascade du scope du TRX (IC-7300, IC-7760) ou du RX888 de la station ; clic sur un signal = le TRX s’y accorde	SDR page (like SmartSDR): panadapter and waterfall from the rig scope (IC-7300, IC-7760) or the station RX888; click a signal = the rig tunes to it	SDR-pagina (zoals SmartSDR): panadapter en waterval van de scope van de TRX (IC-7300, IC-7760) of van de RX888 van het station; klik op een signaal = de TRX stemt erop af	SDR-Seite (wie SmartSDR): Panadapter und Wasserfall vom Scope des TRX (IC-7300, IC-7760) oder vom RX888 der Station; Klick auf ein Signal = der TRX stimmt darauf ab	Página SDR (como SmartSDR): panadapter y cascada del scope del TRX (IC-7300, IC-7760) o del RX888 de la estación; clic en una señal = el TRX se sintoniza en ella	Pagina SDR (come SmartSDR): panadapter e cascata dallo scope del TRX (IC-7300, IC-7760) o dall’RX888 della stazione; clic su un segnale = il TRX si sintonizza
+Le scope du TRX n’arrive pas : TRX allumé ? page Station à jour ?	The rig scope is not arriving: rig switched on? Station page up to date?	De scope van de TRX komt niet binnen: TRX aan? Stationpagina bijgewerkt?	Das Scope des TRX kommt nicht an: TRX eingeschaltet? Stationsseite aktuell?	El scope del TRX no llega: ¿TRX encendido? ¿página Estación actualizada?	Lo scope del TRX non arriva: TRX acceso? Pagina Stazione aggiornata?
+en attente de SDR++	waiting for SDR++	wachten op SDR++	warte auf SDR++	esperando a SDR++	in attesa di SDR++
+agent SDR hors ligne	SDR agent offline	SDR-agent offline	SDR-Agent offline	agente SDR fuera de línea	agente SDR offline
