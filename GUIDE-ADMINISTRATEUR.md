@@ -3,7 +3,7 @@
 Ce guide s'adresse aux personnes qui gèrent Ultimate Remote : le serveur (VPS), le PC du club et les comptes des membres.
 Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi dans le dashboard, bouton **HELP**).
 
-**Version décrite : 0.44.61.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+**Version décrite : 0.44.62.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -322,7 +322,7 @@ Installation ou mise à jour : sur la page Station (administrateur connecté), l
 
 ### Page SDR et agent SDR (RX888 MkII, 0.44.58)
 
-La page **/sdr** (bouton **📡 SDR**) montre la bande comme SmartSDR (Flex) : panadapter, cascade, un drapeau par récepteur, bande passante grisée (bords à tirer sur les Icom : TWIN PBT), clic ou glisser pour accorder, spots du cluster. Deux sources :
+La page **/sdr** (bouton **📡 SDR**) montre la bande comme SmartSDR (Flex) : panadapter, cascade, un drapeau par récepteur, bande passante grisée (bords à tirer sur le spectre ou la cascade : TWIN PBT des Icom, WIDTH + IF SHIFT des Yaesu), un panorama par VFO sur les TRX à deux récepteurs (RX888), clic ou glisser pour accorder, spots du cluster. Deux sources :
 
 - **le scope du TRX** (IC-7300, IC-7760 : courbe CI-V 27 00 relayée par la page Station, comme pour les faces avant) ;
 - **le RX888 de la station**, par **SDR++** et l'**agent SDR** (`agent/agent-sdr.js`, Node.js 22, sans dépendance) : 0 à 60 MHz.
@@ -335,7 +335,7 @@ L'agent :
 - lit l'IQ seulement quand une page SDR est ouverte (sans page, il coupe la liaison avec SDR++ après 15 s) ;
 - mesure le débit (4, 8, 16, 32 ou 64 MS/s) ;
 - calcule une FFT de 2^12 à 2^20 points, assez fine pour la vue la plus zoomée : fenêtre de Blackman-Harris, FFT « quatre étapes » dans un fil d'exécution à part, puissance moyennée ;
-- envoie, pour chaque **vue** demandée par une page (bas, haut, nombre de points), une ligne de valeurs 0–255 en dBFS (−160 dBFS + 0,625 dB par pas ; 0 = pas de donnée), 10 fois par seconde.
+- envoie, pour chaque **vue** demandée par une page (bas, haut, nombre de points ; deux vues par page quand elle montre un panorama par VFO, 0.44.62), une ligne de valeurs 0–255 en dBFS (−160 dBFS + 0,625 dB par pas ; 0 = pas de donnée), 10 fois par seconde.
 
 Le serveur regroupe les vues identiques (16 au plus), les transmet à l'agent (`sdr_views`) et relaie chaque ligne (`sdr_line`) aux pages qui ont cette vue. Une ligne de 1500 points pèse environ 2 ko.
 
@@ -555,6 +555,7 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **Page SDR : bords du filtre et un panorama par VFO** (0.44.62) : bords de la bande passante tirables aussi dans la cascade (poignées `.pb-e::before`), et sur les Yaesu : `dragEdge` → `yaesuEdge` choisit la largeur `width` (table du pilote) la plus proche et règle `shift` (IF SHIFT, pas de 20 Hz) pour que le bord non tiré reste en place ; `widthSet` coupe NARROW d'abord et n'envoie WIDTH qu'une fois NARROW lu éteint (le serveur refuse WIDTH tant que NARROW est allumé). Icom : `icomEdge` (TWIN PBT) ; IC-7760, plus large que le filtre → `filWi` (1A 03) élargi. Maj = les deux bords. Panneau FILTRE Yaesu : `NAR`, `SHIFT 0`. RX888 / simulé : deux panoramas (`twoSdr()` : TRX à deux récepteurs, SUB en service, option DISP `rs.sdr.two`) ; vues `L.vw[0]` / `L.vw[1]` (gardées dans `rs.sdr.view` / `rs.sdr.viewB`) ; `sdr_view` porte `w` (0 haut, 1 VFO B), `SdrAgents.views` garde deux vues par page et `sdr_line` relayée avec `w` ; `on:false` sans `w` = plus aucune vue. Échelle dB automatique par panorama. Les panoramas encore utiles sont gardés (cascade comprise) quand la disposition change.
 - **Yaesu FT-710 (en essai)** (0.44.61) : pilote `js/ft710.js` sur la base Yaesu, d'après le manuel CAT officiel (édition 2212-B, ID 0800) ; seulement des commandes documentées. Différences avec le FTDX10 : TUNE `AC003` (accord en cours et HI-SWR lus par `RI0`), pas de filtre de toit (`RF`), largeurs CW / DATA 50 … 3000, 3500, 4000 Hz (Table 3), MOD SOURCE `EX010114` / `EX010214` / `EX010313` (1 = USB), PC KEYING `EX020115` (2 = DTR), CW en mémoire TEXT 5 (`EX020210` = 0, `KM5`, `KY05`, arrêt `KY00`), égaliseur `EX030302`–`EX030319` (BWTH 00–10), squelch 000–100, PROC 001–100. Ajouté au catalogue, au serveur (`DRIVERS`) et aux pages (dashboard, Station, faces, SDR). Pas de page face avant (pas de photo). À vérifier au premier essai sur le vrai TRX.
 - **Page SDR : RX888 simulé** (0.44.61) : source `sim` (SRC → « RX888 simulé (démo) », ou « Tester sans RX888 (simulation) » quand rien d'autre n'est disponible). Spectre 0–60 MHz calculé dans le navigateur (`simFrame`, 10 images/s, en dBFS comme l'agent) : bruit de fond plus fort en bas, CW manipulée, FT8 par périodes de 15 s, SSB, radiodiffusion AM, porteuses fixes et un signal à chaque spot du cluster ; bandeau « SIMULATION ». Rien n'est demandé à l'agent ni au serveur ; les clics accordent le vrai TRX. Bouton 📡 SDR maintenant toujours affiché (dashboard, faces avant).
 - **Page SDR : main partagée avec le dashboard** (0.44.60) : la page SDR s'annonce (`sdr_page`) ; `sdrShared(conn, m)` laisse passer son `set` quand la main est à un autre onglet du **même indicatif** — fréquence, mode, bande et réglages hors émission ; refusés : `power`, commandes `transmits` (TUNE, mémoires vocales), `seq`, groupe `tx`. La main reste à l'onglet qui l'a (`controllerCid` inchangé) : le dashboard suit et reste prêt à émettre ; l'activité de la page SDR compte pour la main (`lastCtrlActivity`). Bouton de la page : « Main partagée ».

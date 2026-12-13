@@ -825,7 +825,8 @@ Some exist on only one TRX: they are greyed out or absent on the others. When a 
 <ul>
   <li><b>AUTO</b> (<span class="k">SRC</span> button): the page switches to the <b>RX888</b> by itself when the selected receiver is on the RX888 antenna (<b>ANT 2</b>), and back to the rig scope with another antenna. On a rig without a scope (Yaesu), the RX888 stays on screen with a banner "the RX888 listens to the ANT 2 antenna". <span class="k">SRC</span> also lets you force either source.</li>
   <li><b>Flag</b> of each receiver (A = MAIN, B = SUB): antenna, filter width, <b>TX</b> (red: the transmitting receiver; SPLIT on the IC-7300), the <b>large frequency</b> (click to type it, e.g. 14.074 or 14074) and the mode. <b>Red</b> line: transmit frequency; yellow: the other receiver. The <b>B</b> flag only appears when the SUB is listening (DUAL RX, DUAL WATCH on the IC-7760), is selected (on the rig or with <span class="k">B · SUB</span>) or transmits in SPLIT (0.44.59).</li>
-  <li><b>Grey passband</b> on the spectrum and the waterfall. On Icom rigs its <b>edges can be dragged</b>: this is TWIN PBT (width and shift). <span class="k">PBT CLR</span> restores the full passband.</li>
+  <li><b>Grey passband</b> on the spectrum and the waterfall. Its <b>edges can be dragged</b>, on the spectrum <b>or in the waterfall</b> (small grey handles; the width is shown while dragging): one edge moves, the other stays put; with <b>Shift</b>, both edges move apart or together. Icom: this is TWIN PBT; on the IC-7760, dragging wider than the filter also widens the filter (BW). Yaesu (0.44.62): the width (WIDTH, in the rig's steps) and IF SHIFT; NARROW is switched off by itself. <span class="k">PBT CLR</span> (Icom) or <span class="k">SHIFT 0</span> (Yaesu) centres the passband again.</li>
+  <li><b>One panorama per VFO</b> (0.44.62, RX888 and simulated RX888): on rigs with two receivers (FTDX101, FTX-1, FTDX5000, IC-7760), when the SUB is in use, the VFO A panorama is at the top and the VFO B panorama at the bottom, each with its own waterfall, band and zoom (for example 20 m at the top and 40 m at the bottom). Click, wheel and <span class="k">BAND</span> in a panorama act on its VFO. On single-receiver rigs (IC-7300, FTDX10, FT-710), a single panorama. <span class="k">DISP</span> → "Un panorama par VFO": untick to go back to one panorama showing A and B. With the IC-7760 scope, the rig's DUAL does the same.</li>
 </ul>
 <table>
   <tr><th>Gesture</th><th>What it does</th></tr>
@@ -834,13 +835,14 @@ Some exist on only one TRX: they are greyed out or absent on the others. When a 
   <tr><td><b>Wheel</b> (or ← → keys)</td><td>Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10.</td></tr>
   <tr><td><b>Drag</b> the background</td><td>RX888: moves the view along the band (the frequency does not change). Rig scope: continuous tuning.</td></tr>
   <tr><td><b>Drag a receiver line</b></td><td>Continuous tuning.</td></tr>
+  <tr><td><b>Drag an edge</b> of the passband (spectrum or waterfall)</td><td>Widens or narrows the filter; <b>Shift</b>: both edges together.</td></tr>
   <tr><td><b>Ctrl + wheel</b>, <span class="k">+</span> <span class="k">−</span> buttons</td><td>Zoom (RX888) or rig scope SPAN.</td></tr>
   <tr><td><b>Right-hand scale</b> (RX888, dBFS)</td><td>Drag up / down; wheel: range; double-click: automatic.</td></tr>
   <tr><td>Grey bar between spectrum and waterfall</td><td>Drag: their heights.</td></tr>
 </table>
 <ul>
   <li>Left column: <span class="k">BAND</span> (bands; the rig returns to the last frequency and mode used on each band, and the RX888 view covers the band), <span class="k">ANT</span> (receiver antenna), <span class="k">DISP</span> (waterfall colours, black level, contrast, duration, average, peak, spots, band edges, tuning step; rig scope controls: CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), <span class="k">SRC</span> (source).</li>
-  <li>Right panel (<span class="k">☰</span> button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths), listening and volume.</li>
+  <li>Right panel (<span class="k">☰</span> button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths, <span class="k">NAR</span> and <span class="k">SHIFT 0</span>), listening and volume.</li>
   <li>Everything goes through the server as on the dashboard: you need <b>control</b> to tune, and the same safety rules apply.</li>
   <li><b>Two screens</b> (0.44.60): SDR page on one screen, dashboard on the other. Take control <b>on the dashboard</b>: the SDR page shows <span class="k">Main partagée</span> (shared control) and tunes the rig with that control, <b>without taking it</b>. The dashboard follows the frequency and mode and stays <b>ready to transmit</b> (PTT, FT8…). Transmitting, TUNE and power stay on the dashboard. Clicking <span class="k">Main partagée</span> takes control on the SDR page (the dashboard can then no longer transmit).</li>
 </ul>

@@ -846,7 +846,8 @@ The spectrum comes from one of two **sources**:
 
 - **AUTO** (`SRC` button): the page switches to the **RX888** by itself when the selected receiver is on the RX888 antenna (**ANT 2**), and back to the rig scope with another antenna. On a rig without a scope (Yaesu), the RX888 stays on screen with a banner "the RX888 listens to the ANT 2 antenna". `SRC` also lets you force either source.
 - **Flag** of each receiver (A = MAIN, B = SUB): antenna, filter width, **TX** (red: the transmitting receiver; SPLIT on the IC-7300), the **large frequency** (click to type it, e.g. 14.074 or 14074) and the mode. **Red** line: transmit frequency; yellow: the other receiver. The **B** flag only appears when the SUB is listening (DUAL RX, DUAL WATCH on the IC-7760), is selected (on the rig or with `B · SUB`) or transmits in SPLIT (0.44.59).
-- **Grey passband** on the spectrum and the waterfall. On Icom rigs its **edges can be dragged**: this is TWIN PBT (width and shift). `PBT CLR` restores the full passband.
+- **Grey passband** on the spectrum and the waterfall. Its **edges can be dragged**, on the spectrum **or in the waterfall** (small grey handles; the width is shown while dragging): one edge moves, the other stays put; with **Shift**, both edges move apart or together. Icom: this is TWIN PBT; on the IC-7760, dragging wider than the filter also widens the filter (BW). Yaesu (0.44.62): the width (WIDTH, in the rig's steps) and IF SHIFT; NARROW is switched off by itself. `PBT CLR` (Icom) or `SHIFT 0` (Yaesu) centres the passband again.
+- **One panorama per VFO** (0.44.62, RX888 and simulated RX888): on rigs with two receivers (FTDX101, FTX-1, FTDX5000, IC-7760), when the SUB is in use, the VFO A panorama is at the top and the VFO B panorama at the bottom, each with its own waterfall, band and zoom (for example 20 m at the top and 40 m at the bottom). Click, wheel and `BAND` in a panorama act on its VFO. On single-receiver rigs (IC-7300, FTDX10, FT-710), a single panorama. `DISP` → "Un panorama par VFO": untick to go back to one panorama showing A and B. With the IC-7760 scope, the rig's DUAL does the same.
 
 | Gesture | What it does |
 |---|---|
@@ -855,12 +856,13 @@ The spectrum comes from one of two **sources**:
 | **Wheel** (or ← → keys) | Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10. |
 | **Drag** the background | RX888: moves the view along the band (the frequency does not change). Rig scope: continuous tuning. |
 | **Drag a receiver line** | Continuous tuning. |
+| **Drag an edge** of the passband (spectrum or waterfall) | Widens or narrows the filter; **Shift**: both edges together. |
 | **Ctrl + wheel**, `+` `−` buttons | Zoom (RX888) or rig scope SPAN. |
 | **Right-hand scale** (RX888, dBFS) | Drag up / down; wheel: range; double-click: automatic. |
 | Grey bar between spectrum and waterfall | Drag: their heights. |
 
 - Left column: `BAND` (bands; the rig returns to the last frequency and mode used on each band, and the RX888 view covers the band), `ANT` (receiver antenna), `DISP` (waterfall colours, black level, contrast, duration, average, peak, spots, band edges, tuning step; rig scope controls: CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
-- Right panel (`☰` button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths), listening and volume.
+- Right panel (`☰` button on a phone): S-meter, A · MAIN / B · SUB, modes, filters (Icom: FIL1 / FIL2 / FIL3, BW − / + on the IC-7760, PBT CLR; Yaesu: ready-made widths, `NAR` and `SHIFT 0`), listening and volume.
 - Everything goes through the server as on the dashboard: you need **control** to tune, and the same safety rules apply.
 - **Two screens** (0.44.60): SDR page on one screen, dashboard on the other. Take control **on the dashboard**: the SDR page shows `Main partagée` (shared control) and tunes the rig with that control, **without taking it**. The dashboard follows the frequency and mode and stays **ready to transmit** (PTT, FT8…). Transmitting, TUNE and power stay on the dashboard. Clicking `Main partagée` takes control on the SDR page (the dashboard can then no longer transmit).
 

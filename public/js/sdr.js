@@ -55,7 +55,11 @@
     listening: false,
     fly: null
   };
-  try { const v = JSON.parse(store.get('rs.sdr.view', 'null')); if (v && v.hi > v.lo) L.view = v; } catch (e) { /* */ }
+  // Vues du RX888 : [0] panorama du haut (VFO A, ou le seul panorama), [1] panorama du VFO B (TRX à deux récepteurs)
+  L.vw = [null, null]; L.lastFw = [null, null];
+  L.two = store.get('rs.sdr.two', '1') === '1';
+  for (const [w, k] of [[0, 'rs.sdr.view'], [1, 'rs.sdr.viewB']]) { try { const v = JSON.parse(store.get(k, 'null')); if (v && v.hi > v.lo) L.vw[w] = v; } catch (e) { /* */ } }
+  const saveView = (w) => { if (L.vw[w]) store.set(w ? 'rs.sdr.viewB' : 'rs.sdr.view', JSON.stringify(L.vw[w])); };
   const spots = new Map();
 
   function S() {
@@ -79,6 +83,12 @@
   const antOf = (x) => { const s = S(), id = antCtl(x); return id ? s[id] : null; };
   const actX = () => (L.act === 'B' && dualRx() ? 'B' : '');
   const txSide = (s) => (s.txVfo != null ? (s.txVfo === 1 ? 'B' : 'A') : (s.split ? 'B' : 'A'));
+  // RX888 : un panorama par VFO (A en haut, B en bas) sur les TRX à deux récepteurs, quand le SUB sert
+  const twoSdr = () => { const sc = source(); return (sc === 'sdr' || sc === 'sim') && L.two && dualRx() && subShown(S()); };
+  // Vue du RX888 d'un panorama : 0 = haut (VFO A ou le seul), 1 = VFO B
+  const slotOf = (p) => (p && p.kind === 'sdr' && p.side ? 1 : 0);
+  // Slice propre au panorama (scope MAIN / SUB de l'IC-7760, ou panoramas A / B du RX888) ; null = celle du récepteur actif
+  const panSlice = (p) => ((p.kind === 'trx' && dualScope()) || (p.kind === 'sdr' && pans.length > 1) ? (p.side ? 'B' : 'A') : null);
 
   // ------------------------------------------------------------ messages
   let msgTimer = 0;
@@ -175,23 +185,86 @@
       fw = narHz || (tab && wi ? tab[wi - 1] : tab ? 3000 : /^AM/.test(md) ? 6000 : /FM/.test(md) ? 12000 : 2400);
       const sh = s['shift' + x] || 0;
       lo0 = sh - fw / 2; hi0 = sh + fw / 2;
+      // Yaesu : bords tirables (WIDTH + IF SHIFT), sauf en AM / FM
+      const C = R.CONTROL || {};
+      adj = !sym && !!((C['width' + x] && tab) || C['shift' + x]);
     }
-    // Centre BF du filtre : CW / RTTY / AM / FM centrés sur la porteuse ; DATA 1500 Hz ; SSB 300 Hz + la moitié de la largeur
-    const C = sym || cen ? 0 : /^(DATA|PSK)|-D$/.test(md) || model() === 'ic7760' ? 1500 : 300 + fw / 2;
+    const C = cOf(md, fw);
     const sg = lsbLike(md) ? -1 : 1;
     const lo = sg > 0 ? f + C + lo0 : f - C - hi0, hi = sg > 0 ? f + C + hi0 : f - C - lo0;
-    return { f, md, fw, lo0, hi0, C, sg, lo, hi, adj, bw: Math.round(hi0 - lo0), x };
+    return { f, md, fw, lo0, hi0, C, sg, lo, hi, adj, icom, bw: Math.round(hi0 - lo0), x };
   }
-  // Bord tiré (Icom) : nouvelles valeurs du TWIN PBT pour que le bord passe par fe (Hz RF)
-  function dragEdge(pb, edge, fe) {
-    const rel = pb.sg > 0 ? fe - pb.f - pb.C : pb.f - pb.C - fe, fw = pb.fw;
-    let lo0 = pb.lo0, hi0 = pb.hi0;
+  // Centre BF du filtre : CW / RTTY / AM / FM centrés sur la porteuse ; DATA 1500 Hz ; SSB 300 Hz + la moitié de la largeur
+  function cOf(md, fw) {
+    if (/^(AM|FM)|FM/.test(md) || /^(CW|RTTY)/.test(md)) return 0;
+    return /^(DATA|PSK)|-D$/.test(md) || model() === 'ic7760' ? 1500 : 300 + fw / 2;
+  }
+  // Largeurs du filtre en service des Icom (1A 03) : n° le plus haut selon le mode
+  const filMax = (md) => (/^AM/.test(md) ? 49 : /^RTTY/.test(md) ? 31 : 40);
+  /** Bord de la bande passante tiré jusqu'à fe (Hz RF). cur = bande passante actuelle, st0 = au début du geste,
+   *  both = les deux bords ensemble (Maj). Icom : TWIN PBT (l'IC-7760 élargit aussi le filtre) ; Yaesu : WIDTH + IF SHIFT. */
+  function dragEdge(cur, st0, edge, fe, both) {
+    const pb = cur.icom ? cur : st0;
+    const a = pb.sg > 0 ? fe - pb.f : pb.f - fe; // bord en Hz BF (depuis la porteuse)
     const moveLo = (edge === 'L') === (pb.sg > 0);
-    if (moveLo) { lo0 = clamp(rel, -fw, Math.min(0, hi0 - 50)); if (hi0 - lo0 > fw) hi0 = lo0 + fw; }
-    else { hi0 = clamp(rel, Math.max(0, lo0 + 50), fw); if (hi0 - lo0 > fw) lo0 = hi0 - fw; }
+    let A = pb.C + pb.lo0, B = pb.C + pb.hi0;
+    if (both) { const m = (A + B) / 2, h = Math.max(25, Math.abs(a - m)); A = m - h; B = m + h; }
+    else if (moveLo) A = Math.min(a, B - 50);
+    else B = Math.max(a, A + 50);
+    return cur.icom ? icomEdge(cur, A - cur.C, B - cur.C, moveLo, both) : yaesuEdge(cur, A, B, moveLo, both);
+  }
+  function icomEdge(pb, lo0, hi0, moveLo, both) {
+    const R = RIG(), x = pb.x, md = pb.md, wid = 'filWi' + x;
+    let fw = pb.fw;
+    // IC-7760 : plus large que le filtre en service → on élargit le filtre lui-même (1A 03)
+    if (hi0 - lo0 > fw && R.CONTROL[wid] && R.filHz) {
+      const mx = filMax(md);
+      let i = 0;
+      while (i < mx && R.filHz(md, i) < hi0 - lo0) i++;
+      const nw = R.filHz(md, i);
+      if (nw && nw !== fw && setCtl(wid, i)) fw = nw;
+    }
+    // TWIN PBT : bord bas entre -fw et 0, bord haut entre 0 et fw, largeur au plus fw
+    if (both) { const m = clamp((lo0 + hi0) / 2, -fw / 2, fw / 2), h = clamp((hi0 - lo0) / 2, Math.max(25, Math.abs(m)), Math.min(fw / 2, fw - Math.abs(m))); lo0 = m - h; hi0 = m + h; }
+    else if (moveLo) { lo0 = clamp(lo0, -fw, Math.min(0, hi0 - 50)); if (hi0 - lo0 > fw) hi0 = lo0 + fw; }
+    else { hi0 = clamp(hi0, Math.max(0, lo0 + 50), fw); if (hi0 - lo0 > fw) lo0 = hi0 - fw; }
     const si = lo0 + fw / 2, so = hi0 - fw / 2;
     const pi = clamp(Math.round(128 + si / (fw / 2) * 128), 0, 255), po = clamp(Math.round(128 + so / (fw / 2) * 128), 0, 255);
-    setCtl('pbtIn' + pb.x, pi); setCtl('pbtOut' + pb.x, po);
+    setCtl('pbtIn' + x, pi); setCtl('pbtOut' + x, po);
+  }
+  // Yaesu : NARROW impose sa largeur → on le coupe d'abord ; la largeur part quand le TRX l'a confirmé
+  // (le serveur refuse WIDTH tant que NARROW est allumé)
+  const widthWait = {};
+  function widthSet(x, wi) {
+    const R = RIG(), id = 'width' + x, nid = 'narrow' + x, real = (st && st.radio) || {};
+    if (!(real[nid] && R && R.CONTROL[nid])) return setCtl(id, wi);
+    if (!needControl()) return false;
+    if (!pend[nid]) setCtl(nid, 0);
+    pend[id] = { v: wi, at: Date.now() };
+    clearTimeout(widthWait[x]);
+    let n = 0;
+    const go = () => { const r = (st && st.radio) || {}; if (!r[nid]) setCtl(id, wi); else if (++n < 15) widthWait[x] = setTimeout(go, 150); };
+    widthWait[x] = setTimeout(go, 150);
+    render();
+    return true;
+  }
+  function yaesuEdge(pb, A, B, moveLo, both) {
+    const R = RIG(), x = pb.x, s = S(), md = pb.md, C = R.CONTROL;
+    const tab = R.widthTable ? R.widthTable(md) : null;
+    let fw = pb.fw;
+    if (tab && C['width' + x]) {
+      const want = B - A;
+      let bi = 0;
+      for (let i = 1; i < tab.length; i++) if (Math.abs(tab[i] - want) < Math.abs(tab[bi] - want)) bi = i;
+      if (s['width' + x] !== bi + 1 && !widthSet(x, bi + 1)) return;
+      fw = tab[bi];
+    }
+    const cs = C['shift' + x];
+    if (!cs) return;
+    // Le bord qu'on ne tire pas reste en place : l'IF SHIFT compense le changement de largeur
+    const mid = both ? (A + B) / 2 : moveLo ? B - fw / 2 : A + fw / 2, stp = cs.step || 20;
+    const sh = clamp(Math.round((mid - cOf(md, fw)) / stp) * stp, cs.min, cs.max);
+    if ((s['shift' + x] || 0) !== sh) setCtl('shift' + x, sh);
   }
 
   // ------------------------------------------------------------ source du spectre
@@ -260,19 +333,20 @@
     SDRL.at = Date.now();
     if (source() !== 'sdr') return;
     layout();
-    const p = pans[0];
+    const w = m.w === 1 ? 1 : 0, p = pans.find((q) => q.kind === 'sdr' && slotOf(q) === w);
     if (p) frameIn(p, { lo: m.lo, hi: m.hi, lv: null, db });
   }
   // Échelle en dB (RX888) : automatique (bruit de fond en bas) ou réglée à la main (glisser l'échelle de droite)
-  const DBA = { floor: null };
-  function dbScale() {
-    if (!L.dbAuto || DBA.floor == null) return { top: L.dbTop, bot: L.dbTop - L.dbRange };
-    const bot = Math.round((DBA.floor - 8) / 2) * 2;
+  // (bruit de fond par panorama : les deux panoramas du RX888 peuvent être sur des bandes différentes)
+  function dbScale(p) {
+    const fl = p && p.floor;
+    if (!L.dbAuto || fl == null) return { top: L.dbTop, bot: L.dbTop - L.dbRange };
+    const bot = Math.round((fl - 8) / 2) * 2;
     return { top: bot + L.dbRange, bot };
   }
-  function toLevels(fr) {
+  function toLevels(fr, p) {
     if (fr.lv) return fr.lv;
-    const { top, bot } = dbScale(), k = 1 / (top - bot), lv = new Float32Array(fr.db.length);
+    const { top, bot } = dbScale(p), k = 1 / (top - bot), lv = new Float32Array(fr.db.length);
     for (let i = 0; i < lv.length; i++) lv[i] = Number.isNaN(fr.db[i]) ? NaN : (fr.db[i] - bot) * k;
     return lv;
   }
@@ -282,7 +356,7 @@
   function layout() {
     const src = source();
     let key = 'none';
-    if (src === 'sdr' || src === 'sim') key = src;
+    if (src === 'sdr' || src === 'sim') key = src + ':' + (twoSdr() ? '0,1' : '0');
     else if (src === 'trx') {
       const now = Date.now(), a = now - RFS[0].at < 1500, b = now - RFS[1].at < 1500;
       const s = S();
@@ -292,13 +366,18 @@
     }
     key += '|' + model();
     if (key === panKey) return;
+    const sameRig = panKey.split('|')[1] === key.split('|')[1];
     panKey = key;
-    for (const p of pans) p.el.remove();
-    pans = [];
+    // Panoramas gardés quand ils restent (leur cascade aussi), les autres retirés
+    const kind = src === 'trx' ? 'trx' : 'sdr', sim = src === 'sim';
+    const sides = src ? key.split('|')[0].split(':')[1].split(',').map(Number) : [];
+    const old = pans;
+    if (!sameRig) { for (const p of old) p.el.remove(); old.length = 0; }
+    pans = sides.map((sd) => { const i = old.findIndex((q) => q.side === sd && q.kind === kind && q.sim === sim); return i >= 0 ? old.splice(i, 1)[0] : mkPan(sd, kind, sim); });
+    for (const p of old) p.el.remove();
+    for (const p of pans) panTag(p);
     $('none').hidden = src != null;
     if (!src) noneMsg();
-    if (src === 'sdr' || src === 'sim') pans.push(mkPan(0, 'sdr', src === 'sim'));
-    else if (src === 'trx') for (const sd of key.split('|')[0].slice(4).split(',').map(Number)) pans.push(mkPan(sd, 'trx'));
     for (const p of pans) $('pans').appendChild(p.el);
     $('pans').classList.toggle('two', pans.length > 1);
     requestAnimationFrame(() => { for (const p of pans) sizePan(p); sdrViewSend(true); render(); });
@@ -333,8 +412,8 @@
     btn('ANT', 'Antenne du récepteur', (b) => flyToggle(p, 'ant', b));
     btn('DISP', 'Affichage : couleurs, contraste, pic, moyenne, spots, scope du TRX', (b) => flyToggle(p, 'disp', b));
     btn('SRC', 'Source du spectre : scope du TRX ou RX888', (b) => flyToggle(p, 'src', b));
-    const tag = el('span', 'ps-tag', sim ? 'SIMUL.' : kind === 'sdr' ? 'RX888' : side ? 'SUB' : (dualScope() ? 'MAIN' : 'TRX'));
-    strip.appendChild(tag);
+    p.tag = el('span', 'ps-tag');
+    strip.appendChild(p.tag);
     const body = p.body = el('div', 'pan-body');
     const spec = p.spec = el('div', 'pan-spec');
     p.cv = el('canvas', 'pan-cv'); spec.appendChild(p.cv);
@@ -355,6 +434,11 @@
     scaleEvents(p);
     panEvents(p);
     return p;
+  }
+  // Étiquette verticale du panorama : SIMUL. / RX888 (+ A / B s'il y en a deux), MAIN / SUB / TRX pour le scope du TRX
+  function panTag(p) {
+    const two = pans.length > 1;
+    p.tag.textContent = p.kind === 'sdr' ? (p.sim ? 'SIMUL.' : 'RX888') + (two ? ' · ' + (p.side ? 'B' : 'A') : '') : p.side ? 'SUB' : (dualScope() ? 'MAIN' : 'TRX');
   }
   function sizePan(p) {
     const r = p.body.getBoundingClientRect();
@@ -381,9 +465,9 @@
   }
   window.addEventListener('resize', () => { for (const p of pans) sizePan(p); sdrViewSend(true); render(); });
 
-  // Vue d'un panadapter : RX888 → L.view ; scope du TRX → la dernière image reçue (sinon ± 25 kHz autour du VFO)
+  // Vue d'un panadapter : RX888 → L.vw (une par panorama) ; scope du TRX → la dernière image reçue (sinon ± 25 kHz autour du VFO)
   function viewOf(p) {
-    if (p.kind === 'sdr') return L.view || { lo: 0, hi: 60e6 };
+    if (p.kind === 'sdr') return L.vw[slotOf(p)] || { lo: 0, hi: 60e6 };
     const f = RFS[p.side];
     if (f.at) return { lo: f.lo, hi: f.hi };
     const s = S(), c = (p.side ? s.freqB : s.freq) || 14.1e6;
@@ -393,8 +477,8 @@
   const fOf = (p, x) => { const v = viewOf(p); return v.lo + x / p.W * (v.hi - v.lo); };
 
   // Nouvelle image : niveaux remis à la largeur de l'écran, moyenne et pic, puis une ligne de cascade
-  function resample(fr, v, W) {
-    const lv = toLevels(fr), n = lv.length, out = new Float32Array(W).fill(NaN), fs = (fr.hi - fr.lo) / n;
+  function resample(fr, v, W, p) {
+    const lv = toLevels(fr, p), n = lv.length, out = new Float32Array(W).fill(NaN), fs = (fr.hi - fr.lo) / n;
     for (let x = 0; x < W; x++) {
       const fa = v.lo + x / W * (v.hi - v.lo), fb = v.lo + (x + 1) / W * (v.hi - v.lo);
       const ia = (fa - fr.lo) / fs, ib = (fb - fr.lo) / fs;
@@ -412,10 +496,10 @@
     // Bruit de fond (RX888) : médiane, lissée
     if (fr.db) {
       const a = Array.from(fr.db).filter((x) => !Number.isNaN(x)).sort((x, y) => x - y);
-      if (a.length) { const med = a[a.length >> 2]; DBA.floor = DBA.floor == null ? med : DBA.floor + (med - DBA.floor) * 0.08; }
+      if (a.length) { const med = a[a.length >> 2]; p.floor = p.floor == null ? med : p.floor + (med - p.floor) * 0.08; }
     }
     p.frame = fr;
-    const v = viewOf(p), W = p.W, cur = resample(fr, v, W);
+    const v = viewOf(p), W = p.W, cur = resample(fr, v, W, p);
     const vk = Math.round(v.lo) + ':' + Math.round(v.hi) + ':' + W;
     if (p.vk !== vk) { p.peak = null; p.avg = null; p.vk = vk; }
     if (L.avg) {
@@ -501,7 +585,7 @@
       c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H - 16); c.stroke();
       if (x > 18 && x < W - 18) c.fillText(fLabel(hz, stp), x, H - 4); // pas d'étiquette coupée au bord
     }
-    const sc = p.kind === 'sdr' ? dbScale() : null;
+    const sc = p.kind === 'sdr' ? dbScale(p) : null;
     if (sc) {
       const ds = sc.top - sc.bot, ppd = (H - 18) / ds, dst = [5, 10, 20, 30, 50].find((q) => q * ppd >= 22) || 50; // au moins 22 px entre deux graduations
       for (let db = Math.ceil(sc.bot / dst) * dst; db < sc.top; db += dst) {
@@ -561,8 +645,8 @@
   }
   function slicesOf(p) {
     const s = S(), out = [];
-    if (p.kind === 'sdr') { out.push('A'); if (subShown(s)) out.push('B'); }
-    else if (dualScope()) { out.push(p.side ? 'B' : 'A'); const o = p.side ? 'A' : 'B', fo = o === 'B' ? s.freqB : s.freq, v = viewOf(p); if (fo && fo > v.lo && fo < v.hi && (o === 'A' || subShown(s))) out.push(o); }
+    if (p.kind === 'sdr' && !twoSdr()) { out.push('A'); if (subShown(s)) out.push('B'); }
+    else if (p.kind === 'sdr' || dualScope()) { out.push(p.side ? 'B' : 'A'); const o = p.side ? 'A' : 'B', fo = o === 'B' ? s.freqB : s.freq, v = viewOf(p); if (fo && fo > v.lo && fo < v.hi && (o === 'A' || subShown(s))) out.push(o); }
     else out.push('A');
     return out;
   }
@@ -651,7 +735,7 @@
       if (ok) {
         const x = parseFloat(inp.value.replace(/,/g, '.').replace(/[^\d.]/g, ''));
         const hz = !Number.isFinite(x) ? null : x < 1000 ? x * 1e6 : x < 1e6 ? x * 1e3 : x;
-        if (hz) { tuneTo(k, hz); follow(true, hz); }
+        if (hz) { tuneTo(k, hz); follow(true, hz, k); }
       }
       render();
     };
@@ -708,7 +792,7 @@
     const b = p.body;
     b.addEventListener('pointermove', (ev) => {
       const r = b.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
-      if (p.drag) return;
+      if (p.drag || p.edging) return;
       const f = fOf(p, x);
       p.hov.textContent = (f / 1e6).toFixed(f > 1e8 ? 3 : 4);
       p.hov.style.left = clamp(x, 30, p.W - 70) + 'px';
@@ -722,7 +806,7 @@
       const r = b.getBoundingClientRect(), x = ev.clientX - r.left;
       const h = pbHit(p, x);
       if (h) return edgeDrag(p, h.pb.x, h.e, ev);
-      const k = p.kind === 'trx' && dualScope() ? (p.side ? 'B' : 'A') : (L.act === 'B' && dualRx() ? 'B' : 'A');
+      const k = panSlice(p) || (L.act === 'B' && dualRx() ? 'B' : 'A');
       const s = S(), f0 = k === 'B' ? s.freqB : s.freq, v = viewOf(p);
       p.drag = { x0: ev.clientX, moved: false, k, f0, v0: { lo: v.lo, hi: v.hi }, hzpx: (v.hi - v.lo) / p.W, xr: x };
       b.setPointerCapture(ev.pointerId);
@@ -736,7 +820,7 @@
       if (p.kind === 'sdr') {
         // RX888 : glisser le fond = déplacer la vue (la slice reste où elle est), comme SmartSDR
         const sh = -dx * d.hzpx;
-        setView(d.v0.lo + sh, d.v0.hi + sh, true);
+        setView(d.v0.lo + sh, d.v0.hi + sh, true, slotOf(p));
         return;
       }
       if (!d.ok) { d.ok = needControl(); if (!d.ok) { p.drag = null; return; } }
@@ -749,7 +833,7 @@
       const d = p.drag;
       if (!d) return;
       p.drag = null;
-      if (d.moved) { if (p.kind === 'sdr') sdrViewSend(true); return; }
+      if (d.moved) { if (p.kind === 'sdr') { sdrViewSend(true); saveView(slotOf(p)); } return; }
       // Clic : la bande passante se place sous la souris
       const r = b.getBoundingClientRect(), x = ev.clientX - r.left, f = fOf(p, x);
       L.act = d.k;
@@ -762,7 +846,7 @@
     b.addEventListener('wheel', (ev) => {
       ev.preventDefault();
       if (ev.ctrlKey) { const r = b.getBoundingClientRect(); return zoom(p, ev.deltaY < 0 ? 0.7 : 1.4, ev.clientX - r.left); }
-      const k = p.kind === 'trx' && dualScope() ? (p.side ? 'B' : 'A') : (L.act === 'B' && dualRx() ? 'B' : 'A');
+      const k = panSlice(p) || (L.act === 'B' && dualRx() ? 'B' : 'A');
       wheelTune(k, ev);
     }, { passive: false });
   }
@@ -772,7 +856,7 @@
     const stp = stepHz(k === 'B' ? 'B' : '') * (ev.shiftKey ? 10 : 1);
     const nf = snap(f, stp) + (ev.deltaY < 0 || ev.deltaX < 0 ? stp : -stp);
     tuneTo(k, nf);
-    follow(false, nf);
+    follow(false, nf, k);
   }
   function sliceDrag(p, k, ev) {
     if (!needControl()) return;
@@ -782,17 +866,23 @@
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }
+  // Bord de la bande passante tiré (sur le spectre ou la cascade) : la largeur s'affiche sous la souris
   function edgeDrag(p, x, edge, ev) {
     if (!needControl()) return;
-    const b = p.body;
+    const b = p.body, st0 = pbOf(x);
+    if (!st0 || !st0.adj) return;
+    p.edging = true;
+    b.style.cursor = 'ew-resize';
     const mv = (e) => {
       const pb = pbOf(x);
       if (!pb || !pb.adj) return;
-      const r = b.getBoundingClientRect();
-      dragEdge(pb, edge, fOf(p, e.clientX - r.left));
+      const r = b.getBoundingClientRect(), mx = e.clientX - r.left;
+      dragEdge(pb, st0, edge, fOf(p, mx), e.shiftKey);
+      const nb = pbOf(x);
+      if (nb) { p.hov.textContent = 'BW ' + kTxt(nb.bw); p.hov.style.left = clamp(mx, 30, p.W - 70) + 'px'; p.hov.hidden = false; }
     };
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    const up = () => { p.edging = false; p.hov.hidden = true; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     ev.preventDefault();
   }
   function gripDrag(p, ev) {
@@ -807,7 +897,7 @@
     sc.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation();
       if (p.kind !== 'sdr') return;
-      const y0 = ev.clientY, s0 = dbScale();
+      const y0 = ev.clientY, s0 = dbScale(p);
       L.dbAuto = false; L.dbTop = s0.top;
       const mv = (e) => { L.dbTop = Math.round(s0.top + (e.clientY - y0) * (L.dbRange / Math.max(50, p.SH))); render(); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); store.set('rs.sdr.dba', '0'); store.set('rs.sdr.dbt', String(L.dbTop)); };
@@ -819,12 +909,14 @@
 
   // ------------------------------------------------------------ vue du RX888, zoom
   function coverage() { if (source() === 'sim') return { lo: 0, hi: 60e6 }; const i = sdrInfo(); return i && i.f1 > i.f0 ? { lo: i.f0, hi: i.f1 } : { lo: 0, hi: 60e6 }; }
-  function setView(lo, hi, live) {
+  // w : 0 = panorama du haut (VFO A ou le seul), 1 = panorama du VFO B
+  function setView(lo, hi, live, w) {
+    w = w ? 1 : 0;
     const cv = coverage(), maxS = cv.hi - cv.lo, minS = 5000;
     let span = clamp(hi - lo, minS, maxS), c = (lo + hi) / 2;
     c = clamp(c, cv.lo + span / 2, cv.hi - span / 2);
-    L.view = { lo: Math.round(c - span / 2), hi: Math.round(c + span / 2) };
-    for (const p of pans) if (p.kind === 'sdr' && p.frame) { const fr = p.frame; p.frame = null; p.show = resample(fr, L.view, p.W); p.frame = fr; drawSpec(p); }
+    const nv = L.vw[w] = { lo: Math.round(c - span / 2), hi: Math.round(c + span / 2) };
+    for (const p of pans) if (p.kind === 'sdr' && slotOf(p) === w && p.frame) { const fr = p.frame; p.frame = null; p.show = resample(fr, nv, p.W, p); p.frame = fr; drawSpec(p); }
     sdrViewSend(!live);
   }
   function zoom(p, k, xAt) {
@@ -837,34 +929,52 @@
       if (ni !== i) setCtl(id, ni);
       return;
     }
-    const v = viewOf(p), span = v.hi - v.lo;
-    const fAt = xAt != null ? fOf(p, xAt) : (() => { const pb = pbOf(actX()); return pb && pb.f > v.lo && pb.f < v.hi ? pb.f : (v.lo + v.hi) / 2; })();
+    const v = viewOf(p), span = v.hi - v.lo, w = slotOf(p);
+    const fAt = xAt != null ? fOf(p, xAt) : (() => { const ps = panSlice(p), pb = pbOf(ps ? (ps === 'B' ? 'B' : '') : actX()); return pb && pb.f > v.lo && pb.f < v.hi ? pb.f : (v.lo + v.hi) / 2; })();
     const t = (fAt - v.lo) / span, ns = span * k;
-    setView(fAt - t * ns, fAt + (1 - t) * ns);
-    store.set('rs.sdr.view', JSON.stringify(L.view));
+    setView(fAt - t * ns, fAt + (1 - t) * ns, false, w);
+    saveView(w);
   }
   // La slice sort de la vue (accord, bande) : la vue la suit (RX888), comme SmartSDR
-  function follow(force, hz) {
+  // Vue de départ : toute la bande de la fréquence (sinon ± 100 kHz)
+  const bandView = (f) => { const b = f && bandOf(f); return b ? { lo: b[1] - (b[2] - b[1]) * 0.05, hi: b[2] + (b[2] - b[1]) * 0.05 } : f ? { lo: f - 100e3, hi: f + 100e3 } : null; };
+  // Deux panoramas : celui du haut suit le VFO A, celui du bas le VFO B ; un seul : il suit le récepteur actif.
+  // hk : slice accordée (hz) — les autres panoramas ne bougent pas
+  function follow(force, hz, hk) {
     const sc = source();
-    if ((sc !== 'sdr' && sc !== 'sim') || !pans[0] || pans[0].drag) return;
-    const s = S(), f = hz || (actX() ? s.freqB : s.freq), v = L.view;
-    if (!f) return;
-    // Seulement quand la fréquence change (accord) : une vue déplacée à la main garde la slice hors de l'écran
-    if (!force && f === L.lastF && v) return;
-    L.lastF = f;
-    if (!v) { const b = bandOf(f); setView(b ? b[1] - (b[2] - b[1]) * 0.05 : f - 100e3, b ? b[2] + (b[2] - b[1]) * 0.05 : f + 100e3); return; }
-    const span = v.hi - v.lo;
-    if (force || f < v.lo + span * 0.02 || f > v.hi - span * 0.02) { setView(f - span / 2, f + span / 2); store.set('rs.sdr.view', JSON.stringify(L.view)); }
+    if (sc !== 'sdr' && sc !== 'sim') return;
+    const s = S();
+    for (const p of pans) {
+      if (p.kind !== 'sdr' || p.drag) continue;
+      const w = slotOf(p), k = panSlice(p) || (actX() ? 'B' : 'A');
+      if (hk && hk !== k) continue;
+      const f = hz || (k === 'B' ? s.freqB : s.freq), v = L.vw[w];
+      if (!f) continue;
+      // Seulement quand la fréquence change (accord) : une vue déplacée à la main garde la slice hors de l'écran
+      if (!force && f === L.lastFw[w] && v) continue;
+      L.lastFw[w] = f;
+      if (!v) { const bv = bandView(f); setView(bv.lo, bv.hi, false, w); continue; }
+      const span = v.hi - v.lo;
+      if (force || f < v.lo + span * 0.02 || f > v.hi - span * 0.02) { setView(f - span / 2, f + span / 2, false, w); saveView(w); }
+    }
   }
-  let viewSent = '', viewAt = 0, viewT = 0;
+  // Vues demandées à l'agent SDR : une par panorama du RX888 (w : 0 haut, 1 VFO B)
+  const viewSent = ['', ''], viewAt = [0, 0];
+  let viewT = 0;
+  function viewsOff() { for (const w of [0, 1]) if (viewSent[w]) { send({ t: 'sdr_view', on: false, w }); viewSent[w] = ''; } }
   function sdrViewSend(now) {
-    const p = pans.find((q) => q.kind === 'sdr' && !q.sim);
-    if (!p || !p.W || !me) { if (viewSent && me) { send({ t: 'sdr_view', on: false }); viewSent = ''; } return; }
-    if (!L.view) follow(true);
-    const v = L.view || coverage(), n = clamp(Math.round(p.W), 64, 4096);
-    const key = Math.round(v.lo) + ':' + Math.round(v.hi) + ':' + n;
     clearTimeout(viewT);
-    const go = () => { if (key !== viewSent || Date.now() - viewAt > 20000) { send({ t: 'sdr_view', on: true, lo: Math.round(v.lo), hi: Math.round(v.hi), n }); viewSent = key; viewAt = Date.now(); } };
+    const go = () => {
+      for (const w of [0, 1]) {
+        const p = pans.find((q) => q.kind === 'sdr' && !q.sim && q.W && slotOf(q) === w);
+        if (!p || !me) { if (viewSent[w] && me) { send({ t: 'sdr_view', on: false, w }); viewSent[w] = ''; } continue; }
+        // Vue pas encore choisie : la bande de la slice du panorama (sans passer par follow, qui renverrait les vues)
+        if (!L.vw[w]) { const k = panSlice(p) || (actX() ? 'B' : 'A'), s = S(), bv = bandView(k === 'B' ? s.freqB : s.freq); if (bv) L.vw[w] = { lo: Math.round(bv.lo), hi: Math.round(bv.hi) }; }
+        const v = L.vw[w] || coverage(), n = clamp(Math.round(p.W), 64, 4096);
+        const key = Math.round(v.lo) + ':' + Math.round(v.hi) + ':' + n;
+        if (key !== viewSent[w] || Date.now() - viewAt[w] > 20000) { send({ t: 'sdr_view', on: true, lo: Math.round(v.lo), hi: Math.round(v.hi), n, w }); viewSent[w] = key; viewAt[w] = Date.now(); }
+      }
+    };
     if (now) go(); else viewT = setTimeout(go, 60);
   }
   // Scope du TRX : abonnement seulement quand il est montré
@@ -874,10 +984,10 @@
     if (want !== scopeOn || want) send({ t: 'scope_sub', on: want });
     scopeOn = want;
   }
-  setInterval(() => { scopeSubscribe(); if (source() === 'sdr') sdrViewSend(true); else if (viewSent) { send({ t: 'sdr_view', on: false }); viewSent = ''; } }, 20000);
+  setInterval(() => { scopeSubscribe(); if (source() === 'sdr') sdrViewSend(true); else viewsOff(); }, 20000);
   document.addEventListener('visibilitychange', () => {
     scopeSubscribe();
-    if (document.visibilityState === 'visible') sdrViewSend(true); else if (viewSent) { send({ t: 'sdr_view', on: false }); viewSent = ''; }
+    if (document.visibilityState === 'visible') sdrViewSend(true); else viewsOff();
   });
 
   // ------------------------------------------------------------ RX888 simulé (démo), comme « Tester sans radio » de la page Station
@@ -894,8 +1004,10 @@
     car: [[77.5e3, -45], [4996e3, -78], [5000e3, -75], [9996e3, -80], [10000e3, -70], [14996e3, -85], [15000e3, -80], [14100e3, -92], [18110e3, -95], [21150e3, -96], [24930e3, -98], [28200e3, -95]]
   };
   function simFrame() {
-    const p = pans[0];
-    if (!p || !p.W || source() !== 'sim') return;
+    if (source() !== 'sim') return;
+    for (const p of pans) if (p.kind === 'sdr' && p.W) simPan(p);
+  }
+  function simPan(p) {
     const v = viewOf(p), n = clamp(Math.round(p.W), 64, 4096), span = v.hi - v.lo, hzpx = span / n, t = Date.now() / 1000;
     const db = new Float32Array(n), ix = (f) => (f - v.lo) / hzpx;
     // Bruit de fond : plus fort en ondes moyennes / courtes basses (bruit atmosphérique), et un peu plus haut quand un point couvre beaucoup de fréquences
@@ -994,7 +1106,7 @@
     if (kind === 'band') {
       head('Bandes');
       const g = el('div', 'fly-grid');
-      const k = L.act === 'B' && dualRx() ? 'B' : 'A', cur = bandOf(k === 'B' ? s.freqB : s.freq);
+      const k = panSlice(p) || (L.act === 'B' && dualRx() ? 'B' : 'A'), cur = bandOf(k === 'B' ? s.freqB : s.freq);
       for (const b of BANDS) {
         if (R && b[3] > R.FREQ_MAX) continue;
         if (b[0] === '4' && R && R.BAND_CODES && !R.BAND_CODES['4M']) continue;
@@ -1008,12 +1120,12 @@
       if (p.kind === 'sdr') {
         const all = el('button', 'sb wide', 'Toute la plage du RX888'); all.type = 'button';
         const cv = coverage(); all.textContent = 'Tout : ' + (cv.lo / 1e6) + ' – ' + (cv.hi / 1e6) + ' MHz';
-        all.addEventListener('click', () => { setView(cv.lo, cv.hi); store.set('rs.sdr.view', JSON.stringify(L.view)); flyClose(); });
+        all.addEventListener('click', () => { setView(cv.lo, cv.hi, false, slotOf(p)); saveView(slotOf(p)); flyClose(); });
         f.appendChild(all);
       }
     } else if (kind === 'ant') {
       head('Antenne');
-      const x = p.kind === 'trx' && dualScope() ? (p.side ? 'B' : '') : actX(), id = antCtl(x);
+      const ps = panSlice(p), x = ps ? (ps === 'B' ? 'B' : '') : actX(), id = antCtl(x);
       if (!id) { f.appendChild(el('p', 'fp', 'Le ' + ((R && R.NAME) || 'TRX') + ' n’a pas de choix d’antenne par CAT.')); }
       else {
         const g = el('div', 'fly-grid ant');
@@ -1042,6 +1154,7 @@
       row('Bords des bandes', chk(L.edges, (v) => { L.edges = v; store.set('rs.sdr.edges', v ? '1' : '0'); render(); }));
       row('Pas d’accord', sel([['auto', 'AUTO'], ['1', '1 Hz'], ['10', '10 Hz'], ['50', '50 Hz'], ['100', '100 Hz'], ['500', '500 Hz'], ['1000', '1 kHz'], ['5000', '5 kHz']], L.step, (v) => { L.step = v; store.set('rs.sdr.step', v); }));
       if (p.kind === 'sdr') {
+        if (dualRx()) row('Un panorama par VFO (A en haut, B en bas)', chk(L.two, (v) => { L.two = v; store.set('rs.sdr.two', v ? '1' : '0'); flyClose(); render(); }));
         row('Échelle automatique', chk(L.dbAuto, (v) => { L.dbAuto = v; store.set('rs.sdr.dba', v ? '1' : '0'); render(); }));
         row('Plage (dB)', rng(L.dbRange, 30, 160, 5, (v) => { L.dbRange = v; store.set('rs.sdr.dbr', String(v)); render(); }));
       } else if (R && R.CONTROL) {
@@ -1083,7 +1196,7 @@
     const m = mem[b[0]], f = m && m.f >= b[1] && m.f <= b[2] ? m.f : b[3], md = m && m.m ? m.m : b[4];
     tuneTo(k, f);
     if (md) setTimeout(() => setMode(k, md), 200);
-    if (source() === 'sdr' || source() === 'sim') { const w = b[2] - b[1]; setView(b[1] - w * 0.05, b[2] + w * 0.05); store.set('rs.sdr.view', JSON.stringify(L.view)); }
+    if (source() === 'sdr' || source() === 'sim') { const bw = b[2] - b[1], w = twoSdr() && k === 'B' ? 1 : 0; setView(b[1] - bw * 0.05, b[2] + bw * 0.05, false, w); saveView(w); L.lastFw[w] = f; }
     flyClose();
   }
 
@@ -1156,14 +1269,21 @@
         const picked = [];
         for (const w of want) { let bi = -1, bd = 1e9; tab.forEach((h, i) => { const dd = Math.abs(h - w); if (dd < bd) { bd = dd; bi = i; } }); if (bi >= 0 && picked.indexOf(bi) < 0) picked.push(bi); }
         picked.sort((a2, b2) => tab[a2] - tab[b2]);
-        for (const i of picked) { const b = el('button', 'sb', kTxt(tab[i])); b.type = 'button'; b.dataset.wi = i + 1; b.addEventListener('click', () => setCtl('width' + x, i + 1)); SIDE.fil.appendChild(b); }
+        for (const i of picked) { const b = el('button', 'sb', kTxt(tab[i])); b.type = 'button'; b.dataset.wi = i + 1; b.addEventListener('click', () => widthSet(x, i + 1)); SIDE.fil.appendChild(b); }
         if (!picked.length) SIDE.fil.appendChild(el('p', 'sd-info', 'Largeur fixe dans ce mode.'));
+      }
+      // Yaesu : NARROW et remise à zéro de l'IF SHIFT
+      if (R && R.CONTROL && !R.CONTROL['fil' + x] && !/^(AM|FM)|FM/.test(md)) {
+        if (R.CONTROL['narrow' + x]) { const b = el('button', 'sb', 'NAR'); b.type = 'button'; b.dataset.nar = '1'; b.title = 'NARROW (filtre étroit du TRX)'; b.addEventListener('click', () => setCtl('narrow' + x, S()['narrow' + x] ? 0 : 1)); SIDE.fil.appendChild(b); }
+        if (R.CONTROL['shift' + x]) { const b = el('button', 'sb', 'SHIFT 0'); b.type = 'button'; b.dataset.sh = '1'; b.title = 'IF SHIFT à zéro (bande passante recentrée)'; b.addEventListener('click', () => setCtl('shift' + x, 0)); SIDE.fil.appendChild(b); }
       }
     }
     for (const b of SIDE.fil.querySelectorAll('[data-fil]')) b.classList.toggle('on', Number(b.dataset.fil) === (s['fil' + x] || s.fil));
-    for (const b of SIDE.fil.querySelectorAll('[data-wi]')) b.classList.toggle('on', Number(b.dataset.wi) === s['width' + x]);
+    for (const b of SIDE.fil.querySelectorAll('[data-wi]')) b.classList.toggle('on', Number(b.dataset.wi) === s['width' + x] && !s['narrow' + x]);
+    for (const b of SIDE.fil.querySelectorAll('[data-nar]')) b.classList.toggle('on', !!s['narrow' + x]);
+    for (const b of SIDE.fil.querySelectorAll('[data-sh]')) { const v = s['shift' + x] || 0; b.textContent = 'SHIFT ' + (v > 0 ? '+' : '') + v; b.classList.toggle('on', v !== 0); }
     const pb = pbOf(x);
-    SIDE.filInfo.textContent = pb ? 'Bande passante ' + kTxt(pb.bw) + (pb.adj ? ' · bords à tirer sur le spectre' : '') : '';
+    SIDE.filInfo.textContent = pb ? 'Bande passante ' + kTxt(pb.bw) + (pb.adj ? ' · tirez ses bords sur le spectre ou la cascade (Maj : les deux bords)' : '') : '';
     SIDE.listen.classList.toggle('on', L.listening);
     SIDE.listen.textContent = L.listening ? '🔊 Écoute en cours (couper)' : '🔊 Écouter le TRX';
     $('side').hidden = false;
@@ -1339,7 +1459,7 @@
         if (m.session) { creds = { session: m.session }; store.set('rs.sess', m.session); }
         send({ t: 'sdr_page' }); // accord avec la main du dashboard du même opérateur (main partagée)
         wantAudio();
-        scopeOn = null; scopeSubscribe(); viewSent = '';
+        scopeOn = null; scopeSubscribe(); viewSent[0] = viewSent[1] = '';
         render();
       } else if (m.t === 'login_fail') {
         creds = null;
@@ -1361,7 +1481,7 @@
     };
     ws.onclose = () => {
       me = me && Object.assign({}, me, { cid: null });
-      viewSent = '';
+      viewSent[0] = viewSent[1] = '';
       render();
       if (!creds) return;
       say('Liaison perdue avec le serveur, reconnexion…', 'warn', 0);

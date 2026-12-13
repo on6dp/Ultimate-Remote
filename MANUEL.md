@@ -855,7 +855,8 @@ Le spectre vient de l'une de ces deux **sources** :
 
 - **AUTO** (bouton `SRC`) : la page passe toute seule sur le **RX888** quand le récepteur choisi est sur l'antenne du RX888 (**ANT 2**), et revient au scope du TRX avec une autre antenne. Sur un TRX sans scope (Yaesu), le RX888 reste affiché avec un bandeau « le RX888 écoute l'antenne d'ANT 2 ». `SRC` permet aussi de forcer l'une ou l'autre source.
 - **Drapeau** de chaque récepteur (A = MAIN, B = SUB) : antenne, largeur du filtre, **TX** (rouge : récepteur qui émet ; SPLIT sur l'IC-7300), la **fréquence en grand** (clic : la taper, par exemple 14.074 ou 14074) et le mode. Trait **rouge** : fréquence d'émission ; jaune : l'autre récepteur. Le drapeau **B** n'apparaît que quand le SUB écoute (DUAL RX, DUAL WATCH sur l'IC-7760), qu'il est choisi (sur le TRX ou par `B · SUB`) ou qu'il émet en SPLIT (0.44.59).
-- **Bande passante grisée** sur le spectre et la cascade. Sur les Icom, ses **bords se tirent à la souris** : c'est le TWIN PBT (largeur et décalage). `PBT CLR` la remet entière.
+- **Bande passante grisée** sur le spectre et la cascade. Ses **bords se tirent à la souris**, sur le spectre **ou dans la cascade** (petites poignées grises ; la largeur s'affiche pendant le geste) : un bord bouge, l'autre reste en place ; avec **Maj**, les deux bords s'écartent ou se rapprochent ensemble. Icom : c'est le TWIN PBT ; sur l'IC-7760, tirer plus large que le filtre élargit aussi le filtre (BW). Yaesu (0.44.62) : la largeur (WIDTH, par crans du TRX) et l'IF SHIFT ; NARROW se coupe tout seul. `PBT CLR` (Icom) ou `SHIFT 0` (Yaesu) recentre la bande passante.
+- **Un panorama par VFO** (0.44.62, RX888 et RX888 simulé) : sur les TRX à deux récepteurs (FTDX101, FTX-1, FTDX5000, IC-7760), quand le SUB sert, le panorama du VFO A est en haut et celui du VFO B en bas, chacun avec sa cascade, sa bande et son zoom (par exemple 20 m en haut et 40 m en bas). Clic, molette et `BAND` d'un panorama agissent sur son VFO. Sur les TRX à un seul récepteur (IC-7300, FTDX10, FT-710), un seul panorama. `DISP` → « Un panorama par VFO » : décocher pour revenir à un seul panorama avec A et B. Avec le scope de l'IC-7760, c'est le DUAL du TRX qui fait la même chose.
 
 | Geste | Ce que ça fait |
 |---|---|
@@ -864,12 +865,13 @@ Le spectre vient de l'une de ces deux **sources** :
 | **Molette** (ou flèches ← →) | Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10. |
 | **Glisser** le fond | RX888 : déplace la vue dans la bande (la fréquence ne change pas). Scope du TRX : accord continu. |
 | **Glisser le trait** d'un récepteur | Accord continu. |
+| **Tirer un bord** de la bande passante (spectre ou cascade) | Élargit ou rétrécit le filtre ; **Maj** : les deux bords ensemble. |
 | **Ctrl + molette**, boutons `+` `−` | Zoom (RX888) ou SPAN du scope du TRX. |
 | **Échelle de droite** (RX888, en dBFS) | Glisser vers le haut / le bas ; molette : plage ; double-clic : automatique. |
 | Bande grise entre spectre et cascade | Glisser : leurs hauteurs. |
 
 - Colonne de gauche : `BAND` (bandes ; le TRX reprend la dernière fréquence et le dernier mode de chaque bande, et la vue du RX888 couvre la bande), `ANT` (antenne du récepteur), `DISP` (couleurs de la cascade, noir, contraste, durée, moyenne, pic, spots, bords des bandes, pas d'accord ; commandes du scope du TRX : CENTER / FIX, SPAN, EDGE, SPEED, HOLD, REF, DUAL), `SRC` (source).
-- Panneau de droite (bouton `☰` sur un téléphone) : S-mètre, A · MAIN / B · SUB, modes, filtres (Icom : FIL1 / FIL2 / FIL3, BW − / + sur l'IC-7760, PBT CLR ; Yaesu : largeurs toutes prêtes), écoute et volume.
+- Panneau de droite (bouton `☰` sur un téléphone) : S-mètre, A · MAIN / B · SUB, modes, filtres (Icom : FIL1 / FIL2 / FIL3, BW − / + sur l'IC-7760, PBT CLR ; Yaesu : largeurs toutes prêtes, `NAR` et `SHIFT 0`), écoute et volume.
 - Tout passe par le serveur comme au dashboard : il faut **la main** pour accorder, et les mêmes sécurités s'appliquent.
 - **Deux écrans** (0.44.60) : page SDR sur un écran, dashboard sur l'autre. Prenez la main **au dashboard** : la page SDR affiche `Main partagée` et accorde le TRX avec cette main, **sans la prendre**. Le dashboard suit la fréquence et le mode et reste **prêt à émettre** (PTT, FT8…). L'émission, le TUNE et la puissance restent au dashboard. Clic sur `Main partagée` : prendre la main sur la page SDR (le dashboard ne peut alors plus émettre).
 
