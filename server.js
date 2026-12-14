@@ -237,7 +237,7 @@ function siteBase(req) {
   return 'https://' + (/^[a-z0-9.-]+(:\d+)?$/i.test(h) ? h.toLowerCase() : 'remote.op0p.be');
 }
 function robotsTxt(req) {
-  return ['User-agent: *', 'Allow: /$', 'Allow: /ultimate-remote', 'Allow: /img/', 'Allow: /fonts/', 'Disallow: /', '',
+  return ['User-agent: *', 'Allow: /$', 'Allow: /ultimate-remote', 'Allow: /sitemap.xml', 'Allow: /img/', 'Allow: /fonts/', 'Disallow: /', '',
     'Sitemap: ' + siteBase(req) + '/sitemap.xml', ''].join('\n');
 }
 function sitemapXml(req) {

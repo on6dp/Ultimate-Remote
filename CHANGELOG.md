@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.71** — robots.txt autorise /sitemap.xml (Search Console : « Impossible de récupérer le sitemap »).
 - **0.44.70** — README intitulé « Ultimate Remote » suivi de la version ; manuels et guide Windows intitulés « Ultimate Remote ».
 - **0.44.69** — Page de présentation publique /ultimate-remote (FR, EN, NL, DE) pour Google : balises canonical, hreflang, Open Graph et données structurées ; robots.txt et sitemap.xml ; autres pages en noindex ; lien « Qu'est-ce qu'Ultimate Remote ? » sous la connexion.
 - **0.44.68** — Installateur Windows reconstruit (RemoteStation-Setup-0.44.68.exe), le premier depuis la 0.42.42 : SSTV numérique (drmd / drmgen / drmrs), FreeDV (fdvd), FreeDATA (fdatad) et toutes les nouveautés depuis sous Windows ; « Appairer un PC… » pointe vers lui.
