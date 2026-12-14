@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.68** — Installateur Windows reconstruit (RemoteStation-Setup-0.44.68.exe), le premier depuis la 0.42.42 : SSTV numérique (drmd / drmgen / drmrs), FreeDV (fdvd), FreeDATA (fdatad) et toutes les nouveautés depuis sous Windows ; « Appairer un PC… » pointe vers lui.
 - **0.44.67** — Guide des administrateurs traduit en anglais (ADMIN-GUIDE.md), néerlandais (BEHEERDERSGIDS.md) et allemand (ADMINISTRATOR-HANDBUCH.md), notes de version comprises ; liens entre les quatre guides, dans README, LISEZMOI et l'aide.
 - **0.44.66** — Aide imprimée ou en PDF : boutons et touches lisibles (ils étaient noirs sur noir), titres en jaune foncé
 - **0.44.65** — Page SDR : en-tête « Ultimate Remote SDR » avec la version, à la place de l'indicatif de la station

@@ -1078,7 +1078,7 @@ const { Sync, SERVICES: LOG_SERVICES, udpPacket, sendUdp } = require('./lib/logs
 const brandName = () => String(cfg.brandName || DEFAULTS.brandName).replace(/[<>]/g, '').trim().slice(0, 40) || 'Ultimate Remote';
 const VERSION = (() => { try { return require('./package.json').version; } catch (e) { return '0'; } })();
 // Dernier installateur Windows publié (releases/<v>/RemoteStation-Setup-<v>.exe) : à changer quand il est reconstruit
-const WIN_INSTALLER = '0.42.42';
+const WIN_INSTALLER = '0.44.68';
 // Facteurs de propagation (hamqsl.com, N0NBH) : relus toutes les 30 min, envoyés aux pages qui les affichent (page SSB)
 // Temps réel (NOAA SWPC, ionosonde de Dourbes) toutes les 5 min ; historique par jour dans logs/prop-history.json
 const PROP_WATCH = new Set(); // pages /prop ouvertes (connexion à part, session d'un membre)

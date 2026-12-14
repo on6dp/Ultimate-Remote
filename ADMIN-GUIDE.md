@@ -5,7 +5,7 @@
 This guide is for the people who run Ultimate Remote: the server (VPS), the club PC and the members' accounts.
 Members have the **user manual** ([USER-MANUAL.md](USER-MANUAL.md), also in the dashboard, **HELP** button).
 
-**Version described: 0.44.67.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
+**Version described: 0.44.68.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
 
 ---
 
@@ -557,6 +557,7 @@ How it works: WebSocket links on `/ws` (HTTPS 443, nginx unchanged), always from
 - **Synchro tab → Smoothness** (0.42.54): blocking of the server loop (> 0.4 s, checked every 250 ms; > 2 s also in the service journal: "Serveur bloqué x s") and gap between two station audio frames (> 0.4 s), maximum over the last 2 minutes; plus duration of the `worked` computation and logbook size. Decoder (`lib/digi-worker.js`): a burst of late frames (server or link blocked then catching up) no longer moves the audio clock; a delay is taken into account only if it lasts 2 s (real gap), immediate realignment if the audio is early. "⟳ Set the time" also sends `reset` to the decoder (clock, 150 ms delay, DT history).
 - **MONI badge** (0.42.75): TRX with a toggle `moni` command (IC-7300, IC-7760) — MONI badge (orange = on) in the dashboard's VFO A row, repeated in the TRX DIGI / RTTY / CW pages; click = ON / OFF.
 - **TQSL 8: duplicates and logbook written earlier** (0.42.97): TQSL also writes "MY_GRIDSQUARE: …" when the location is right; `tqslResult(…, locatorEnvoyé)` only reports a location mismatch if that locator differs from the one sent, otherwise 8 = duplicates (already on LoTW), marked as sent. `run()` writes the logbook (`flush`) right after the upload, before reading the confirmations: a restart during a long read no longer loses the "sent" marks.
+- **Windows installer 0.44.68** (0.44.68): `RemoteStation-Setup-0.44.68.exe` rebuilt (`windows/build.sh`, NSIS 3.09), the first since 0.42.42: it brings `drmd.exe`, `drmgen.exe`, `drmrs.exe` (digital SSTV), `fdvd.exe` (FreeDV), `fdatad.exe` (FreeDATA) and everything that changed since to Windows. `WIN_INSTALLER` (`server.js`) = 0.44.68: "Pair a PC…" gives this new link. Server under Windows: run this new installer (data kept).
 - **Administrator guide translated** (0.44.67): `ADMIN-GUIDE.md` (English), `BEHEERDERSGIDS.md` (Dutch), `ADMINISTRATOR-HANDBUCH.md` (German), release notes included; the French guide stays the reference. Links between the four at the top of each guide, in `README.md` and `LISEZMOI.md`; English help (`help.html`): points to `ADMIN-GUIDE.md`. With each release, the note goes into all four guides.
 - **Printed help** (0.44.66): `css/manual.css`, `@media print` — keys and buttons (`.k`, `kbd`) on a light background (they were black on black when printed or in PDF) and `h4` headings in dark yellow.
 - **SDR page: header** (0.44.65): "Ultimate Remote SDR" and the server version (`/api/info`, then `hello.version`) instead of "SDR" and the station callsign; hidden on a phone.
