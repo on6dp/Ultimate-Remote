@@ -1,1 +1,2 @@
+82e6cd3c45909692341607c9ce5ef476c935a7abfe4c3bcf4c210a66c2dda194  RemoteStation-Setup-0.44.68.exe
 36cd9c8379299a9411df577206ea5dd634dbec0f70ec837452f3b673d45cb130  remote-station-0.44.68.tar.gz
