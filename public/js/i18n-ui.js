@@ -298,6 +298,7 @@ window.RS_I18N_UI = [
 ["NARROW (filtre étroit du TRX)", "NARROW (the rig’s narrow filter)", "NARROW (smal filter van de TRX)", "NARROW (schmales Filter des TRX)", "NARROW (filtro estrecho del TRX)", "NARROW (filtro stretto del TRX)"],
 ["IF SHIFT à zéro (bande passante recentrée)", "IF SHIFT to zero (passband centred again)", "IF SHIFT op nul (doorlaatband weer gecentreerd)", "IF SHIFT auf null (Durchlassbereich wieder mittig)", "IF SHIFT a cero (banda de paso centrada)", "IF SHIFT a zero (banda passante ricentrata)"],
 ["Tirer : élargir / rétrécir le filtre (Maj : les deux bords)", "Drag: widen / narrow the filter (Shift: both edges)", "Slepen: filter breder / smaller maken (Shift: beide randen)", "Ziehen: Filter breiter / schmaler (Umschalt: beide Ränder)", "Arrastrar: ensanchar / estrechar el filtro (Mayús: ambos bordes)", "Trascinare: allargare / restringere il filtro (Maiusc: entrambi i bordi)"],
+["Qu’est-ce qu’Ultimate Remote ?", "What is Ultimate Remote?", "Wat is Ultimate Remote?", "Was ist Ultimate Remote?", "¿Qué es Ultimate Remote?", "Che cos’è Ultimate Remote?"],
 ["Date UTC", "UTC date", "UTC-datum", "UTC-Datum", "Fecha UTC", "Data UTC"],
 ["Heure UTC", "UTC time", "UTC-tijd", "UTC-Zeit", "Hora UTC", "Ora UTC"],
 ["Maintenant", "Now", "Nu", "Jetzt", "Ahora", "Adesso"],

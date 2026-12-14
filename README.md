@@ -3,6 +3,7 @@
 Pilotage à distance des transceivers du club depuis un navigateur.
 
 - **Site des membres** : https://remote.op0p.be
+- **Présentation publique** (FR · EN · NL · DE) : https://remote.op0p.be/ultimate-remote
 - **Page Station (PC du club)** : https://remote.op0p.be/station
 - **Serveur** : VPS VEX `57.131.159.97`, dossier `/opt/remote-station`, service `remote-station` (port local 9000, derrière nginx)
 - **TRX pris en charge** : Yaesu FTX-1, Yaesu FTDX10, Yaesu FTDX101D / MP, Icom IC-7300 (un seul branché à la fois)
@@ -11,7 +12,7 @@ Pilotage à distance des transceivers du club depuis un navigateur.
  TRX ──USB──► PC du club (Chrome, page /station) ──internet──► VPS remote.op0p.be ◄── membres (navigateur)
 ```
 
-**Version actuelle : 0.44.68** — historique dans [CHANGELOG.md](CHANGELOG.md).
+**Version actuelle : 0.44.69** — historique dans [CHANGELOG.md](CHANGELOG.md).
 
 **Télécharger une version prête à installer** : dossier [releases/](releases/README.md) du dépôt. Chaque version y a son archive serveur
 `remote-station-X.Y.Z.tar.gz`, son installateur Windows `RemoteStation-Setup-X.Y.Z.exe` et le fichier `SHA256SUMS.txt` des empreintes.

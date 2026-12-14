@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Remote — Ihre Amateurfunkstation, ferngesteuert im Browser</title>
+<meta name="description" content="Bedienen Sie Ihren Yaesu- oder Icom-Transceiver aus dem Webbrowser: Telefonie, CW, FT8 · FT4, RTTY, SSTV, FreeDV, SDR-Seite, Logbuch mit LoTW, eQSL, Club Log und QRZ. Unter Windows oder Linux.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://remote.op0p.be/ultimate-remote/de">
+<link rel="alternate" hreflang="fr" href="https://remote.op0p.be/ultimate-remote"><link rel="alternate" hreflang="en" href="https://remote.op0p.be/ultimate-remote/en"><link rel="alternate" hreflang="nl" href="https://remote.op0p.be/ultimate-remote/nl"><link rel="alternate" hreflang="de" href="https://remote.op0p.be/ultimate-remote/de"><link rel="alternate" hreflang="x-default" href="https://remote.op0p.be/ultimate-remote/en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ultimate Remote">
+<meta property="og:title" content="Ultimate Remote — Ihre Amateurfunkstation, ferngesteuert im Browser">
+<meta property="og:description" content="Bedienen Sie Ihren Yaesu- oder Icom-Transceiver aus dem Webbrowser: Telefonie, CW, FT8 · FT4, RTTY, SSTV, FreeDV, SDR-Seite, Logbuch mit LoTW, eQSL, Club Log und QRZ. Unter Windows oder Linux.">
+<meta property="og:url" content="https://remote.op0p.be/ultimate-remote/de">
+<meta property="og:image" content="https://remote.op0p.be/img/pres/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1018">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="preload" as="image" href="/img/pres/face.jpg" imagesrcset="/img/pres/face-800.jpg 800w, /img/pres/face.jpg 1556w" imagesizes="(max-width: 1180px) 100vw, 1148px">
+<style>:root{--bg:#0b1018;--bg2:#0f1724;--card:#131d2c;--line:#24344c;--text:#e6edf6;--dim:#a8b6c8;--acc:#f5c542;--cyan:#6fd6ff;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:600}
+a{color:var(--cyan)}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,16,24,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;font-size:18px;letter-spacing:.3px}
+.brand img{width:34px;height:34px}
+nav.menu{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.menu a{color:var(--dim);text-decoration:none;font-weight:700;font-size:14px;padding:6px 10px;border-radius:10px}
+nav.menu a:hover{color:var(--text);background:var(--card)}
+.langs{display:flex;gap:4px}
+.langs a{font-weight:800;font-size:13px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.langs a[aria-current]{color:#111;background:var(--acc);border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;border-radius:12px;padding:11px 18px;border:2px solid var(--acc);color:#111;background:var(--acc)}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.small{padding:6px 12px;font-size:14px;border-radius:10px}
+.hero{padding:42px 0 18px;background:radial-gradient(1200px 420px at 50% -80px,#1b3a66 0,transparent 70%)}
+.eyebrow{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);border:1px solid #2b4f73;border-radius:999px;padding:4px 12px}
+h1{font-size:clamp(28px,4.6vw,48px);line-height:1.12;margin:14px 0 12px;font-weight:900}
+h2{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0 0 10px;font-weight:900}
+h3{font-size:18px;margin:2px 0 6px;font-weight:800}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--dim);max-width:860px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
+.facts{color:var(--dim);font-size:14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px}
+figure{margin:22px 0 0}
+figure img{border-radius:var(--r);border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px;font-weight:700}
+section{padding:46px 0;border-top:1px solid #172233}
+section.alt{background:var(--bg2)}
+.intro{color:var(--dim);max-width:860px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card .tag{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);font-weight:800}
+.card p{margin:0;color:var(--dim);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:22px}
+.flow .node{flex:1 1 180px;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.flow .node b{display:block;font-size:17px}
+.flow .node span{color:var(--dim);font-size:14px}
+.flow .node.srv{border-color:var(--acc)}
+.flow .link{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8px;color:var(--cyan);font-weight:800;font-size:13px}
+.flow .link i{font-style:normal;font-size:22px;line-height:1}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.num b{display:block;font:900 30px/1.1 "Roboto Mono",ui-monospace,Consolas,monospace;color:var(--acc)}
+.num span{color:var(--dim);font-size:14px}
+.docs{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:800;font-size:17px}
+details p{margin:8px 0 2px;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media (max-width:820px){.two{grid-template-columns:1fr}nav.menu{display:none}.flow{flex-direction:column}.flow .link{padding:6px 0}.flow .link i{transform:rotate(90deg)}}
+@media (max-width:480px){header.top .wrap{gap:8px}.brand span{display:none}.btn{padding:10px 14px}}
+@font-face{font-family:"Roboto Mono";src:url(/fonts/roboto-mono-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Ultimate Remote", "applicationCategory": "CommunicationApplication", "operatingSystem": "Linux, Windows 10, Windows 11", "softwareVersion": "__UR_VERSION__", "description": "Bedienen Sie Ihren Yaesu- oder Icom-Transceiver aus dem Webbrowser: Telefonie, CW, FT8 · FT4, RTTY, SSTV, FreeDV, SDR-Seite, Logbuch mit LoTW, eQSL, Club Log und QRZ. Unter Windows oder Linux.", "url": "https://remote.op0p.be/ultimate-remote/de", "inLanguage": "de", "downloadUrl": "https://github.com/on6dp/Ultimate-Remote/tree/main/releases", "image": "https://remote.op0p.be/img/pres/og.jpg", "screenshot": "https://remote.op0p.be/img/pres/dash.jpg", "author": {"@type": "Person", "name": "ON6DP"}, "sameAs": ["https://github.com/on6dp/Ultimate-Remote"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Muss der Operator Software installieren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Google Chrome oder Microsoft Edge genügt, mit Headset und Mikrofon für Telefonie."}}, {"@type": "Question", "name": "Welche Transceiver werden unterstützt?", "acceptedAnswer": {"@type": "Answer", "text": "Yaesu FTX-1, FTDX10, FT-710, FTDX101D / MP, FTDX5000, Icom IC-7300, IC-7760, mit ihrer Frontplatte auf dem Bildschirm. Andere Geräte funktionieren über DX Commander."}}, {"@type": "Question", "name": "Brauche ich einen Server im Internet?", "acceptedAnswer": {"@type": "Answer", "text": "Für Zugang von überall wird ein kleiner Linux-VPS mit Domainnamen und HTTPS empfohlen. Für eine Einzelstation legt der Windows-Installer den Server auf den PC des Transceivers."}}, {"@type": "Question", "name": "Können mehrere Operatoren gleichzeitig verbunden sein?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Eine Person hat die Bedienung und sendet; die anderen hören, sehen zu und können dem Operator folgen. Die Bedienung wird in der Seite angefragt und übergeben."}}, {"@type": "Question", "name": "Welche Digitalbetriebsarten gibt es?", "acceptedAnswer": {"@type": "Answer", "text": "FT8, FT4, FT2, RTTY, WSPR, JT65, JTTY, MSK144, analoges und digitales (DRM) SSTV, FreeDV und FreeDATA, decodiert auf dem Server der Station."}}, {"@type": "Question", "name": "Wo kann ich es herunterladen?", "acceptedAnswer": {"@type": "Answer", "text": "Auf GitHub, Repository on6dp/Ultimate-Remote, Ordner releases: ein Linux-Archiv und ein Windows-Installer für jede Version."}}]}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/ultimate-remote/de"><img src="/img/rs-logo.svg" alt="" width="34" height="34"><span>Ultimate Remote</span></a>
+<nav class="menu" aria-label="Menu"><a href="#trafic">Funktionen</a><a href="#numerique">Digital</a><a href="#installer">Installieren</a><a href="#faq">Fragen</a></nav>
+<div class="langs" role="navigation" aria-label="Sprache"><a href="/ultimate-remote" hreflang="fr" lang="fr">FR</a><a href="/ultimate-remote/en" hreflang="en" lang="en">EN</a><a href="/ultimate-remote/nl" hreflang="nl" lang="nl">NL</a><a href="/ultimate-remote/de" hreflang="de" lang="de" aria-current="page">DE</a></div>
+<a class="btn small" href="/">Anmeldung für Mitglieder</a>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+<span class="eyebrow">Remote-Software für Funkamateure</span>
+<h1>Ihre Station, bedient aus Ihrem Webbrowser — wo immer Sie sind.</h1>
+<p class="lead">Ultimate Remote bringt Ihren Transceiver in eine Webseite: Bedienung übernehmen, abstimmen, hören und senden, als wären Sie im Shack. Die Digitalbetriebsarten werden auf dem Server der Station decodiert, und jedes QSO landet automatisch im Logbuch und danach bei LoTW, eQSL, Club Log und QRZ.com.</p>
+<div class="ctas"><a class="btn" href="https://github.com/on6dp/Ultimate-Remote/tree/main/releases" rel="noopener">⬇ Download</a><a class="btn ghost" href="https://github.com/on6dp/Ultimate-Remote" rel="noopener">Auf GitHub ansehen</a></div>
+<p class="facts">Version __UR_VERSION__ · Windows oder Linux · 6 Sprachen</p>
+<ul class="chips"><li>Telefonie</li><li>CW</li><li>FT8 · FT4 · FT2</li><li>RTTY</li><li>WSPR</li><li>JT65</li><li>JTTY</li><li>MSK144</li><li>SSTV · DRM</li><li>FreeDV</li><li>FreeDATA</li><li>QO-100</li></ul>
+<figure><img src="/img/pres/face.jpg" srcset="/img/pres/face-800.jpg 800w, /img/pres/face.jpg 1556w" sizes="(max-width: 1180px) 100vw, 1148px" width="1556" height="482" alt="Die Frontplatte des Transceivers, live in Ihrem Browser (hier der Yaesu FTDX101MP)."><figcaption>Die Frontplatte des Transceivers, live in Ihrem Browser (hier der Yaesu FTDX101MP).</figcaption></figure>
+</div></div>
+
+<section id="trafic"><div class="wrap">
+<h2>Ihr ganzer Funkbetrieb, aus der Ferne</h2><p class="intro">Übernehmen Sie die Bedienung, stimmen Sie ab, hören Sie, senden Sie: Ihr Transceiver reagiert, als wären Sie im Shack. Ein Operator zur Zeit; alle anderen hören mit.</p>
+<figure><img src="/img/pres/dash.jpg" srcset="/img/pres/dash-800.jpg 800w, /img/pres/dash.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="833" alt="Das Dashboard: zwei VFOs, S-Meter, Filter, DSP, Bänder, PTT, Stationslogbuch." loading="lazy" decoding="async"><figcaption>Das Dashboard: zwei VFOs, S-Meter, Filter, DSP, Bänder, PTT, Stationslogbuch.</figcaption></figure>
+<div class="grid"><div class="card"><div class="tag">Frontplatte</div><h3>Jedes Gerät auf dem Bildschirm</h3><p>Yaesu FTX-1, FTDX10, FT-710, FTDX101D / MP, FTDX5000, Icom IC-7300, IC-7760 im Browser. Andere Geräte über DX Commander.</p></div><div class="card"><div class="tag">TRX SSB</div><h3>Telefonie mit Ihrem eigenen Mikrofon</h3><p>Mikrofon und Headset Ihres PCs, Equalizer, 24 Sprachspeicher und synthetische Stimmen, Conteste mit laufender Nummer.</p></div><div class="card"><div class="tag">TRX CW</div><h3>Ihre eigene Taste</h3><p>Iambic-A / B-Paddles oder Handtaste, über USB, MIDI oder Tastatur; Makros F1–F12; CW-Decoder.</p></div><div class="card"><div class="tag">DX-Cluster</div><h3>Bandkarten und DX-Karte</h3><p>Spots neben jeder Betriebsart und auf einer Weltkarte, POTA, SOTA und WWFF inklusive; ein Klick stimmt das Gerät ab.</p></div><div class="card"><div class="tag">Satellit</div><h3>QO-100</h3><p>Über die 2-m- und 70-cm-Konverter: das Feld QO-100 wird automatisch angekreuzt und das QSO als Satellit auf 2,4 GHz geloggt.</p></div><div class="card"><div class="tag">Ausbildung</div><h3>Dem Operator folgen</h3><p>Ihre Seiten zeigen dieselbe Betriebsart und dieselben Einstellungen wie der bedienende Operator: ideal zum Lernen aus der Ferne.</p></div></div>
+<figure><img src="/img/pres/ssb.jpg" srcset="/img/pres/ssb-800.jpg 800w, /img/pres/ssb.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="833" alt="Die Telefonieseite: zwei VFOs, PTT, Mikrofon, Sprachspeicher, QSO-Formular und SSB-Log." loading="lazy" decoding="async"><figcaption>Die Telefonieseite: zwei VFOs, PTT, Mikrofon, Sprachspeicher, QSO-Formular und SSB-Log.</figcaption></figure>
+</div></section>
+
+<section id="numerique" class="alt"><div class="wrap">
+<h2>Digitalbetriebsarten, eingebaut</h2><p class="intro">Nichts zu installieren: die Decoder laufen auf dem Server der Station, und jedes QSO landet direkt im Logbuch.</p>
+<figure><img src="/img/pres/ft8w.jpg" srcset="/img/pres/ft8w-800.jpg 800w, /img/pres/ft8w.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="833" alt="Die FT8-Seite: Wasserfall, Bandaktivität, RX-Frequenz und DXCC-Länder pro Band." loading="lazy" decoding="async"><figcaption>Die FT8-Seite: Wasserfall, Bandaktivität, RX-Frequenz und DXCC-Länder pro Band.</figcaption></figure>
+<div class="grid"><div class="card"><div class="tag">FT8 · FT4 · FT2</div><h3>Tiefe Decodierung</h3><p>Vier Decodierdurchgänge, zwei QSOs gleichzeitig, Hound-Modus (Fox und SuperFox), Hinweise „neues Land“.</p></div><div class="card"><div class="tag">RTTY · WSPR · JT65 · JTTY · MSK144</div><h3>Die Klassiker</h3><p>Zwei RTTY-Decoder und Conteste; WSPR-Bake mit „Wer hat mich gehört?“; JT65, JTTY und MSK144-Meteorscatter.</p></div><div class="card"><div class="tag">SSTV · DRM</div><h3>Bilder</h3><p>Martin, Scottie, Robot, PD und digitales DRM-SSTV, kompatibel mit EasyPal und QSSTV, Empfang und Senden.</p></div><div class="card"><div class="tag">FreeDV · FreeDATA</div><h3>Digitale Sprache und Daten</h3><p>FreeDV RADE, 700D, 700E und 1600 gleichzeitig gehört; FreeDATA-Nachrichten per OFDM auf KW.</p></div></div>
+</div></section>
+
+<section id="sdr"><div class="wrap">
+<h2>SDR-Seite, wie SmartSDR</h2><p class="intro">Spektrum und Wasserfall von 0 bis 60 MHz mit dem RX888 MkII oder dem Scope von IC-7300 und IC-7760: ein Klick auf ein Signal, und der TRX stimmt darauf ab.</p>
+<figure><img src="/img/pres/sdr.jpg" srcset="/img/pres/sdr-800.jpg 800w, /img/pres/sdr.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="747" alt="Die SDR-Seite: VFO A auf 20 m oben, VFO B auf 40 m unten, Cluster-Spots im Spektrum." loading="lazy" decoding="async"><figcaption>Die SDR-Seite: VFO A auf 20 m oben, VFO B auf 40 m unten, Cluster-Spots im Spektrum.</figcaption></figure>
+<div class="grid"><div class="card"><div class="tag">SDR</div><h3>Ein Panorama pro VFO</h3><p>Bei TRX mit zwei Empfängern: VFO A oben, VFO B unten, jeder mit eigenem Band, Zoom und Wasserfall.</p></div><div class="card"><div class="tag">SDR</div><h3>Filter mit der Maus</h3><p>Die Ränder des Durchlassbereichs im Spektrum oder Wasserfall ziehen: Breite und IF SHIFT bei Yaesu, TWIN PBT bei Icom.</p></div><div class="card"><div class="tag">Ausbreitung</div><h3>Offene Bänder, live</h3><p>SFI, Kp, MUF, offene Bänder ab Ihrem Locator, KW-Pfadprognose Stunde für Stunde, UKW, Mond und Meteorströme.</p></div></div>
+<figure><img src="/img/pres/prop.jpg" srcset="/img/pres/prop-800.jpg 800w, /img/pres/prop.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="1024" alt="Die Ausbreitungsseite: Sonnenindizes, offene Bänder ab Ihrem Locator, Karte und Ionosonden." loading="lazy" decoding="async"><figcaption>Die Ausbreitungsseite: Sonnenindizes, offene Bänder ab Ihrem Locator, Karte und Ionosonden.</figcaption></figure>
+</div></section>
+
+<section id="carnet" class="alt"><div class="wrap">
+<h2>Ihre QSOs überall, automatisch</h2><p class="intro">Jedes QSO geht zu LoTW, eQSL, Club Log und QRZ.com, unter dem Rufzeichen, mit dem es gefahren wurde.</p>
+<figure><img src="/img/pres/log.jpg" srcset="/img/pres/log-800.jpg 800w, /img/pres/log.jpg 1600w" sizes="(max-width: 1180px) 100vw, 1148px" width="1600" height="667" alt="Das Logbuch: ★ bestätigt, ✓ gesendet, für jeden Dienst und jedes QSO." loading="lazy" decoding="async"><figcaption>Das Logbuch: ★ bestätigt, ✓ gesendet, für jeden Dienst und jedes QSO.</figcaption></figure>
+<div class="grid"><div class="card"><div class="tag">LoTW</div><h3>Signiert von TQSL</h3><p>Auf dem Stations-PC oder auf Ihrem mit dem LoTW-Agent; Bestätigungen stündlich gelesen.</p></div><div class="card"><div class="tag">eQSL · Club Log</div><h3>Automatisch gesendet</h3><p>Nach jedem QSO; Bestätigungen abgerufen und im Logbuch angezeigt.</p></div><div class="card"><div class="tag">QRZ.com</div><h3>Logbuch und Abfrage</h3><p>QRZ-Logbuch pro Rufzeichen; Name, QTH und Locator der Gegenstation mit einem Klick.</p></div><div class="card"><div class="tag">Ihr Logbuch</div><h3>Swisslog und andere</h3><p>Ihre QSOs gelangen per UDP in Ihr Logprogramm; Import und Export in ADIF und Cabrillo.</p></div><div class="card"><div class="tag">Diplome</div><h3>21 Diplome verfolgt</h3><p>DXCC, DXCC Challenge, WAZ, WAS, IOTA, WWFF, POTA, SOTA… pro Band und Betriebsart, für jedes Rufzeichen.</p></div></div>
+</div></section>
+
+<section id="fonctionnement"><div class="wrap">
+<h2>So funktioniert es</h2><p class="intro">Der Stations-PC verbindet den Transceiver (CAT und USB-Soundkarte) über eine einfache Webseite in Chrome oder Edge mit dem Server. Der Server decodiert die Digitalbetriebsarten, führt das Logbuch und wendet die Sendesicherungen an; die Operatoren installieren nichts.</p>
+<div class="flow"><div class="node"><b>Transceiver</b><span>Yaesu oder Icom</span></div><div class="link" aria-hidden="true"><i>⇄</i>USB</div><div class="node"><b>Stations-PC</b><span>Chrome oder Edge, Station-Seite</span></div><div class="link" aria-hidden="true"><i>⇄</i>Internet</div><div class="node srv"><b>Ultimate-Remote-Server</b><span>Linux-VPS oder Windows-PC</span></div><div class="link" aria-hidden="true"><i>⇄</i>HTTPS</div><div class="node"><b>Operatoren</b><span>Browser, Headset und Mikrofon</span></div></div>
+</div></section>
+
+<section id="chiffres" class="alt"><div class="wrap">
+<h2>In Zahlen</h2><p class="intro">Gemessen an einer täglich genutzten Klubstation (Reiter Synchro und Logbuch).</p>
+<div class="nums"><div class="num"><b>0,1 s</b><span>Decodierung einer FT8-Periode (1. Durchgang)</span></div><div class="num"><b>0,0 s</b><span>medianer DT der decodierten Stationen</span></div><div class="num"><b>±10 ms</b><span>Serveruhr, per NTP synchronisiert</span></div><div class="num"><b>150 ms</b><span>Station → Server, gemessen und ausgeglichen</span></div><div class="num"><b>4</b><span>FT8-Durchgänge pro Periode</span></div><div class="num"><b>200.000</b><span>QSOs im Stationslogbuch</span></div><div class="num"><b>20</b><span>vernetzte Stationen, ein Log, gemeinsame Nummern</span></div><div class="num"><b>6</b><span>Sprachen: FR, EN, NL, DE, ES, IT</span></div></div>
+</div></section>
+
+<section id="securite"><div class="wrap">
+<h2>Zugang und Sicherheit</h2>
+<div class="grid"><div class="card"><div class="tag">Zugang</div><h3>Persönliche Anmeldung</h3><p>Jeder Operator meldet sich mit eigenem Rufzeichen und Passwort an, vergeben vom Stationsinhaber.</p></div><div class="card"><div class="tag">Lizenz</div><h3>Leistung und Bänder nach Lizenz</h3><p>Grenzen pro Lizenzklasse, vorbereitet für belgische Lizenzen und anpassbar; Hörer: nur Empfang.</p></div><div class="card"><div class="tag">Senden</div><h3>Ein Operator zur Zeit</h3><p>Die anderen hören mit und folgen dem Operator; Senden nur in zugelassenen Bändern, mit Höchstdauer und Abschaltung bei Verbindungsabbruch.</p></div></div>
+</div></section>
+
+<section id="installer" class="alt"><div class="wrap">
+<h2>Installieren Sie es an Ihrer Station</h2><p class="intro">Ultimate Remote läuft unter Linux oder Windows; danach geben Sie OMs Ihrer Wahl Zugang.</p>
+<div class="grid"><div class="card"><div class="tag">Linux</div><h3>Linux-Server (empfohlen)</h3><p>Debian 12 / 13 oder Ubuntu 22.04 / 24.04, 64 Bit, auf einem VPS oder PC. Ein Befehl (install.sh) richtet alles ein, HTTPS inklusive, mit täglicher Sicherung.</p></div><div class="card"><div class="tag">Windows</div><h3>Windows-10- / 11-PC</h3><p>Der Installer RemoteStation-Setup legt den Server auf den PC des Transceivers, für eine Station ohne VPS.</p></div><div class="card"><div class="tag">Operatoren</div><h3>Was Sie brauchen</h3><p>Ein PC mit Google Chrome oder Microsoft Edge, ein Headset und ein Mikrofon. Nichts zu installieren.</p></div></div>
+<div class="ctas"><a class="btn" href="https://github.com/on6dp/Ultimate-Remote/tree/main/releases" rel="noopener">⬇ Download</a><a class="btn ghost" href="https://github.com/on6dp/Ultimate-Remote" rel="noopener">Auf GitHub ansehen</a></div>
+<h3>Dokumentation</h3>
+<div class="docs"><a class="btn ghost small" href="https://github.com/on6dp/Ultimate-Remote/blob/main/ADMINISTRATOR-HANDBUCH.md" rel="noopener">Handbuch für Administratoren</a><a class="btn ghost small" href="https://github.com/on6dp/Ultimate-Remote/blob/main/USER-MANUAL.md" rel="noopener">Benutzerhandbuch (Englisch)</a><a class="btn ghost small" href="https://github.com/on6dp/Ultimate-Remote/tree/main/releases" rel="noopener">Alle Versionen</a></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>Häufige Fragen</h2>
+<details><summary>Muss der Operator Software installieren?</summary><p>Nein. Google Chrome oder Microsoft Edge genügt, mit Headset und Mikrofon für Telefonie.</p></details><details><summary>Welche Transceiver werden unterstützt?</summary><p>Yaesu FTX-1, FTDX10, FT-710, FTDX101D / MP, FTDX5000, Icom IC-7300, IC-7760, mit ihrer Frontplatte auf dem Bildschirm. Andere Geräte funktionieren über DX Commander.</p></details><details><summary>Brauche ich einen Server im Internet?</summary><p>Für Zugang von überall wird ein kleiner Linux-VPS mit Domainnamen und HTTPS empfohlen. Für eine Einzelstation legt der Windows-Installer den Server auf den PC des Transceivers.</p></details><details><summary>Können mehrere Operatoren gleichzeitig verbunden sein?</summary><p>Ja. Eine Person hat die Bedienung und sendet; die anderen hören, sehen zu und können dem Operator folgen. Die Bedienung wird in der Seite angefragt und übergeben.</p></details><details><summary>Welche Digitalbetriebsarten gibt es?</summary><p>FT8, FT4, FT2, RTTY, WSPR, JT65, JTTY, MSK144, analoges und digitales (DRM) SSTV, FreeDV und FreeDATA, decodiert auf dem Server der Station.</p></details><details><summary>Wo kann ich es herunterladen?</summary><p>Auf GitHub, Repository on6dp/Ultimate-Remote, Ordner releases: ein Linux-Archiv und ein Windows-Installer für jede Version.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap">
+<span><b>Ultimate Remote · entwickelt von ON6DP</b> · <a href="https://github.com/on6dp/Ultimate-Remote" rel="noopener">github.com/on6dp/Ultimate-Remote</a></span>
+<span class="langs"><a href="/ultimate-remote" hreflang="fr" lang="fr">FR</a><a href="/ultimate-remote/en" hreflang="en" lang="en">EN</a><a href="/ultimate-remote/nl" hreflang="nl" lang="nl">NL</a><a href="/ultimate-remote/de" hreflang="de" lang="de" aria-current="page">DE</a></span>
+</div></footer>
+</body>
+</html>

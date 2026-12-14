@@ -211,7 +211,10 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
-  '.zip': 'application/zip'
+  '.zip': 'application/zip',
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 function qsyOrigins() {
   return (Array.isArray(cfg.qsyOrigins) ? cfg.qsyOrigins : DEFAULTS.qsyOrigins).map(String).filter((o) => /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o));
@@ -225,7 +228,29 @@ function helpBuilt(l) {
   helpBuiltAt[l] = { t: Date.now(), ok };
   return ok;
 }
-const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/help-nl': '/help-nl.html', '/help-de': '/help-de.html', '/help-es': '/help-es.html', '/help-it': '/help-it.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html', '/sdr': '/sdr.html' };
+// Page de présentation publique (tools/presentation/build.py) : la seule partie du site proposée aux moteurs de recherche.
+// Toutes les autres pages HTML (dashboard, connexion, aides) portent X-Robots-Tag: noindex.
+const PRES_PATHS = { fr: '/ultimate-remote', en: '/ultimate-remote/en', nl: '/ultimate-remote/nl', de: '/ultimate-remote/de' };
+const PRES_KEY = /^presentation(-(en|nl|de))?\.html$/;
+function siteBase(req) {
+  const h = String(req.headers.host || '');
+  return 'https://' + (/^[a-z0-9.-]+(:\d+)?$/i.test(h) ? h.toLowerCase() : 'remote.op0p.be');
+}
+function robotsTxt(req) {
+  return ['User-agent: *', 'Allow: /$', 'Allow: /ultimate-remote', 'Allow: /img/', 'Allow: /fonts/', 'Disallow: /', '',
+    'Sitemap: ' + siteBase(req) + '/sitemap.xml', ''].join('\n');
+}
+function sitemapXml(req) {
+  const base = siteBase(req);
+  let day = '';
+  try { day = fs.statSync(path.join(PUB, 'presentation.html')).mtime.toISOString().slice(0, 10); } catch (e) {}
+  const alts = Object.keys(PRES_PATHS).map((l) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + base + PRES_PATHS[l] + '"/>').join('')
+    + '<xhtml:link rel="alternate" hreflang="x-default" href="' + base + PRES_PATHS.en + '"/>';
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    + Object.keys(PRES_PATHS).map((l) => '<url><loc>' + base + PRES_PATHS[l] + '</loc>' + (day ? '<lastmod>' + day + '</lastmod>' : '') + alts + '</url>').join('\n')
+    + '\n</urlset>\n';
+}
+const ROUTES = { '/': '/index.html', '/ftdx101': '/face.html', '/station': '/station.html', '/digi': '/digi.html', '/ftdx101/digi.html': '/digi.html', '/ftdx101/log.html': '/log.html', '/ftdx101/digi': '/digi.html', '/ftdx101/': '/face.html', '/ftdx10': '/face.html', '/ftdx10/': '/face.html', '/ftdx10/digi.html': '/digi.html', '/ftdx10/digi': '/digi.html', '/ftdx10/log.html': '/log.html', '/ic7300': '/face.html', '/ic7300/': '/face.html', '/ic7300/digi.html': '/digi.html', '/ic7300/digi': '/digi.html', '/ic7300/log.html': '/log.html', '/ftx1': '/face.html', '/ftx1/': '/face.html', '/ftx1/digi.html': '/digi.html', '/ftx1/digi': '/digi.html', '/ftx1/log.html': '/log.html', '/ftdx5000': '/face.html', '/ftdx5000/': '/face.html', '/ftdx5000/digi.html': '/digi.html', '/ftdx5000/digi': '/digi.html', '/ftdx5000/log.html': '/log.html', '/aide': '/aide.html', '/help': '/help.html', '/help-nl': '/help-nl.html', '/help-de': '/help-de.html', '/help-es': '/help-es.html', '/help-it': '/help-it.html', '/stats': '/stats.html', '/prop': '/prop.html', '/cluster': '/cluster.html', '/carte-dx': '/cluster.html', '/detache': '/detache.html', '/cw': '/cw.html', '/ssb': '/ssb.html', '/fdv': '/fdv.html', '/freedv': '/fdv.html', '/ic7760': '/face.html', '/ic7760/': '/face.html', '/ic7760/digi.html': '/digi.html', '/ic7760/digi': '/digi.html', '/ic7760/log.html': '/log.html', '/sdr': '/sdr.html', '/ultimate-remote': '/presentation.html', '/ultimate-remote/': '/presentation.html', '/ultimate-remote/en': '/presentation-en.html', '/ultimate-remote/nl': '/presentation-nl.html', '/ultimate-remote/de': '/presentation-de.html' };
 
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -298,6 +323,11 @@ const server = makeServer((req, res) => {
     const eds = (Array.isArray(cfg.stationEditors) ? cfg.stationEditors : DEFAULTS.stationEditors).map((c) => String(c).toUpperCase());
     return sendJson(res, a ? 200 : 401, a ? Object.assign({ edit: eds.indexOf(String(a.call).toUpperCase()) >= 0 }, a) : {});
   }
+  if (p === '/robots.txt' || p === '/sitemap.xml') {
+    const body = p === '/robots.txt' ? robotsTxt(req) : sitemapXml(req);
+    res.writeHead(200, { 'Content-Type': p === '/robots.txt' ? 'text/plain; charset=utf-8' : 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(req.method === 'HEAD' ? undefined : body);
+  }
   if (p === '/api/info') {
     return sendJson(res, 200, {
       clubName: cfg.clubName,
@@ -355,6 +385,12 @@ const server = makeServer((req, res) => {
     };
     // Relais des spots (qsy.html) : intégrable seulement dans les sites de DX cluster autorisés
     if (key === 'qsy.html') hd['Content-Security-Policy'] = "frame-ancestors 'self' " + qsyOrigins().join(' ');
+    // Moteurs de recherche : seule la page de présentation est indexée ; ses images restent en cache une semaine
+    if (PRES_KEY.test(key)) {
+      data = Buffer.from(String(data).split('__UR_VERSION__').join(VERSION));
+      hd['Referrer-Policy'] = 'strict-origin-when-cross-origin';
+    } else if (path.extname(fp) === '.html') hd['X-Robots-Tag'] = 'noindex';
+    if (/^img\/pres\//.test(key)) hd['Cache-Control'] = 'public, max-age=604800';
     // Manuels : liens vers les langues dont l'aide n'est pas encore construite retirés du menu des langues
     if (/^(aide|help(-[a-z]{2})?)\.html$/.test(key)) {
       data = Buffer.from(String(data).replace(/<a href="\/help-(nl|de|es|it)"[^>]*>[^<]*<\/a>/g, (m, l) => (helpBuilt(l) ? m : '')));

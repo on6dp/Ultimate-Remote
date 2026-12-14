@@ -519,6 +519,8 @@ input[type='range']:disabled { opacity: .45; }
 .login input { min-height: 36px; font-size: 13px; }
 .login input[name='call'] { text-transform: uppercase; }
 .login .err { color: var(--v2-accent-red-alt); min-height: 1.3em; }
+.login .login-about { text-align: center; }
+.login .login-about a { color: var(--v2-text-secondary); font-weight: 700; }
 
 /* ------------------------------------------------------------ largeurs intermédiaires */
 @media (max-width: 1280px) {
