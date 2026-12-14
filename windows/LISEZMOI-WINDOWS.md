@@ -1,4 +1,4 @@
-# Remote Station UBA-LGE — installation sous Windows 10 / 11 (64 bits)
+# Ultimate Remote — installation sous Windows 10 / 11 (64 bits)
 
 L'installateur `RemoteStation-Setup-<version>.exe` ne concerne que Remote Station. Il propose trois parties, à cocher :
 

@@ -112,6 +112,6 @@ function convert(src, title, other) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-fs.writeFileSync(path.join(ROOT, 'MANUEL.md'), convert('aide.html', 'Remote Station UBA-LGE — manuel d’utilisation', '*Version en ligne : bouton **HELP** du dashboard ou https://remote.op0p.be/aide — [English version](USER-MANUAL.md)*'));
-fs.writeFileSync(path.join(ROOT, 'USER-MANUAL.md'), convert('help.html', 'Remote Station UBA-LGE — user manual', '*Online version: **HELP** button on the dashboard or https://remote.op0p.be/help — [version française](MANUEL.md)*'));
+fs.writeFileSync(path.join(ROOT, 'MANUEL.md'), convert('aide.html', 'Ultimate Remote — manuel d’utilisation', '*Version en ligne : bouton **HELP** du dashboard ou https://remote.op0p.be/aide — [English version](USER-MANUAL.md)*'));
+fs.writeFileSync(path.join(ROOT, 'USER-MANUAL.md'), convert('help.html', 'Ultimate Remote — user manual', '*Online version: **HELP** button on the dashboard or https://remote.op0p.be/help — [version française](MANUEL.md)*'));
 console.log('MANUEL.md et USER-MANUAL.md mis à jour.');

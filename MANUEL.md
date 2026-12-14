@@ -1,6 +1,6 @@
 <!-- Fichier produit par native/manual2md.js à partir de public/aide.html : modifier la page HTML, puis relancer le script. -->
 
-# Remote Station UBA-LGE — manuel d’utilisation
+# Ultimate Remote — manuel d’utilisation
 
 *Version en ligne : bouton **HELP** du dashboard ou https://remote.op0p.be/aide — [English version](USER-MANUAL.md)*
 
