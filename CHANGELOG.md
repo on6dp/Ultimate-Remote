@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.72** — Images d'aperçu 1200 × 630 pour Facebook et les réseaux sociaux (og-fr / en / nl / de.jpg) sur la page de présentation.
 - **0.44.71** — robots.txt autorise /sitemap.xml (Search Console : « Impossible de récupérer le sitemap »).
 - **0.44.70** — README intitulé « Ultimate Remote » suivi de la version ; manuels et guide Windows intitulés « Ultimate Remote ».
 - **0.44.69** — Page de présentation publique /ultimate-remote (FR, EN, NL, DE) pour Google : balises canonical, hreflang, Open Graph et données structurées ; robots.txt et sitemap.xml ; autres pages en noindex ; lien « Qu'est-ce qu'Ultimate Remote ? » sous la connexion.

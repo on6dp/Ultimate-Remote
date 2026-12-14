@@ -422,7 +422,7 @@ def page(lang):
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Ultimate Remote',
         'applicationCategory': 'CommunicationApplication', 'operatingSystem': 'Linux, Windows 10, Windows 11',
         'softwareVersion': '__UR_VERSION__', 'description': t['desc'], 'url': url, 'inLanguage': lang,
-        'downloadUrl': DL, 'image': SITE + '/img/pres/og.jpg', 'screenshot': SITE + '/img/pres/dash.jpg',
+        'downloadUrl': DL, 'image': SITE + '/img/pres/og-%s.jpg' % lang, 'screenshot': SITE + '/img/pres/dash.jpg',
         'author': {'@type': 'Person', 'name': 'ON6DP'}, 'sameAs': [REPO],
     }
     ld_faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
@@ -453,11 +453,13 @@ def page(lang):
 <meta property="og:title" content="{e(t['title'])}">
 <meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/img/pres/og.jpg">
+<meta property="og:image" content="{SITE}/img/pres/og-{lang}.jpg">
+<meta property="og:image:alt" content="{e(t['title'])}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{LOCALE[lang]}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/img/pres/og-{lang}.jpg">
 <meta name="theme-color" content="#0b1018">
 <link rel="icon" href="/img/icon-192.png">
 <link rel="apple-touch-icon" href="/img/icon-192.png">
