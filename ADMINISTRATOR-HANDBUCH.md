@@ -5,7 +5,7 @@
 Dieses Handbuch richtet sich an die Personen, die Ultimate Remote betreuen: den Server (VPS), den Club-PC und die Konten der Mitglieder.
 Die Mitglieder haben das **Benutzerhandbuch** ([USER-MANUAL.md](USER-MANUAL.md), auf Englisch, auch im Dashboard, Schaltfläche **HELP**).
 
-**Beschriebene Version: 0.44.72.** Die vollständige Versionsgeschichte steht in [CHANGELOG.md](CHANGELOG.md) (auf Französisch).
+**Beschriebene Version: 0.44.73.** Die vollständige Versionsgeschichte steht in [CHANGELOG.md](CHANGELOG.md) (auf Französisch).
 
 ---
 
@@ -557,6 +557,7 @@ Funktionsweise: WebSocket-Verbindungen auf `/ws` (HTTPS 443, nginx unverändert)
 - **Tab Synchro → Flüssigkeit** (0.42.54): Blockade der Serverschleife (> 0,4 s, Prüfung alle 250 ms; > 2 s auch im Journal des Dienstes: „Serveur bloqué x s“) und Lücke zwischen zwei Audioframes der Station (> 0,4 s), Maximum der letzten 2 Minuten; dazu Dauer der Berechnung `worked` und Größe des Logbuchs. Dekoder (`lib/digi-worker.js`): ein Schwall verspäteter Frames (Server oder Verbindung blockiert, dann Aufholen) verschiebt die Audiouhr nicht mehr; eine Verspätung zählt nur, wenn sie 2 s dauert (echte Lücke), sofortige Nachführung, wenn das Audio voraus ist. „⟳ Uhr stellen“ schickt auch `reset` an den Dekoder (Uhr, Verzögerung 150 ms, DT-Verlauf).
 - **MONI-Abzeichen** (0.42.75): TRX mit einem Umschaltbefehl `moni` (IC-7300, IC-7760) — Abzeichen MONI (orange = eingeschaltet) in der Reihe des VFO A des Dashboards, übernommen in den Seiten TRX DIGI / RTTY / CW; Klick = ON / OFF.
 - **TQSL 8: Duplikate und früher geschriebenes Logbuch** (0.42.97): TQSL schreibt auch „MY_GRIDSQUARE: …“, wenn der Standort stimmt; `tqslResult(…, locatorEnvoyé)` spricht nur dann von einer Standortabweichung, wenn dieser Locator vom gesendeten abweicht, sonst 8 = Duplikate (schon auf LoTW), als gesendet vermerkt. `run()` schreibt das Logbuch (`flush`) gleich nach dem Senden, vor dem Lesen der Bestätigungen: ein Neustart während eines langen Lesevorgangs lässt die Markierungen „gesendet“ nicht mehr verloren gehen.
+- **Vorschauen auf Facebook und sozialen Netzwerken** (0.44.73): `/robots.txt` hat eine eigene Gruppe für die Robots der Link-Vorschauen (`facebookexternalhit`, `Facebot`, `Twitterbot`, `LinkedInBot`, `WhatsApp`, `TelegramBot`, `Slackbot`, `Discordbot`): nur `/station`, `/api/`, `/agent/` und `/ws` sind für sie gesperrt. Mit nur den Regeln `Disallow: /` + `Allow` las Facebook die Vorstellungsseite nicht (Vorschau ohne Titel und Bild).
 - **Vorschaubild für Facebook und andere Netzwerke** (0.44.72): `public/img/pres/og-fr.jpg`, `og-en.jpg`, `og-nl.jpg`, `og-de.jpg` (1200 × 630, Titel, Slogan und Bildschirmfotos von Dashboard und SDR-Seite), angekündigt über `og:image` und `twitter:image` jeder Sprache der Vorstellungsseite. Nach einem Bildwechsel behält Facebook die alte Vorschau: Sharing Debugger von Facebook → „Scrape Again“.
 - **Sitemap für Google lesbar** (0.44.71): `/robots.txt` erlaubt auch `/sitemap.xml` (die Regel `Disallow: /` sperrte sie: Search Console zeigte „Konnte nicht abgerufen werden“).
 - **Titel der Dokumente** (0.44.70): `README.md` heißt „Ultimate Remote“ mit der Version dahinter (bei jeder Version vom Veröffentlichungsskript aktualisiert); `MANUEL.md`, `USER-MANUAL.md` (`native/manual2md.js`) und `windows/LISEZMOI-WINDOWS.md` heißen „Ultimate Remote — …“.

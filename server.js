@@ -237,7 +237,12 @@ function siteBase(req) {
   return 'https://' + (/^[a-z0-9.-]+(:\d+)?$/i.test(h) ? h.toLowerCase() : 'remote.op0p.be');
 }
 function robotsTxt(req) {
-  return ['User-agent: *', 'Allow: /$', 'Allow: /ultimate-remote', 'Allow: /sitemap.xml', 'Allow: /img/', 'Allow: /fonts/', 'Disallow: /', '',
+  // Robots des aperçus de liens (Facebook, X, LinkedIn, WhatsApp…) : groupe à part, sans « Disallow: / » —
+  // certains ne lisent pas les lignes Allow et s'arrêtaient sur « Disallow: / » (aperçu Facebook vide).
+  return ['User-agent: facebookexternalhit', 'User-agent: Facebot', 'User-agent: Twitterbot', 'User-agent: LinkedInBot',
+    'User-agent: WhatsApp', 'User-agent: TelegramBot', 'User-agent: Slackbot', 'User-agent: Discordbot',
+    'Disallow: /station', 'Disallow: /api/', 'Disallow: /agent/', 'Disallow: /ws', '',
+    'User-agent: *', 'Allow: /$', 'Allow: /ultimate-remote', 'Allow: /sitemap.xml', 'Allow: /img/', 'Allow: /fonts/', 'Disallow: /', '',
     'Sitemap: ' + siteBase(req) + '/sitemap.xml', ''].join('\n');
 }
 function sitemapXml(req) {
