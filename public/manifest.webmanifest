@@ -1,7 +1,7 @@
 {
-  "name": "Ultimate Remote (ON5VL / OR0L)",
+  "name": "Ultimate Remote",
   "short_name": "Ultimate Remote",
-  "description": "Pilotage à distance des TRX du club ON5VL — UBA Liège",
+  "description": "Votre station radioamateur, pilotée depuis le navigateur",
   "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",

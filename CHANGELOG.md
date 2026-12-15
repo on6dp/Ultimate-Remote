@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.74** — Nom du site dans Google : l'accueil / (connexion) est indexable et porte les données WebSite « Ultimate Remote » (canonique, description) ; manifeste de l'application renommé « Ultimate Remote ».
 - **0.44.73** — robots.txt : groupe à part pour les robots d'aperçu de liens (Facebook, X, LinkedIn, WhatsApp…) : l'aperçu Facebook de la page de présentation était vide.
 - **0.44.72** — Images d'aperçu 1200 × 630 pour Facebook et les réseaux sociaux (og-fr / en / nl / de.jpg) sur la page de présentation.
 - **0.44.71** — robots.txt autorise /sitemap.xml (Search Console : « Impossible de récupérer le sitemap »).

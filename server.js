@@ -229,7 +229,7 @@ function helpBuilt(l) {
   return ok;
 }
 // Page de présentation publique (tools/presentation/build.py) : la seule partie du site proposée aux moteurs de recherche.
-// Toutes les autres pages HTML (dashboard, connexion, aides) portent X-Robots-Tag: noindex.
+// Toutes les autres pages HTML (dashboard, aides) portent X-Robots-Tag: noindex ; l'accueil « / » (connexion) reste indexable.
 const PRES_PATHS = { fr: '/ultimate-remote', en: '/ultimate-remote/en', nl: '/ultimate-remote/nl', de: '/ultimate-remote/de' };
 const PRES_KEY = /^presentation(-(en|nl|de))?\.html$/;
 function siteBase(req) {
@@ -364,6 +364,7 @@ const server = makeServer((req, res) => {
   // Aide traduite (help-nl, -de, -es, -it) pas encore construite (tools/i18n/doc.js build help) : l'aide anglaise
   const hl = /^\/help-(nl|de|es|it)(\.html)?$/.exec(p);
   if (hl && !helpBuilt(hl[1])) p = '/help';
+  const home = p === '/';
   p = ROUTES[p] || p;
   const fp = path.normalize(path.join(PUB, p));
   if (!fp.startsWith(PUB + path.sep) || /[:\0]/.test(path.relative(PUB, fp))) {
@@ -394,6 +395,12 @@ const server = makeServer((req, res) => {
     if (PRES_KEY.test(key)) {
       data = Buffer.from(String(data).split('__UR_VERSION__').join(VERSION));
       hd['Referrer-Policy'] = 'strict-origin-when-cross-origin';
+    } else if (key === 'index.html') {
+      // Page d'accueil (connexion) : indexable à l'adresse « / », avec ses données WebSite — sinon Google ne trouve pas
+      // le nom du site et reprend celui du domaine parent (ex. « DxHeat DX-Cluster » pour remote.op0p.be)
+      const base = siteBase(req);
+      data = Buffer.from(String(data).split('__SITE_BASE__').join(base).split('__SITE_HOST__').join(base.replace(/^https:\/\//, '')));
+      if (!home) hd['X-Robots-Tag'] = 'noindex';
     } else if (path.extname(fp) === '.html') hd['X-Robots-Tag'] = 'noindex';
     if (/^img\/pres\//.test(key)) hd['Cache-Control'] = 'public, max-age=604800';
     // Manuels : liens vers les langues dont l'aide n'est pas encore construite retirés du menu des langues
