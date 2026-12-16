@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.76** — Bandeau « Actualités DX » : défile aussi quand Windows coupe les animations ; liste relue toutes les 3 h par le serveur et toutes les heures par la page
 - **0.44.75** — Carte DX : bandeau défilant « Actualités DX » (DXpéditions en cours et à venir, d'après NG3K ADXO, lu par le serveur au plus toutes les 6 h ; GET /api/dxped)
 - **0.44.74** — Nom du site dans Google : l'accueil / (connexion) est indexable et porte les données WebSite « Ultimate Remote » (canonique, description) ; manifeste de l'application renommé « Ultimate Remote ».
 - **0.44.73** — robots.txt : groupe à part pour les robots d'aperçu de liens (Facebook, X, LinkedIn, WhatsApp…) : l'aperçu Facebook de la page de présentation était vide.

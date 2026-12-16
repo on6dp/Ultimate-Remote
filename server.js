@@ -1805,7 +1805,7 @@ const xota = cfg.xota === false ? null : new XOTA.Xota({
 // « contests »: false dans config.json pour le couper
 const CONTESTS = require('./lib/contests.js');
 const contestCal = cfg.contests === false ? null : new CONTESTS.Contests({ version: VERSION, log: (m) => console.log(m), url: typeof cfg.contestsUrl === 'string' ? cfg.contestsUrl : undefined });
-// DXpéditions annoncées (flux RSS « NG3K ADXO », lu au plus toutes les 6 h) pour le bandeau « Actualités DX » de la Carte DX ;
+// DXpéditions annoncées (flux RSS « NG3K ADXO », lu au plus toutes les 3 h) pour le bandeau « Actualités DX » de la Carte DX ;
 // « dxped »: false dans config.json pour le couper
 const DXPED = require('./lib/dxped.js');
 const dxPed = cfg.dxped === false ? null : new DXPED.DxPed({ version: VERSION, log: (m) => console.log(m), url: typeof cfg.dxpedUrl === 'string' ? cfg.dxpedUrl : undefined });

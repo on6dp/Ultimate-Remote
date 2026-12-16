@@ -32,7 +32,7 @@
     '.dxtk-lab{flex:none;padding:6px 14px;border-radius:999px;background:linear-gradient(#ffb43b,#f08c00);color:#1a1200;font-weight:900;font-size:13px;letter-spacing:1.6px;white-space:nowrap;box-shadow:0 0 0 2px rgba(255,180,59,.25)}' +
     '.dxtk-vp{flex:1;min-width:0;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}' +
     '.dxtk-run{display:inline-flex;white-space:nowrap;will-change:transform;animation:dxtk-go var(--dxtk-d,60s) linear infinite}' +
-    '.dxtk:hover .dxtk-run,.dxtk.dxtk-p .dxtk-run{animation-play-state:paused}' +
+    '.dxtk:hover .dxtk-run,.dxtk.dxtk-p .dxtk-run{animation-play-state:paused}' +   /* défile toujours, même si Windows coupe les animations ; arrêt sous la souris */
     '@keyframes dxtk-go{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
     '.dxtk-it{display:inline-flex;align-items:center;gap:7px;padding:0 4px;color:#fff;text-decoration:none;white-space:nowrap}' +
     '.dxtk-it:hover .dxtk-c{text-decoration:underline}' +
@@ -43,7 +43,6 @@
     '.dxtk-sep{color:#38c8f5;padding:0 14px;font-size:11px}' +
     '.dxtk-src{flex:none;font-size:11px;font-weight:800;letter-spacing:.5px;color:#8fb6d8;text-decoration:none;padding:3px 8px;border-radius:999px;border:1px solid rgba(143,182,216,.35)}' +
     '.dxtk-src:hover{color:#fff}' +
-    '@media (prefers-reduced-motion:reduce){.dxtk-run{animation:none}.dxtk-vp{overflow-x:auto}}' +
     '@media (max-width:600px){.dxtk{font-size:13px}.dxtk-lab{font-size:11px;padding:5px 9px}.dxtk-src{display:none}}';
 
   function lang() {
@@ -114,7 +113,7 @@
     }
     new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     load();
-    setInterval(load, 3 * 3600 * 1000);
+    setInterval(load, 3600 * 1000);       // liste relue toutes les heures, sans recharger la page
     setInterval(render, 3600 * 1000);
   }
   function load() {
