@@ -346,6 +346,11 @@ const server = makeServer((req, res) => {
       version: VERSION
     });
   }
+  // DXpéditions en cours et à venir (NG3K ADXO) pour le bandeau « Actualités DX » (public/js/dxticker.js)
+  if (p === '/api/dxped') {
+    if (!dxPed) return sendJson(res, 404, {});
+    return dxPed.get().then((v) => sendJson(res, 200, v), () => sendJson(res, 200, dxPed.view()));
+  }
   // Page d'un autre site proposée dans un cadre (skimmer QO-100 d'OK1CDJ) : accepte-t-elle d'être affichée dans une
   // autre page ? (en-têtes X-Frame-Options et CSP frame-ancestors, relus au plus toutes les 6 h ; rien d'autre n'est lu)
   if (p === '/api/frameok') {
@@ -1800,6 +1805,10 @@ const xota = cfg.xota === false ? null : new XOTA.Xota({
 // « contests »: false dans config.json pour le couper
 const CONTESTS = require('./lib/contests.js');
 const contestCal = cfg.contests === false ? null : new CONTESTS.Contests({ version: VERSION, log: (m) => console.log(m), url: typeof cfg.contestsUrl === 'string' ? cfg.contestsUrl : undefined });
+// DXpéditions annoncées (flux RSS « NG3K ADXO », lu au plus toutes les 6 h) pour le bandeau « Actualités DX » de la Carte DX ;
+// « dxped »: false dans config.json pour le couper
+const DXPED = require('./lib/dxped.js');
+const dxPed = cfg.dxped === false ? null : new DXPED.DxPed({ version: VERSION, log: (m) => console.log(m), url: typeof cfg.dxpedUrl === 'string' ? cfg.dxpedUrl : undefined });
 function xotaRich(s) {
   const d = clWho(s.call), w = clWho(s.de);
   const o = { x: 1, f: s.f, call: s.call, de: s.de, cmt: s.cmt, at: s.at, exp: s.exp, m: s.m, prog: s.prog, ref: s.ref, rn: s.rn, src: s.src };
