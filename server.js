@@ -1633,7 +1633,7 @@ async function swlPoll(force) {
     for (const k of extra) {
       try {
         let a = c.afters[k];
-        if (a == null || !(a >= 0)) { if (c.from === 'now') { const j0 = await swlGet(c, -1, 1, k); c.afters[k] = j0.max; saveLogCfg(); xmsg.push(k + ' : départ après le n° ' + j0.max); continue; } a = 0; }
+        if (a == null || !(a >= 0)) a = 0; // carnet ajouté : tout son historique (les QSO déjà au carnet sont ignorés), même si le carnet de la clé part « à partir de maintenant »
         let nk = 0;
         for (let i = 0; i < 500; i++) {
           const j = await swlGet(c, a, 1000, k);
