@@ -73,7 +73,7 @@
   };
 
   // ------------------------------------------------------------------ réglages gardés (ce navigateur)
-  const DEF = { bands: [], modes: [], dxc: [], dec: [], prog: [], st: '', age: 30, skim: true, q: '', sort: 't', msz: 1, paths: false, grey: true };
+  const DEF = { bands: [], modes: [], dxc: [], dec: [], prog: [], st: '', age: 30, skim: true, q: '', sort: 't', msz: 1, paths: false, grey: true, az: false };
   const F = Object.assign({}, DEF);
   try { Object.assign(F, JSON.parse(localStorage.getItem('rs.cl.f') || '{}')); } catch (e) { /* */ }
   F.q = '';
@@ -248,12 +248,13 @@
   $('clAge').value = String(F.age);
   $('clSkim').checked = !!F.skim;
   $('clPaths').checked = !!F.paths;
-  $('clGrey').checked = !!F.grey;
+  $('clGrey').checked = !!F.grey; $('clAz').checked = !!F.az;
   $('clSt').addEventListener('change', () => { F.st = $('clSt').value; save(); redraw(); });
   $('clAge').addEventListener('change', () => { F.age = Number($('clAge').value) || 30; save(); redraw(); });
   $('clSkim').addEventListener('change', () => { F.skim = $('clSkim').checked; save(); redraw(); });
   $('clPaths').addEventListener('change', () => { F.paths = $('clPaths').checked; save(); redraw(); });
   $('clGrey').addEventListener('change', () => { F.grey = $('clGrey').checked; save(); drawNight(); });
+  $('clAz').addEventListener('change', () => { F.az = $('clAz').checked; save(); redraw(); });
   $('clQ').addEventListener('input', () => { F.q = $('clQ').value.trim().toUpperCase(); redraw(); });
   $('clReset').addEventListener('click', () => {
     Object.assign(F, { bands: [], modes: [], dxc: [], dec: [], prog: [], st: '', q: '', skim: true });
@@ -498,8 +499,36 @@
     }
     $('clPathsG').innerHTML = pd;
     drawSel();
+    drawAz(gs, xs);
     drawInfo();
   }
+  // ------------------------------------------------------------------ carte azimutale (0.44.79) : centrée sur le locator du TX call en service
+  const AZ = { pts: [], world: null, loading: false };
+  function drawAz(gs, xs) {
+    const w = $('clAzW'), mw = $('clMapW');
+    const info = $('clInfo');
+    if (!F.az || !window.AzMap) { w.hidden = true; mw.hidden = false; if (info.parentNode !== mw) mw.appendChild(info); return; }
+    w.hidden = false; mw.hidden = true; if (info.parentNode !== w) w.appendChild(info); // la fiche du pays reste visible
+    if (!AZ.world && !AZ.loading) { AZ.loading = true; AzMap.loadWorld('/img/world-110m.json').then((x) => { AZ.world = x; redraw(); }); }
+    const cv = $('clAzCv'), home = SRC.home || { lat: 50.5, lon: 5.5, grid: '' };
+    const pts = gs.map((g) => { const last = g.list.reduce((a, b) => (b.at > a.at ? b : a));
+      return { lat: g.la, lon: g.lo, color: BCOL[last.b] || BCOL['?'], r: 3.5 + Math.min(6, Math.sqrt(g.list.length) * 1.5), n: g.list.length, p: g.p || '',
+        ring: g.best === 'NEW' || g.best === 'NB' || g.best === 'NM' ? ST[g.best][1] : '' }; })
+      .concat(xs.map((s) => { const st = status(s); return { lat: s.la, lon: s.lo, color: BCOL[s.b] || BCOL['?'], r: 5, dia: true, k: s.key, ring: st === 'NEW' || st === 'NB' || st === 'NM' ? ST[st][1] : '' }; }));
+    const grp = sel ? groups.get(sel) : null, s = selSpot ? spots.get(selSpot) : null;
+    const tgt = grp ? { lat: grp.la, lon: grp.lo, label: grp.n || grp.p } : s && s.la != null ? { lat: s.la, lon: s.lo, label: s.call } : null;
+    AzMap.draw(cv, { center: home, target: tgt, points: pts, world: AZ.world });
+    AZ.pts = pts.map((q) => Object.assign(q, { xy: AzMap.xy(cv, home, q) }));
+    let t = 'Centre : ' + (home.grid || '?');
+    if (tgt) { const b = AzMap.bearing(home, tgt); t += ' — ' + tgt.label + ' : azimut ' + Math.round(b.az) + '° (long ' + Math.round((b.az + 180) % 360) + '°), ' + Math.round(b.km).toLocaleString('fr-BE') + ' km'; }
+    $('clAzInfo').textContent = t;
+  }
+  $('clAzCv').addEventListener('click', (e) => {
+    const cv = $('clAzCv'), r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+    let best = null, bd = 1e9; for (const q of AZ.pts) { const d = Math.hypot(q.xy[0] - x, q.xy[1] - y); if (d < bd) { bd = d; best = q; } }
+    if (!best || bd > Math.max(12, best.r + 6)) { if (sel || selSpot) { sel = null; selSpot = null; redraw(); } return; }
+    if (best.k) { sel = null; selSpot = best.k; } else { sel = best.p || null; selSpot = null; } redraw();
+  });
   function drawSel() {
     const g = $('clSel');
     const grp = sel ? groups.get(sel) : null;

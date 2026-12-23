@@ -635,6 +635,8 @@ window.RS_I18N_UI = [
 ["Carte", "Map", "Kaart", "Karte", "Mapa", "Mappa"],
 ["Trajets des spotters", "Spotter paths", "Paden van de spotters", "Wege der Spotter", "Trayectos de los spotters", "Percorsi degli spotter"],
 ["Ligne grise", "Grey line", "Grijze lijn", "Graulinie", "Línea gris", "Linea grigia"],
+["🧭 Azimutale", "🧭 Azimuthal", "🧭 Azimutaal", "🧭 Azimutal", "🧭 Azimutal", "🧭 Azimutale"],
+["Azimutale", "Azimuthal", "Azimutaal", "Azimutal", "Azimutal", "Azimutale"],
 ["Cachée", "Hidden", "Verborgen", "Ausgeblendet", "Oculta", "Nascosta"],
 ["Petite", "Small", "Klein", "Klein", "Pequeña", "Piccola"],
 ["Grande", "Large", "Groot", "Groß", "Grande", "Grande"],

@@ -78,6 +78,7 @@
           <span class="cl-hsp"></span>
           <label class="cl-ck" title="Une ligne de chaque spotter vers la station entendue : les chemins ouverts en ce moment"><input type="checkbox" id="clPaths"> <b>Trajets des spotters</b></label>
           <label class="cl-ck" title="Nuit et ligne grise (lever et coucher du soleil), mises à jour toutes les minutes"><input type="checkbox" id="clGrey"> <b>Ligne grise</b></label>
+          <label class="cl-ck" title="Carte azimutale équidistante centrée sur le locator du TX call en service : direction (azimut) et distance de chaque pays ; clic sur un rond = sa fiche et le trajet"><input type="checkbox" id="clAz"> <b>🧭 Azimutale</b></label>
           <span class="cl-seg" id="clMapSz" role="group" aria-label="Taille de la carte"><button type="button" data-sz="0">Cachée</button><button type="button" data-sz="1">Petite</button><button type="button" data-sz="2">Grande</button></span>
         </div>
         <div class="cl-map" id="clMapW">
@@ -85,6 +86,7 @@
           <div class="cl-tip" id="clTip" hidden></div>
           <div class="cl-info" id="clInfo" hidden></div>
         </div>
+        <div class="cl-azw" id="clAzW" hidden><canvas id="clAzCv" width="720" height="720" aria-label="Carte azimutale centrée sur le locator de la station"></canvas><div class="cl-azinfo" id="clAzInfo"></div></div>
         <div class="cl-legend" id="clLegend"></div>
       </section>
 
@@ -131,6 +133,7 @@
   <p class="dg-toast" id="clToast" role="status" aria-live="polite"></p>
 <script src="/js/winpos.js"></script>
 <script src="/js/ctlchip.js"></script>
+<script src="/js/azmap.js"></script>
 <script src="/js/clusterpage.js"></script>
 <script src="/js/spw.js"></script>
 <script src="/js/clocks.js"></script>

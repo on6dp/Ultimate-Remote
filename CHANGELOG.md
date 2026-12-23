@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.79** — Carte DX : case **🧭 Azimutale** — carte azimutale équidistante centrée sur le locator du TX call en service (direction de l'antenne, distance, chemin long en pointillé) ; ronds des pays spottés, clic = fiche du pays et direction.
 - **0.44.78** — Carnet › Synchronisation › **SWISSLOG Web (mon log)…** : chaque opérateur relie SON SWISSLOG Web (adresse + clé « Synchroniser avec Ultimate Remote ») — ses QSO faits ici sous son indicatif (et /P, /M…) y partent tout de suite, ceux de son SWISSLOG Web arrivent ici toutes les minutes, sous ses indicatifs seulement ; un administrateur peut régler la liaison de n'importe quel indicatif. Clés gardées sur le serveur, jamais renvoyées au navigateur (SWISSLOG Web 4.61 ou plus récent pour l'envoi).
 - **0.44.77** — Carnet › SWISSLOG WEB : « Autres carnets de SWISSLOG Web à relever » (ex. OP0P OR0L) — leurs QSO arrivent aussi dans le carnet, chacun sous l'indicatif du carnet, avec son propre n° de relève ; « Tester » liste les carnets de SWISSLOG Web (SWISSLOG Web 4.60 ou plus récent).
 - **0.44.76** — Bandeau « Actualités DX » : défile aussi quand Windows coupe les animations ; liste relue toutes les 3 h par le serveur et toutes les heures par la page
