@@ -79,7 +79,7 @@
     g.fillStyle = '#1e3a6e'; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let a = 0; a < 360; a += 10) { const big = a % 30 === 0, r1 = rad, r2 = rad + (big ? 7 : 4);
       g.beginPath(); g.moveTo(cx + r1 * Math.sin(a * R), cy - r1 * Math.cos(a * R)); g.lineTo(cx + r2 * Math.sin(a * R), cy - r2 * Math.cos(a * R)); g.stroke();
-      if (big) { g.font = (a % 90 === 0 ? 'bold 13px' : '10px') + ' sans-serif'; g.fillText(a % 90 === 0 ? { 0: 'N', 90: 'E', 180: 'S', 270: 'O' }[a] : String(a), cx + (rad + 15) * Math.sin(a * R), cy - (rad + 15) * Math.cos(a * R)); } }
+      if (big) { g.font = (a % 90 === 0 ? 'bold 13px' : '10px') + ' sans-serif'; g.fillText(a % 90 === 0 ? { 0: 'N', 90: (o.east || 'E'), 180: 'S', 270: (o.west || 'O') }[a] : String(a), cx + (rad + 15) * Math.sin(a * R), cy - (rad + 15) * Math.cos(a * R)); } }
     // points (spots : un rond par pays, losange pour les programmes ; anneau = statut)
     if (Array.isArray(o.points)) { g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, 2 * Math.PI); g.clip();
       for (const q of o.points) { if (!isFinite(q.lat) || !isFinite(q.lon)) continue; const p = proj(c, q, cx, cy, rad), r = q.r || 4;

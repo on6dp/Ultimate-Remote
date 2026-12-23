@@ -518,7 +518,8 @@
       .concat(xs.map((s) => { const st = status(s); return { lat: s.la, lon: s.lo, color: BCOL[s.b] || BCOL['?'], r: 5, dia: true, k: s.key, ring: st === 'NEW' || st === 'NB' || st === 'NM' ? ST[st][1] : '' }; }));
     const grp = sel ? groups.get(sel) : null, s = selSpot ? spots.get(selSpot) : null;
     const tgt = grp ? { lat: grp.la, lon: grp.lo, label: grp.n || grp.p } : s && s.la != null ? { lat: s.la, lon: s.lo, label: s.call } : null;
-    AzMap.draw(cv, { center: home, target: tgt, points: pts, world: AZ.world });
+    let lg = 'fr'; try { lg = localStorage.getItem('rs_lang') || 'fr'; } catch (e) { /* stockage bloqué */ }
+    AzMap.draw(cv, { center: home, target: tgt, points: pts, world: AZ.world, west: /^(en|nl|de)$/.test(lg) ? 'W' : 'O' });
     AZ.pts = pts.map((q) => Object.assign(q, { xy: AzMap.xy(cv, home, q) }));
     let t = 'Centre : ' + (home.grid || '?');
     if (tgt) { const b = AzMap.bearing(home, tgt); t += ' — ' + tgt.label + ' : azimut ' + Math.round(b.az) + '° (long ' + Math.round((b.az + 180) % 360) + '°), ' + Math.round(b.km).toLocaleString('fr-BE') + ' km'; }
