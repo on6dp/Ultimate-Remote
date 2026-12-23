@@ -70,10 +70,10 @@
 .cl-body[data-msz='2'] .cl-map { width: min(100%, calc(60vh * 720 / 276)); }
 .cl-body[data-msz='0'] .cl-map, .cl-body[data-msz='0'] .cl-legend { display: none; }
 .cl-map svg { display: block; width: 100%; height: 100%; cursor: default; }
-.cl-map .land { fill: #1a2838; stroke: #2c4058; stroke-width: .45; }
-.cl-map .bord { fill: none; stroke: #2a3e56; stroke-width: .35; }
-.cl-map .grat { fill: none; stroke: #132131; stroke-width: .4; }
-.cl-map .night { fill: #000; opacity: .4; pointer-events: none; }
+.cl-map .land { fill: #1d3249; stroke: #5d8ab8; stroke-width: .6; } /* côtes bien visibles sur le fond sombre (0.44.82) */
+.cl-map .bord { fill: none; stroke: #47688c; stroke-width: .4; }
+.cl-map .grat { fill: none; stroke: #16273a; stroke-width: .4; }
+.cl-map .night { fill: #000; opacity: .32; pointer-events: none; }
 .cl-map .twi { fill: none; stroke: #000; opacity: .16; stroke-width: 12; stroke-linejoin: round; pointer-events: none; }
 .cl-map .term { fill: none; stroke: #f2cf4a; opacity: .35; stroke-width: .6; stroke-dasharray: 2 2; pointer-events: none; }
 .cl-map .sp { fill: none; stroke-width: .7; opacity: .42; pointer-events: none; }

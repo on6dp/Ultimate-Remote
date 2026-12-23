@@ -29,7 +29,8 @@
   const CONTS = ['EU', 'AF', 'AS', 'NA', 'SA', 'OC', 'AN'];
   const PROGS = ['POTA', 'SOTA', 'WWFF', 'IOTA', 'GMA', 'LLOTA', 'WWBOTA', 'HEMA'];
   const KNOWN = new Set(PROGS);
-  const progHas = (s, v) => (s.rx || s.r).some((r) => r[0] === v || (v === 'AUTRES' && !KNOWN.has(r[0])));
+  // « AUCUN » : spots sans référence de programme (le DX « classique » du cluster)
+  const progHas = (s, v) => v === 'AUCUN' ? !(s.rx || s.r).length : (s.rx || s.r).some((r) => r[0] === v || (v === 'AUTRES' && !KNOWN.has(r[0])));
   // Fréquences FT8 / FT4 habituelles (kHz) et segments CW / phonie IARU Région 1 : mode d'un spot sans mode écrit
   const FT8F = [1840, 3573, 5357, 7074, 10136, 14074, 18100, 21074, 24915, 28074, 50313, 50323, 70154, 144174];
   const FT4F = [3575.5, 7047.5, 10140, 14080, 18104, 21140, 24919, 28180, 50318, 144170];
@@ -242,7 +243,7 @@
   chips($('clModes'), MODES, 'modes');
   chips($('clDxc'), CONTS, 'dxc');
   chips($('clDec'), CONTS, 'dec');
-  chips($('clProg'), PROGS.concat([['AUTRES', 'Autres']]), 'prog');
+  chips($('clProg'), PROGS.concat([['AUTRES', 'Autres'], ['AUCUN', 'Sans programme']]), 'prog');
   for (const el of ['clBands', 'clModes', 'clDxc', 'clDec', 'clProg']) $(el).title = 'Clic : seulement celle-ci (2ᵉ clic : toutes) ; Ctrl + clic : en ajouter ou en retirer une';
   $('clSt').value = F.st;
   $('clAge').value = String(F.age);

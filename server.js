@@ -1890,6 +1890,8 @@ const dxPed = cfg.dxped === false ? null : new DXPED.DxPed({ version: VERSION, l
 function xotaRich(s) {
   const d = clWho(s.call), w = clWho(s.de);
   const o = { x: 1, f: s.f, call: s.call, de: s.de, cmt: s.cmt, at: s.at, exp: s.exp, m: s.m, prog: s.prog, ref: s.ref, rn: s.rn, src: s.src };
+  // Spot d'un skimmer repris par POTA / WWFF (« RBN 8 dB 24 WPM via N6TR-# ») : suit la case « Skimmers » comme ceux du cluster
+  if (/-#$|#$/.test(String(s.de || '')) || /^RBN\b/.test(String(s.cmt || ''))) o.skim = 1;
   if (d) { o.p = d[0]; o.n = d[1]; o.c = d[2]; o.cq = d[5]; o.la = d[3]; o.lo = d[4]; }
   if (s.la != null) { o.la = s.la; o.lo = s.lo; o.xl = 1; } // position de la référence (parc, sommet…)
   if (w) { o.dc = w[2]; o.dla = w[3]; o.dlo = w[4]; }

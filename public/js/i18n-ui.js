@@ -315,6 +315,7 @@ window.RS_I18N_UI = [
 ["Commutateur d’antennes : pas de réponse de la page Station du club — position inconnue, émission bloquée jusqu’à un nouveau choix d’antenne.", "Antenna switch: no answer from the club Station page — position unknown, transmitting blocked until a new antenna is chosen.", "Antenneschakelaar: geen antwoord van de Station-pagina van de club — positie onbekend, zenden geblokkeerd tot een nieuwe antennekeuze.", "Antennenumschalter: keine Antwort der Station-Seite des Clubs — Stellung unbekannt, Senden gesperrt bis zu einer neuen Antennenwahl.", "Conmutador de antenas: sin respuesta de la página Station del club — posición desconocida, emisión bloqueada hasta una nueva elección de antena.", "Commutatore d’antenna: nessuna risposta dalla pagina Station del club — posizione sconosciuta, trasmissione bloccata fino a una nuova scelta d’antenna."],
 ["🧭 Azimutale", "🧭 Azimuthal", "🧭 Azimutaal", "🧭 Azimutal", "🧭 Azimutal", "🧭 Azimutale"],
 ["Azimutale", "Azimuthal", "Azimutaal", "Azimutal", "Azimutal", "Azimutale"],
+["Sans programme", "No programme", "Zonder programma", "Ohne Programm", "Sin programa", "Senza programma"],
 ["Date UTC", "UTC date", "UTC-datum", "UTC-Datum", "Fecha UTC", "Data UTC"],
 ["Heure UTC", "UTC time", "UTC-tijd", "UTC-Zeit", "Hora UTC", "Ora UTC"],
 ["Maintenant", "Now", "Nu", "Jetzt", "Ahora", "Adesso"],

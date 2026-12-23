@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.82** — Carte DX : côtes et frontières plus lisibles sur le fond sombre ; pastille Programmes « Sans programme » (le DX du cluster seul) ; la case Skimmers cache aussi les spots RBN repris par POTA / WWFF ; W1AW/9WI, W1AW/4SC, K1ABC/1MA… (indicatif américain + n° de zone + État) restent aux États-Unis (AK, HI, PR… : leur entité) au lieu de la Malaisie, du Sri Lanka…
 - **0.44.81** — Page Station : la carte « Commutateur d'antennes » n'est plus verrouillée (réglable aussi avec le jeton, « Administrateur : STATION ») ; le verrou ON6DP / ON4LUC reste pour le jeton, la vitesse et les bits de stop
 - **0.44.80** — Commutateur d'antennes externe (6 antennes au plus) : carte relais USB (LCUS), carte relais réseau (HTTP) ou Antenna Genius 4O3A / clone ; boutons au cadre « Antenne » du dashboard pour celui qui a la main, réglages sur la page Station, assistant Windows rs-antennes.ps1 pour les commutateurs réseau ; émission bloquée pendant un changement, après un changement raté et sur une antenne « réception seule »
 - **0.44.79** — Carte DX : case **🧭 Azimutale** — carte azimutale équidistante centrée sur le locator du TX call en service (direction de l'antenne, distance, chemin long en pointillé) ; ronds des pays spottés, clic = fiche du pays et direction.
