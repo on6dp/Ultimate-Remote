@@ -1197,7 +1197,7 @@ const LOGCFG_DEFAULT = {
   qrz: { auto: false, keys: {}, delay: 5, lookupUser: '', lookupPassword: '' },
   lotw: { auto: false, tqsl: process.platform === 'win32' ? 'C:\\Program Files (x86)\\TrustedQSL\\tqsl.exe' : '/usr/bin/tqsl', tqslDir: '', location: '', password: '', login: '', webPassword: '', delay: 0, lastConfirm: '' },
   // SWISSLOG Web (log web, sur ce VPS ou ailleurs) : ses QSO relevés dans le carnet (curseur « after » = dernier n° relevé ; null = à démarrer)
-  swl: { enabled: false, url: 'http://127.0.0.1:9100', key: '', from: 'all', every: 60, after: null, by: '' },
+  swl: { enabled: false, url: 'http://127.0.0.1:9100', key: '', from: 'all', every: 60, after: null, by: '', carnets: '', afters: {} }, // carnets : autres carnets de SWISSLOG Web à relever (OP0P OR0L…), chacun avec son n°
   udp: []
 };
 let logCfg = (() => {
@@ -1318,7 +1318,10 @@ function setLogCfg(n) {
     if (src.from === 'all' || src.from === 'now') dst.from = src.from;
     const ev = parseInt(src.every, 10);
     if (ev > 0) dst.every = Math.max(30, Math.min(3600, ev));
-    if (src.restart || was !== dst.url + '|' + dst.key + '|' + dst.from) { dst.after = null; if (typeof swlSt !== 'undefined') Object.assign(swlSt, { added: 0, ok: null, msg: '' }); }
+    if (typeof src.carnets === 'string') { const list = src.carnets.toUpperCase().split(/[\s,;]+/).filter((x) => /^[A-Z0-9_-]{1,40}$/.test(x)).slice(0, 10);
+      const before = String(dst.carnets || ''); dst.carnets = Array.from(new Set(list)).join(' '); dst.afters = dst.afters && typeof dst.afters === 'object' ? dst.afters : {};
+      for (const k of Object.keys(dst.afters)) if (!list.includes(k)) delete dst.afters[k]; if (before !== dst.carnets && typeof swlSt !== 'undefined') swlSt.at = 0; }
+    if (src.restart || was !== dst.url + '|' + dst.key + '|' + dst.from) { dst.after = null; dst.afters = {}; if (typeof swlSt !== 'undefined') Object.assign(swlSt, { added: 0, ok: null, msg: '' }); }
   }
   // Le serveur n'exécute que TQSL (pas n'importe quel programme choisi depuis le dashboard)
   if (!/^tqsl(\.exe)?$/i.test(path.basename(String(logCfg.lotw.tqsl || '').replace(/\\/g, '/')))) logCfg.lotw.tqsl = LOGCFG_DEFAULT.lotw.tqsl;
@@ -1582,8 +1585,8 @@ const IMPORT = require('./lib/adifimport.js');
 // l'import ADIF : doublons ignorés (même indicatif, bande et mode à 30 min près), QSO notés « déjà envoyés » (rien ne repart vers
 // LoTW, eQSL, Club Log, QRZ ni en UDP : un QSO venu d'ici et revenu de SWISSLOG Web est un doublon). La clé ne quitte pas le serveur.
 const swlSt = { busy: false, at: 0, ok: null, msg: '', added: 0 };
-async function swlGet(c, after, limit) {
-  const r = await fetch(c.url + '/api/link/qso?after=' + after + '&limit=' + limit, {
+async function swlGet(c, after, limit, carnet) {
+  const r = await fetch(c.url + '/api/link/qso?after=' + after + '&limit=' + limit + (carnet ? '&carnet=' + encodeURIComponent(carnet) : ''), {
     headers: { Authorization: 'Bearer ' + c.key, 'User-Agent': 'UltimateRemote/' + VERSION }, signal: AbortSignal.timeout(30000) });
   let j = null;
   try { j = await r.json(); } catch (e) { /* pas du JSON */ }
@@ -1624,11 +1627,35 @@ async function swlPoll(force) {
       if (j.n < 1000) break;
       await new Promise((ok) => setImmediate(ok));
     }
+    // autres carnets de SWISSLOG Web (OP0P, OR0L…) : même relevé, chacun avec son propre n° (c.afters)
+    const extra = String(c.carnets || '').split(/\s+/).filter(Boolean), xmsg = [];
+    if (!c.afters || typeof c.afters !== 'object') c.afters = {};
+    for (const k of extra) {
+      try {
+        let a = c.afters[k];
+        if (a == null || !(a >= 0)) { if (c.from === 'now') { const j0 = await swlGet(c, -1, 1, k); c.afters[k] = j0.max; saveLogCfg(); xmsg.push(k + ' : départ après le n° ' + j0.max); continue; } a = 0; }
+        let nk = 0;
+        for (let i = 0; i < 500; i++) {
+          const j = await swlGet(c, a, 1000, k);
+          if (j.max < a) { xmsg.push(k + ' : moins de QSO qu’avant (cochez « Recommencer »)'); break; }
+          if (j.n > 0) {
+            if (!job) job = new IMPORT.ImportJob({ book, by: c.by || 'SWISSLOG Web', txc: '', force: '', allowed: (call) => /^[A-Z0-9/]{3,15}$/.test(call) });
+            job.feed(String(j.adif || '')); job.flush(); nk += j.n; n += j.n;
+          }
+          if (j.upto > a) { a = j.upto; c.afters[k] = a; saveLogCfg(); }
+          if (j.n < 1000) break;
+          await new Promise((ok) => setImmediate(ok));
+        }
+        if (c.afters[k] == null) { c.afters[k] = a; saveLogCfg(); }
+        xmsg.push(k + (nk ? ' : ' + nk + ' QSO lus' : ' : à jour') + ' (n° ' + c.afters[k] + ')');
+      } catch (e) { xmsg.push(k + ' : ' + String((e && e.message) || e).slice(0, 120)); }
+    }
     const st = job ? job.state() : null;
     if (st) swlSt.added += st.added;
     swlSt.ok = true;
     swlSt.msg = n ? n + ' QSO lus : ' + st.added + ' ajoutés, ' + st.dupes + ' déjà au carnet' + (st.bad ? ', ' + st.bad + ' illisibles' : '') + (st.denied ? ', ' + st.denied + ' sans indicatif' : '') + ' (n° ' + c.after + ')'
       : 'À jour (n° ' + c.after + ')';
+    if (xmsg.length) swlSt.msg += ' — ' + xmsg.join(' ; ');
   } catch (e) {
     swlSt.ok = false;
     swlSt.msg = String((e && e.name === 'TimeoutError') ? 'SWISSLOG Web ne répond pas (30 s)' : (e && e.cause && e.cause.code) ? e.cause.code + ' : SWISSLOG Web injoignable à ' + c.url : (e && e.message) || e).slice(0, 300);
@@ -5577,7 +5604,8 @@ function onOperator(conn, m) {
       if (conn.user.admin && m.service === 'swl') {
         const c = logCfg.swl;
         if (!c.key) return send(conn, { t: 'log_test', service: 'swl', ok: false, msg: 'Pas de clé : collez celle de SWISSLOG Web puis OK' });
-        swlGet(c, -1, 1).then((j) => send(conn, { t: 'log_test', service: 'swl', ok: true, msg: 'SWISSLOG Web ' + (j.version || '') + ' joint : carnet ' + (j.carnet || '?') + ', dernier n° de QSO ' + j.max + (typeof c.after === 'number' && c.after >= 0 ? ' ; relevés jusqu’au n° ' + c.after : ' ; relève pas encore commencée') + (c.enabled ? '' : ' — cochez « Relever les QSO de SWISSLOG Web » puis OK pour la lancer') }))
+        swlGet(c, -1, 1).then(async (j) => { let cl = ''; try { const r = await fetch(c.url + '/api/link/carnets', { headers: { Authorization: 'Bearer ' + c.key, 'User-Agent': 'UltimateRemote/' + VERSION }, signal: AbortSignal.timeout(15000) }); const x = await r.json(); if (x && Array.isArray(x.carnets)) cl = ' — carnets de SWISSLOG Web : ' + x.carnets.map((k) => k.name + (k.n != null ? ' (' + k.n + ' QSO)' : '')).join(', '); } catch (e) { /* SWISSLOG Web antérieur à 4.60 */ }
+          send(conn, { t: 'log_test', service: 'swl', ok: true, msg: 'SWISSLOG Web ' + (j.version || '') + ' joint : carnet ' + (j.carnet || '?') + ', dernier n° de QSO ' + j.max + (typeof c.after === 'number' && c.after >= 0 ? ' ; relevés jusqu’au n° ' + c.after : ' ; relève pas encore commencée') + (c.enabled ? '' : ' — cochez « Relever les QSO de SWISSLOG Web » puis OK pour la lancer') + cl }); })
           .catch((e) => send(conn, { t: 'log_test', service: 'swl', ok: false, msg: String((e && e.cause && e.cause.code) ? e.cause.code + ' : SWISSLOG Web injoignable à ' + c.url : (e && e.message) || e).slice(0, 300) }));
         return;
       }

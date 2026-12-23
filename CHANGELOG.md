@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.77** — Carnet › SWISSLOG WEB : « Autres carnets de SWISSLOG Web à relever » (ex. OP0P OR0L) — leurs QSO arrivent aussi dans le carnet, chacun sous l'indicatif du carnet, avec son propre n° de relève ; « Tester » liste les carnets de SWISSLOG Web (SWISSLOG Web 4.60 ou plus récent).
 - **0.44.76** — Bandeau « Actualités DX » : défile aussi quand Windows coupe les animations ; liste relue toutes les 3 h par le serveur et toutes les heures par la page
 - **0.44.75** — Carte DX : bandeau défilant « Actualités DX » (DXpéditions en cours et à venir, d'après NG3K ADXO, lu par le serveur au plus toutes les 6 h ; GET /api/dxped)
 - **0.44.74** — Nom du site dans Google : l'accueil / (connexion) est indexable et porte les données WebSite « Ultimate Remote » (canonique, description) ; manifeste de l'application renommé « Ultimate Remote ».

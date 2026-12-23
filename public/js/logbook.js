@@ -1834,6 +1834,8 @@
       '<label>Premier passage <select name="swl.from">' + [['all', 'Tout le log de SWISSLOG Web (historique compris)'], ['now', 'Seulement les QSO enregistrés à partir de maintenant']].map(([v, t]) =>
         '<option value="' + v + '"' + ((c.from || 'all') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><small>Tout le log : par lots de 1000 QSO, quelques minutes pour 165 000 QSO.</small></label>' +
       '<label class="lg-w8">Toutes les (secondes) <input type="number" min="30" max="3600" name="swl.every" value="' + esc(c.every || 60) + '"></label>' +
+      textField('Autres carnets de SWISSLOG Web à relever', 'swl.carnets', c.carnets || '', 'Noms des carnets en plus de celui de la clé, séparés par un espace (ex. <b>OP0P OR0L</b>) : chaque QSO reste sous l’indicatif qui l’a fait. « Tester » donne la liste des carnets de SWISSLOG Web.', 'maxlength="200"') +
+      (c.afters && Object.keys(c.afters).length ? '<p class="lg-note">' + Object.entries(c.afters).map(([k, a]) => esc(k) + ' : relevé jusqu’au n° <b>' + esc(a) + '</b>').join(' · ') + '</p>' : '') +
       '<label class="lg-chk"><input type="checkbox" name="swl.restart"> Recommencer depuis le début au prochain OK (tout est relu ; les QSO déjà au carnet sont ignorés)</label>' +
       '<p class="lg-note">Relevés jusqu’au QSO n° <b>' + (typeof c.after === 'number' && c.after >= 0 ? esc(c.after) : '— (pas encore commencé)') + '</b> de SWISSLOG Web. <span data-swlst>' + esc(swlState(c.state)) + '</span></p>' +
       '<div class="lg-btns"><button class="btn" type="button" data-test="swl">Tester</button><button class="btn" type="button" data-a="swlnow">Relever maintenant</button><span class="lg-tres" data-tr="swl"></span></div>' +
@@ -1865,7 +1867,7 @@
       const k = tr.querySelector('[data-k="key"]').value.trim();
       if (c && k) out.qrz.keys[c] = k;
     });
-    out.swl = { enabled: v('swl.enabled'), url: v('swl.url'), key: v('swl.key'), from: v('swl.from'), every: Number(v('swl.every')) || 60, restart: v('swl.restart') };
+    out.swl = { enabled: v('swl.enabled'), url: v('swl.url'), key: v('swl.key'), from: v('swl.from'), every: Number(v('swl.every')) || 60, carnets: String(v('swl.carnets') || ''), restart: v('swl.restart') };
     out.udp = [];
     f.querySelectorAll('[data-g="udp"] tbody tr').forEach((tr) => {
       const g = (k) => tr.querySelector('[data-k="' + k + '"]');
