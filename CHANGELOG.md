@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.78** — Carnet › Synchronisation › **SWISSLOG Web (mon log)…** : chaque opérateur relie SON SWISSLOG Web (adresse + clé « Synchroniser avec Ultimate Remote ») — ses QSO faits ici sous son indicatif (et /P, /M…) y partent tout de suite, ceux de son SWISSLOG Web arrivent ici toutes les minutes, sous ses indicatifs seulement ; un administrateur peut régler la liaison de n'importe quel indicatif. Clés gardées sur le serveur, jamais renvoyées au navigateur (SWISSLOG Web 4.61 ou plus récent pour l'envoi).
 - **0.44.77** — Carnet › SWISSLOG WEB : « Autres carnets de SWISSLOG Web à relever » (ex. OP0P OR0L) — leurs QSO arrivent aussi dans le carnet, chacun sous l'indicatif du carnet, avec son propre n° de relève ; « Tester » liste les carnets de SWISSLOG Web (SWISSLOG Web 4.60 ou plus récent).
 - **0.44.76** — Bandeau « Actualités DX » : défile aussi quand Windows coupe les animations ; liste relue toutes les 3 h par le serveur et toutes les heures par la page
 - **0.44.75** — Carte DX : bandeau défilant « Actualités DX » (DXpéditions en cours et à venir, d'après NG3K ADXO, lu par le serveur au plus toutes les 6 h ; GET /api/dxped)

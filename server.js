@@ -1198,7 +1198,9 @@ const LOGCFG_DEFAULT = {
   lotw: { auto: false, tqsl: process.platform === 'win32' ? 'C:\\Program Files (x86)\\TrustedQSL\\tqsl.exe' : '/usr/bin/tqsl', tqslDir: '', location: '', password: '', login: '', webPassword: '', delay: 0, lastConfirm: '' },
   // SWISSLOG Web (log web, sur ce VPS ou ailleurs) : ses QSO relevés dans le carnet (curseur « after » = dernier n° relevé ; null = à démarrer)
   swl: { enabled: false, url: 'http://127.0.0.1:9100', key: '', from: 'all', every: 60, after: null, by: '', carnets: '', afters: {} }, // carnets : autres carnets de SWISSLOG Web à relever (OP0P OR0L…), chacun avec son n°
-  udp: []
+  udp: [],
+  // liaison SWISSLOG Web de chaque opérateur : swlu[INDICATIF] = { url, key, auto, after, pull, push } (jamais renvoyée au navigateur)
+  swlu: {}
 };
 let logCfg = (() => {
   let c = {};
@@ -1274,6 +1276,7 @@ function acctPublic(s, call) {
 function logCfgPublic() {
   const o = JSON.parse(JSON.stringify(logCfg));
   for (const sv of Object.keys(ACCT_FIELDS)) if (o[sv]) delete o[sv].accounts; // jamais les identifiants par indicatif
+  delete o.swlu; // liaisons SWISSLOG Web des opérateurs : clés gardées sur le serveur
   for (const [s, keys] of Object.entries(SECRETS)) for (const k of keys) { o[s]['has_' + k] = !!o[s][k]; o[s][k] = ''; }
   o.qrz.has_keys = {};
   for (const [c, v] of Object.entries(o.qrz.keys || {})) o.qrz.has_keys[c] = !!v;
@@ -1670,6 +1673,54 @@ async function swlPoll(force) {
   }
 }
 setTimeout(() => { swlPoll(true); setInterval(() => swlPoll(false), 15000); }, 20000);
+// ------------------------------------------------------------------ SWISSLOG Web de chaque opérateur (liaison par utilisateur)
+// Chaque OM colle SA clé (son SWISSLOG Web : Fichier › Synchroniser avec Ultimate Remote › Créer la clé) dans Synchronisation ›
+// SWISSLOG Web (mon log). Ses QSO faits ici sous son indicatif (et ses variantes /P, /M, PA/…) partent dans SON SWISSLOG Web ;
+// ceux de son SWISSLOG Web arrivent dans ce carnet, sous ses indicatifs seulement (jamais ceux d'un autre). Aller-retour : doublon ignoré.
+const swluBase = (c) => String(c || '').toUpperCase().replace(/[<>]/g, '').split('/').reduce((a, x) => (x.length > a.length ? x : a), '');
+function swluAcct(call) {
+  const L = logCfg.swlu || {}, c = String(call || '').toUpperCase(); if (L[c]) return [c, L[c]];
+  const b = swluBase(c); for (const k of Object.keys(L)) if (swluBase(k) === b) return [k, L[k]]; return [null, null];
+}
+function swluUrlOk(u, admin) { u = String(u || '').trim().replace(/\/+$/, ''); if (u.length > 200) return '';
+  if (/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?(\/[^\s?#]*)?$/i.test(u)) return u;
+  if (/^http:\/\/127\.0\.0\.1:9100$/.test(u)) return u; // SWISSLOG Web de ce serveur (comptes inscrits compris : la clé choisit le log)
+  return admin && /^https?:\/\/[^\s/?#]+(:\d+)?(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
+async function swluPush(q) {
+  try { const [k, a] = swluAcct(q.station_callsign); if (!a || !a.auto || !a.url || !a.key) return;
+    const r = await fetch(a.url + '/api/link/qso', { method: 'POST', headers: { Authorization: 'Bearer ' + a.key, 'Content-Type': 'text/plain', 'User-Agent': 'UltimateRemote/' + VERSION },
+      body: LB.toAdif([q], 'UltimateRemote', VERSION), signal: AbortSignal.timeout(30000) });
+    let j = null; try { j = await r.json(); } catch (e) { /* */ }
+    a.push = { t: Date.now(), ok: r.ok, msg: r.ok ? (j && j.added ? q.call + ' ajouté' + (j.carnets && j.carnets.length ? ' (carnet ' + j.carnets.join(', ') + ')' : '') : q.call + ' déjà dans SWISSLOG Web') : (r.status === 401 ? 'clé refusée par SWISSLOG Web' : (j && j.error) || 'HTTP ' + r.status + (r.status === 404 ? ' (SWISSLOG Web 4.61 ou plus récent ?)' : '')) };
+    saveLogCfg(); journal('swlu_push', { for: k, qso: q.call, ok: r.ok });
+  } catch (e) { const [, a] = swluAcct(q.station_callsign); if (a) { a.push = { t: Date.now(), ok: false, msg: String((e && e.cause && e.cause.code) || (e && e.message) || e).slice(0, 200) }; saveLogCfg(); } }
+}
+const swluBusy = new Set(), swluAt = {};
+async function swluPoll(force) {
+  for (const [k, a] of Object.entries(logCfg.swlu || {})) {
+    if (!a.auto || !a.url || !a.key || swluBusy.has(k)) continue;
+    if (!force && Date.now() - (swluAt[k] || 0) < 60000) continue; swluAt[k] = Date.now(); swluBusy.add(k);
+    let job = null, n = 0;
+    try {
+      const b = swluBase(k); if (!(a.after >= 0)) a.after = 0;
+      for (let i = 0; i < 500; i++) {
+        const j = await swlGet(a, a.after, 1000);
+        if (j.max < a.after) { a.pull = { t: Date.now(), ok: false, msg: 'SWISSLOG Web a moins de QSO qu’avant (autre carnet ?) : « Recommencer »' }; break; }
+        if (j.n > 0) { if (!job) job = new IMPORT.ImportJob({ book, by: k, txc: '', force: '', allowed: (c) => /^[A-Z0-9/]{3,15}$/.test(c) && swluBase(c) === b });
+          job.feed(String(j.adif || '')); job.flush(); n += j.n; }
+        if (j.upto > a.after) { a.after = j.upto; saveLogCfg(); }
+        if (j.n < 1000) break;
+        await new Promise((ok) => setImmediate(ok));
+      }
+      const st = job ? job.state() : null;
+      if (!a.pull || a.pull.ok !== false || n) a.pull = { t: Date.now(), ok: true, msg: n ? n + ' QSO lus : ' + st.added + ' ajoutés, ' + st.dupes + ' déjà au carnet' + (st.denied ? ', ' + st.denied + ' d’un autre indicatif (ignorés)' : '') + ' (n° ' + a.after + ')' : 'À jour (n° ' + a.after + ')' };
+      if (job && st.added) for (const c of ops) send(c, { t: 'log_changed' });
+    } catch (e) { a.pull = { t: Date.now(), ok: false, msg: String((e && e.name === 'TimeoutError') ? 'SWISSLOG Web ne répond pas (30 s)' : (e && e.cause && e.cause.code) ? e.cause.code + ' : SWISSLOG Web injoignable' : (e && e.message) || e).slice(0, 300) }; }
+    finally { swluBusy.delete(k); saveLogCfg(); }
+  }
+}
+setTimeout(() => { swluPoll(true).catch(() => {}); setInterval(() => swluPoll(false).catch(() => {}), 15000); }, 25000);
+function swluPublic(call) { const a = (logCfg.swlu || {})[call] || {}; return { call, url: a.url || '', hasKey: !!a.key, auto: !!a.auto, after: a.after >= 0 ? a.after : null, pull: a.pull || null, push: a.push || null }; }
 
 // Spot vers le DX cluster (case « Spot au log » cochée à l'enregistrement du QSO, ou bouton SPOT) : envoyé sous
 // l'INDICATIF DE L'OPÉRATEUR (son compte, ex. ON6DP), pas sous le TX CALL ni l'indicatif de connexion de la carte de
@@ -5323,6 +5374,7 @@ function onOperator(conn, m) {
         sync.auto(q, { club, by: club ? '' : String(q.station_callsign || '') });
         // Logbook du PC de l'opérateur (Swisslog, Log4OM…) par son Agent LoTW, même derrière un CGNAT
         try { AGENTS.forward(q, (fmt) => udpPacket(q, fmt)); } catch (e) { console.error('Agent UDP : ' + e.message); }
+        swluPush(q); // SWISSLOG Web de l'opérateur (liaison par utilisateur)
         if (!club && !LOG_SERVICES.some((s) => auto[s])) send(conn, { t: 'notice', level: 'info', msg: 'QSO enregistré sous ' + q.station_callsign + ' : pas d’envoi vers les logs en ligne du club. Vos propres logs en ligne : Synchronisation ▾ (vos identifiants, envoi automatique possible).' });
         send(conn, { t: 'log_saved', qso: qsoForClient(q), auto, tag: logTag(m) });
         qrzFill(q);
@@ -5630,6 +5682,28 @@ function onOperator(conn, m) {
     case 'log_agent_del':
       if (!AGENTS.remove(String(m.id || ''), conn.user)) return send(conn, { t: 'notice', level: 'error', msg: 'Agent LoTW introuvable' });
       return send(conn, { t: 'notice', level: 'info', msg: 'Agent LoTW retiré : ce PC ne peut plus signer (appairez-le à nouveau pour le reprendre).' });
+    // SWISSLOG Web (mon log) : un membre règle la liaison de son propre indicatif ; un administrateur, celle de n'importe quel indicatif
+    case 'swlu_get': case 'swlu_set': case 'swlu_test': case 'swlu_now': {
+      const call = String(m.call || '').toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 15);
+      if (!call || (!conn.user.admin && ownCalls(conn.user).indexOf(call) < 0)) return send(conn, { t: 'notice', level: 'error', msg: 'SWISSLOG Web : votre propre indicatif seulement' });
+      logCfg.swlu = logCfg.swlu || {};
+      if (m.t === 'swlu_set') {
+        const a = Object.assign({}, logCfg.swlu[call] || {}), was = (a.url || '') + '|' + (a.key || '');
+        if (m.url !== undefined) { const u = swluUrlOk(m.url, conn.user.admin); if (String(m.url).trim() && !u) return send(conn, { t: 'swlu', st: swluPublic(call), err: 'Adresse refusée : https://… (adresse internet de votre SWISSLOG Web), ou http://127.0.0.1:9100 pour celui de ce serveur' }); a.url = u; }
+        if (m.key === '__effacer__') delete a.key; else if (m.key) { if (!/^[A-Za-z0-9/_-]{1,20}\.[a-f0-9]{48}$/.test(String(m.key).trim())) return send(conn, { t: 'swlu', st: swluPublic(call), err: 'Clé illisible : copiez la clé entière donnée par SWISSLOG Web (Fichier › Synchroniser avec Ultimate Remote › Créer la clé)' }); a.key = String(m.key).trim(); }
+        if (typeof m.auto === 'boolean') a.auto = m.auto;
+        if (m.restart || was !== (a.url || '') + '|' + (a.key || '')) { delete a.after; delete a.pull; delete a.push; }
+        if (a.url || a.key) logCfg.swlu[call] = a; else delete logCfg.swlu[call];
+        saveLogCfg(); journal('swlu_set', { call: conn.user.call, for: call }); swluAt[call] = 0; setTimeout(() => swluPoll(false).catch(() => {}), 500);
+        return send(conn, { t: 'swlu', st: swluPublic(call), saved: true });
+      }
+      if (m.t === 'swlu_test') { const a = logCfg.swlu[call]; if (!a || !a.url || !a.key) return send(conn, { t: 'swlu_test', call, ok: false, msg: 'Adresse et clé de votre SWISSLOG Web d’abord, puis Enregistrer' });
+        swlGet(a, -1, 1).then((j) => send(conn, { t: 'swlu_test', call, ok: true, msg: 'SWISSLOG Web ' + (j.version || '') + ' joint : carnet ' + (j.carnet || '?') + ', dernier n° de QSO ' + j.max }))
+          .catch((e) => send(conn, { t: 'swlu_test', call, ok: false, msg: String((e && e.cause && e.cause.code) ? e.cause.code + ' : SWISSLOG Web injoignable à ' + a.url : (e && e.message) || e).slice(0, 300) }));
+        return; }
+      if (m.t === 'swlu_now') { swluAt[call] = 0; swluPoll(false).catch(() => {}).then(() => send(conn, { t: 'swlu', st: swluPublic(call) })); return send(conn, { t: 'swlu', st: Object.assign(swluPublic(call), { busy: true }) }); }
+      return send(conn, { t: 'swlu', st: swluPublic(call) });
+    }
     case 'log_acct_get': {
       const sv = String(m.service || ''), call = String(m.call || '').toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 15);
       if (!ACCT_FIELDS[sv] || !call) return;

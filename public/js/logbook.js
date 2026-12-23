@@ -160,6 +160,7 @@
           <button type="button" role="menuitem" data-s="eqsl">Synchronisation eQSL…</button>
           <button type="button" role="menuitem" data-s="clublog">Synchronisation ClubLog…</button>
           <button type="button" role="menuitem" data-s="qrz">Synchronisation QRZ…</button>
+          <button type="button" role="menuitem" data-a="swlu" title="Votre propre SWISSLOG Web : vos QSO faits ici y partent, ceux de votre SWISSLOG Web arrivent ici (vos indicatifs seulement)">SWISSLOG Web (mon log)…</button>
           <button type="button" role="menuitem" data-a="qrzfill" title="Les QSO de la liste (TX call choisi, recherche, filtres de colonne : tout le carnet, pas seulement les lignes affichées) dont le nom, le QTH ou le locator manque : complétés avec la fiche QRZ.com du correspondant, cases vides seulement">🔎 Compléter nom / QTH / locator (QRZ.com)…</button>
           <hr class="lg-msep">
           <button type="button" role="menuitem" data-a="cfg" title="Réglages des carnets en ligne, de QRZ.com et des ports UDP">⚙ Configuration…</button>
@@ -323,6 +324,7 @@
     }));
     root.querySelector('.lg-mlist [data-a="cfg"]').addEventListener('click', () => { closeMenus(); openCfg(); });
     // Compléter nom / QTH / locator avec QRZ.com : toute la vue (comme « Vue affichée »), ou arrêter le travail en cours
+    root.querySelector('.lg-mlist [data-a="swlu"]').addEventListener('click', () => { closeMenus(); openSwlu(); });
     root.querySelector('.lg-mlist [data-a="qrzfill"]').addEventListener('click', () => {
       closeMenus();
       if (qfRun) { if (window.confirm('Compléter avec QRZ.com est en cours. L’arrêter ? (ce qui est déjà complété reste)')) api.send({ t: 'log_qrzfill', stop: true }); return; }
@@ -1364,6 +1366,44 @@
   // ---------- Synchronisation (LoTW, eQSL, ClubLog, QRZ Logbook)
   const STEPS = [['export', 'Exporter les QSOs'], ['sign', 'Signer les QSOs (TQSL)'], ['upload', 'Téléchargement vers LoTW'], ['fetch', 'Obtenir les confirmations LoTW'],
     ['import', 'Importer les confirmations'], ['status', 'Statut d’actualisation']];
+  // ------------------------------------------------------------------ SWISSLOG Web (mon log) : liaison de chaque opérateur avec SON SWISSLOG Web
+  let swdlg = null;
+  function openSwlu() {
+    const own = myLogCall();
+    if (!me.admin && !own) return say('SWISSLOG Web (mon log) : pour les membres qui émettent sous leur propre indicatif.', 'warn');
+    if (swdlg && swdlg.open) swdlg.close();
+    const list = me.admin ? calls.filter((c) => stCalls.indexOf(c) < 0) : calls.filter((c) => stCalls.indexOf(c) < 0);
+    const d = mkDlg('lg-swlu', '<form method="dialog"><h3>SWISSLOG Web (mon log)</h3>' +
+      '<p class="lg-note"><b>Votre</b> SWISSLOG Web relié à ce carnet : vos QSO faits ici sous votre indicatif y partent tout de suite ; ceux de votre SWISSLOG Web arrivent ici, sous <b>vos</b> indicatifs seulement (jamais ceux d’un autre). Un QSO qui fait l’aller-retour n’est pas doublé.</p>' +
+      '<label><b>Indicatif</b> ' + (me.admin ? '<input name="call" list="swlu-calls" maxlength="15" value="' + esc(own || list[0] || '') + '"><datalist id="swlu-calls">' + list.map((c) => '<option>' + esc(c) + '</option>').join('') + '</datalist>'
+        : '<select name="call">' + list.map((c) => '<option' + (c === own ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>') + '</label>' +
+      '<label><b>Adresse de votre SWISSLOG Web</b><input name="url" maxlength="200" placeholder="https://swisslog.on6dp.be"><small>Ex. <b>https://swisslog.on6dp.be</b> (compte inscrit) ou l’adresse internet de votre propre SWISSLOG Web.</small></label>' +
+      '<label><b>Clé de votre SWISSLOG Web</b><span class="lg-pw"><input type="password" name="key" autocomplete="new-password"><button type="button" class="lg-eye" title="Afficher / masquer">👁</button></span>' +
+      '<small>Dans <b>votre</b> SWISSLOG Web : <b>Fichier › Synchroniser avec Ultimate Remote › Créer la clé</b>, puis collez-la ici. Gardée sur ce serveur, jamais réaffichée ; vide = inchangée.</small></label>' +
+      '<label class="lg-chk"><input type="checkbox" name="auto"> <b>Synchroniser automatiquement</b> (mes nouveaux QSO → mon SWISSLOG Web ; mon SWISSLOG Web → ce carnet, toutes les minutes)</label>' +
+      '<label class="lg-chk"><input type="checkbox" name="restart"> Relire tout mon SWISSLOG Web au prochain Enregistrer (les QSO déjà ici sont ignorés)</label>' +
+      '<p class="lg-note" data-swst>Chargement…</p><p class="lg-tres" data-swt></p>' +
+      '<div class="md-act"><button class="btn" type="button" data-a="test">Tester</button><button class="btn" type="button" data-a="now">Relever maintenant</button>' +
+      '<span></span><button class="btn" value="cancel">Fermer</button><button class="btn btn-primary" type="button" data-a="save">Enregistrer</button></div></form>');
+    swdlg = d; const f = d.querySelector('form');
+    const eye = d.querySelector('.lg-eye'); eye.addEventListener('click', () => { f.key.type = f.key.type === 'password' ? 'text' : 'password'; });
+    const ask = () => { if (f.call.value) api.send({ t: 'swlu_get', call: f.call.value.toUpperCase() }); };
+    f.call.addEventListener('change', ask);
+    d.querySelector('[data-a="save"]').addEventListener('click', () => api.send({ t: 'swlu_set', call: f.call.value.toUpperCase(), url: f.url.value.trim(), key: f.key.value.trim(), auto: f.auto.checked, restart: f.restart.checked }));
+    d.querySelector('[data-a="test"]').addEventListener('click', () => { d.querySelector('[data-swt]').textContent = 'Test…'; api.send({ t: 'swlu_test', call: f.call.value.toUpperCase() }); });
+    d.querySelector('[data-a="now"]').addEventListener('click', () => api.send({ t: 'swlu_now', call: f.call.value.toUpperCase() }));
+    ask();
+  }
+  function swluShow(m) {
+    if (!swdlg || !swdlg.open) return; const f = swdlg.querySelector('form'), st = m.st || {};
+    if (String(f.call.value).toUpperCase() !== st.call) return;
+    f.url.value = st.url || ''; f.key.value = ''; f.key.placeholder = st.hasKey ? '•••••• enregistrée — vide = inchangée' : ''; f.auto.checked = !!st.auto; f.restart.checked = false;
+    const t = (x) => (x && x.t ? new Date(x.t).toLocaleString('fr-BE') : '');
+    swdlg.querySelector('[data-swst]').innerHTML = (m.err ? '<b class="lg-err">✗ ' + esc(m.err) + '</b><br>' : m.saved ? '<b>✓ Enregistré.</b><br>' : '') +
+      (st.busy ? 'Relève en cours…<br>' : '') +
+      'Relève (SWISSLOG Web → ici) : ' + (st.pull ? (st.pull.ok ? '✓ ' : '✗ ') + esc(st.pull.msg) + ' — ' + t(st.pull) : st.after != null ? 'n° ' + st.after : 'pas encore faite') + '<br>' +
+      'Envoi (ici → SWISSLOG Web) : ' + (st.push ? (st.push.ok ? '✓ ' : '✗ ') + esc(st.push.msg) + ' — ' + t(st.push) : 'aucun QSO envoyé pour l’instant');
+  }
   function openSync(s) {
     const own = myLogCall();
     if (!me.admin && !own) return say('Synchronisation : réservée aux administrateurs et aux membres qui émettent sous leur propre indicatif.', 'warn');
@@ -2217,6 +2257,10 @@
       agentsDraw();
     } else if (m.t === 'log_agent_code') {
       agentCode(m);
+    } else if (m.t === 'swlu') {
+      swluShow(m);
+    } else if (m.t === 'swlu_test') {
+      const out = swdlg && swdlg.open && swdlg.querySelector('[data-swt]'); if (out) out.textContent = (m.ok ? '✓ ' : '✗ ') + m.msg;
     } else if (m.t === 'log_acct') {
       if (!sdlg || !sdlg.el.open || sdlg.service !== m.service) return;
       const f = sdlg.el.querySelector('form');
