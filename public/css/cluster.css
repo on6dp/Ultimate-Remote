@@ -70,14 +70,15 @@
 .cl-body[data-msz='2'] .cl-map { width: min(100%, calc(60vh * 720 / 276)); }
 .cl-body[data-msz='0'] .cl-map, .cl-body[data-msz='0'] .cl-legend { display: none; }
 .cl-map svg { display: block; width: 100%; height: 100%; cursor: default; }
-.cl-map .land { fill: #1d3249; stroke: #5d8ab8; stroke-width: .6; } /* côtes bien visibles sur le fond sombre (0.44.82) */
-.cl-map .bord { fill: none; stroke: #47688c; stroke-width: .4; }
-.cl-map .grat { fill: none; stroke: #16273a; stroke-width: .4; }
+.cl-map svg { --z: 1; touch-action: none; }
+.cl-map .land { fill: #1d3249; stroke: #5d8ab8; stroke-width: calc(.6px / var(--z)); } /* côtes bien visibles ; traits fins même en zoom (--z) */
+.cl-map .bord { fill: none; stroke: #47688c; stroke-width: calc(.4px / var(--z)); }
+.cl-map .grat { fill: none; stroke: #16273a; stroke-width: calc(.4px / var(--z)); }
 .cl-map .night { fill: #000; opacity: .32; pointer-events: none; }
 .cl-map .twi { fill: none; stroke: #000; opacity: .16; stroke-width: 12; stroke-linejoin: round; pointer-events: none; }
-.cl-map .term { fill: none; stroke: #f2cf4a; opacity: .35; stroke-width: .6; stroke-dasharray: 2 2; pointer-events: none; }
-.cl-map .sp { fill: none; stroke-width: .7; opacity: .42; pointer-events: none; }
-.cl-map .gc { fill: none; stroke: #00d4ff; stroke-width: 1.3; stroke-dasharray: 4 3; pointer-events: none; }
+.cl-map .term { fill: none; stroke: #f2cf4a; opacity: .35; stroke-width: calc(.6px / var(--z)); stroke-dasharray: calc(2px / var(--z)) calc(2px / var(--z)); pointer-events: none; }
+.cl-map .sp { fill: none; stroke-width: calc(.7px / var(--z)); opacity: .42; pointer-events: none; }
+.cl-map .gc { fill: none; stroke: #00d4ff; stroke-width: calc(1.3px / var(--z)); stroke-dasharray: calc(4px / var(--z)) calc(3px / var(--z)); pointer-events: none; }
 .cl-map .home { fill: #ffe600; stroke: #0a1420; stroke-width: .8; }
 .cl-map .homel { fill: #ffe600; font: 900 7px system-ui, 'Segoe UI', Arial, sans-serif; paint-order: stroke; stroke: #0a1420; stroke-width: 2px; pointer-events: none; }
 .cl-map .mk { cursor: pointer; }
@@ -86,6 +87,12 @@
 .cl-map .mk text { font: 800 5.5px system-ui, 'Segoe UI', Arial, sans-serif; fill: #fff; paint-order: stroke; stroke: #0a1420; stroke-width: 1.6px; pointer-events: none; }
 .cl-map .mk.hl circle.b, .cl-map .mk:hover circle.b { stroke: #fff; stroke-width: 1.2; }
 .cl-map .mk.sel circle.b { stroke: #00d4ff; stroke-width: 1.6; }
+/* zoom de la carte du monde : la main pour la glisser, ⟲ pour revenir à la vue entière */
+.cl-map.zoomed svg { cursor: grab; }
+.cl-map.dragging svg { cursor: grabbing; }
+.cl-zr { position: absolute; top: 6px; left: 6px; z-index: 4; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #2c4058; background: rgba(11, 16, 24, .85); color: #cfe3ff; font-size: 16px; line-height: 1; cursor: pointer; }
+.cl-zr:hover { border-color: #5d8ab8; color: #fff; }
+.cl-zr[hidden] { display: none; }
 .cl-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 320px; padding: 7px 10px; border-radius: 8px; background: rgba(11, 16, 24, .96); border: 1px solid #2c3b50; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
 .cl-tip b { color: #fff; }
 .cl-tip .x { color: #94a3b8; }

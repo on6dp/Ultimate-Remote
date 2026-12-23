@@ -28,6 +28,9 @@
   const MODES = [['CW', 'CW'], ['PH', 'Phonie'], ['DIGI', 'Numérique']];
   const CONTS = ['EU', 'AF', 'AS', 'NA', 'SA', 'OC', 'AN'];
   const PROGS = ['POTA', 'SOTA', 'WWFF', 'IOTA', 'GMA', 'LLOTA', 'WWBOTA', 'HEMA'];
+  // Nom montré : WWBOTA (Worldwide Bunkers On The Air) s'appelle « BOTA » comme dans le carnet (références B/ON-0001…)
+  const PLAB = { WWBOTA: 'BOTA' };
+  const plab = (p) => PLAB[p] || p;
   const KNOWN = new Set(PROGS);
   // « AUCUN » : spots sans référence de programme (le DX « classique » du cluster)
   const progHas = (s, v) => v === 'AUCUN' ? !(s.rx || s.r).length : (s.rx || s.r).some((r) => r[0] === v || (v === 'AUTRES' && !KNOWN.has(r[0])));
@@ -206,7 +209,7 @@
   function drawXota(xo) {
     const el = $('clXota');
     if (!xo || !Object.keys(xo).length) { el.textContent = 'Programmes reconnus dans les commentaires des spots du cluster.'; el.title = ''; return; }
-    const N = { pota: 'POTA', wwff: 'WWFF', spothole: 'Spothole (SOTA, GMA, LLOTA, WWBOTA, HEMA…)' };
+    const N = { pota: 'POTA', wwff: 'WWFF', spothole: 'Spothole (SOTA, GMA, LLOTA, BOTA, HEMA…)' };
     el.textContent = 'Aussi lus chez : ' + Object.keys(xo).map((k) => (N[k] || k) + (xo[k] && xo[k] !== 'ok' ? ' ⚠' : '')).join(', ') + '.';
     el.title = Object.keys(xo).map((k) => (N[k] || k) + ' : ' + (xo[k] === 'ok' ? 'lu' : xo[k] || 'en attente')).join('\n');
   }
@@ -243,7 +246,7 @@
   chips($('clModes'), MODES, 'modes');
   chips($('clDxc'), CONTS, 'dxc');
   chips($('clDec'), CONTS, 'dec');
-  chips($('clProg'), PROGS.concat([['AUTRES', 'Autres'], ['AUCUN', 'Sans programme']]), 'prog');
+  chips($('clProg'), PROGS.map((p) => [p, plab(p)]).concat([['AUTRES', 'Autres'], ['AUCUN', 'Sans programme']]), 'prog');
   for (const el of ['clBands', 'clModes', 'clDxc', 'clDec', 'clProg']) $(el).title = 'Clic : seulement celle-ci (2ᵉ clic : toutes) ; Ctrl + clic : en ajouter ou en retirer une';
   $('clSt').value = F.st;
   $('clAge').value = String(F.age);
@@ -300,6 +303,56 @@
     for (let la = -60; la <= 60; la += 30) g += 'M0 ' + Y(la) + 'H720';
     $('clGrat').setAttribute('d', g);
   }
+  // Zoom à la molette (autour du pointeur, jusqu'à ×12), carte déplacée en la glissant ; double-clic ou ⟲ : vue entière.
+  // Les ronds, losanges et l'étoile gardent leur taille à l'écran (à peine plus grands en zoom) ; traits fins (--z en CSS).
+  const VB0 = [0, 24, 720, 276];
+  let VB = VB0.slice(), dragMv = false, drag = null;
+  const zoomK = () => 720 / VB[2];
+  const mkS = () => (1 / Math.pow(zoomK(), 0.8)).toFixed(3);
+  const mkT = (x, y) => ' data-xy="' + x.toFixed(1) + ' ' + y.toFixed(1) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + mkS() + ')"';
+  const clampVB = (v) => { v[0] = Math.min(720 - v[2], Math.max(0, v[0])); v[1] = Math.min(360 - v[3], Math.max(0, v[1])); return v; };
+  function applyZoom() {
+    svg.setAttribute('viewBox', VB.map((v) => +v.toFixed(2)).join(' '));
+    svg.style.setProperty('--z', zoomK().toFixed(3));
+    const s = mkS();
+    for (const g of svg.querySelectorAll('[data-xy]')) g.setAttribute('transform', 'translate(' + g.dataset.xy + ') scale(' + s + ')');
+    $('clMapW').classList.toggle('zoomed', zoomK() > 1.01);
+    $('clZoomR').hidden = zoomK() <= 1.01;
+  }
+  function zoomReset() { VB = VB0.slice(); applyZoom(); }
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const px = VB[0] + (e.clientX - r.left) / r.width * VB[2], py = VB[1] + (e.clientY - r.top) / r.height * VB[3];
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+    const w = Math.min(720, Math.max(90, VB[2] * Math.pow(1.0015, dy))); // ×8 au plus (fond de carte au 1:110 000 000)
+    if (w >= 719.5) return zoomReset();
+    const h = w * 276 / 720;
+    VB = clampVB([px - (px - VB[0]) * w / VB[2], py - (py - VB[1]) * h / VB[3], w, h]);
+    tip.hidden = true;
+    applyZoom();
+  }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || zoomK() <= 1.01) return;
+    drag = { x: e.clientX, y: e.clientY, vb: VB.slice(), id: e.pointerId, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return; // simple clic : la sélection d'un pays reste possible
+    if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch (er) { /* */ } $('clMapW').classList.add('dragging'); tip.hidden = true; }
+    const r = svg.getBoundingClientRect();
+    VB = clampVB([drag.vb[0] - dx * VB[2] / r.width, drag.vb[1] - dy * VB[3] / r.height, VB[2], VB[3]]);
+    applyZoom();
+  });
+  window.addEventListener('pointerup', () => {
+    if (drag && drag.moved) { dragMv = true; setTimeout(() => { dragMv = false; }, 0); } // le clic qui suit un glisser ne compte pas
+    drag = null;
+    $('clMapW').classList.remove('dragging');
+  });
+  svg.addEventListener('dblclick', (e) => { if (!e.target.closest('.mk')) zoomReset(); });
+  $('clZoomR').addEventListener('click', zoomReset);
   fetch('/img/world-110m.json', { cache: 'force-cache' }).then((r) => r.json()).then((w) => {
     $('clLand').setAttribute('d', w.land || '');
     $('clBord').setAttribute('d', w.borders || '');
@@ -360,11 +413,11 @@
     const h = SRC.home, g = $('clHome');
     if (!h) { g.innerHTML = ''; return; }
     const x = X(h.lon), y = Y(h.lat), s = 4.2;
-    // Étoile : la station du club
+    // Étoile : la station du club (dessinée autour de 0,0 : même taille à l'écran quel que soit le zoom)
     let d = '';
-    for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? s * 0.45 : s; d += (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); }
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? s * 0.45 : s; d += (i ? 'L' : 'M') + (rr * Math.cos(a)).toFixed(2) + ' ' + (rr * Math.sin(a)).toFixed(2); }
     const me = W.station || '';
-    g.innerHTML = '<path class="home" d="' + d + 'Z"><title>Station du club ' + esc(h.grid) + '</title></path><text class="homel" x="' + (x + 6) + '" y="' + (y + 2.5) + '">' + esc(me || h.grid) + '</text>';
+    g.innerHTML = '<g' + mkT(x, y) + '><path class="home" d="' + d + 'Z"><title>Station du club ' + esc(h.grid) + '</title></path><text class="homel" x="6" y="2.5">' + esc(me || h.grid) + '</text></g>';
   }
 
   // ------------------------------------------------------------------ rendu
@@ -434,7 +487,7 @@
     const MAX = 400;
     tb.innerHTML = vis.slice(0, MAX).map((s) => {
       const st = status(s), d = new Date(s.at);
-      const ref = (s.rx || s.r).map((r) => (r[1] ? r[0] + ' ' + r[1] : r[0])).join(' · ');
+      const ref = (s.rx || s.r).map((r) => (r[1] ? plab(r[0]) + ' ' + r[1] : plab(r[0]))).join(' · ');
       return '<tr data-k="' + esc(s.key) + '" class="st-' + (st || 'x') + (selSpot === s.key ? ' sel' : '') + (tk && Math.abs(tk - s.f) < 0.6 ? ' trx' : '') + '" style="--bc:' + (BCOL[s.b] || BCOL['?']) + '">' +
         '<td class="t">' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + '</td>' +
         '<td class="f">' + fmtK(s.f) + '</td>' +
@@ -473,17 +526,17 @@
     for (const g of gs) {
       const last = g.list.reduce((a, b) => (b.at > a.at ? b : a));
       const x = X(g.lo), y = Y(g.la), r = 2.3 + Math.min(4.5, Math.sqrt(g.list.length) * 1.1);
-      const ring = g.best === 'NEW' || g.best === 'NB' || g.best === 'NM' ? '<circle class="r" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 1.8).toFixed(1) + '" stroke="' + ST[g.best][1] + '"/>' : '';
-      out.push('<g class="mk' + (sel === (g.p || '') ? ' sel' : '') + '" data-p="' + esc(g.p || '') + '">' + ring +
-        '<circle class="b" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (BCOL[last.b] || BCOL['?']) + '"/>' +
-        (g.list.length > 1 ? '<text x="' + x.toFixed(1) + '" y="' + (y + 1.9).toFixed(1) + '" text-anchor="middle">' + g.list.length + '</text>' : '') + '</g>');
+      const ring = g.best === 'NEW' || g.best === 'NB' || g.best === 'NM' ? '<circle class="r" r="' + (r + 1.8).toFixed(1) + '" stroke="' + ST[g.best][1] + '"/>' : '';
+      out.push('<g class="mk' + (sel === (g.p || '') ? ' sel' : '') + '" data-p="' + esc(g.p || '') + '"' + mkT(x, y) + '>' + ring +
+        '<circle class="b" r="' + r.toFixed(1) + '" fill="' + (BCOL[last.b] || BCOL['?']) + '"/>' +
+        (g.list.length > 1 ? '<text y="1.9" text-anchor="middle">' + g.list.length + '</text>' : '') + '</g>');
     }
     // Programmes (POTA, SOTA, WWFF…) : un losange à la position de la référence (parc, sommet…), couleur de la bande
     for (const s of xs) {
       const x = X(s.lo), y = Y(s.la), st = status(s);
-      const dia = (r) => 'M' + x.toFixed(1) + ' ' + (y - r).toFixed(1) + 'L' + (x + r).toFixed(1) + ' ' + y.toFixed(1) + 'L' + x.toFixed(1) + ' ' + (y + r).toFixed(1) + 'L' + (x - r).toFixed(1) + ' ' + y.toFixed(1) + 'Z';
+      const dia = (r) => 'M0 ' + (-r) + 'L' + r + ' 0L0 ' + r + 'L' + (-r) + ' 0Z';
       const ring = st === 'NEW' || st === 'NB' || st === 'NM' ? '<path class="r" d="' + dia(5.4) + '" stroke="' + ST[st][1] + '"/>' : '';
-      out.push('<g class="mk xk' + (selSpot === s.key && !sel ? ' sel' : '') + '" data-k="' + esc(s.key) + '">' + ring + '<path class="b" d="' + dia(3.4) + '" fill="' + (BCOL[s.b] || BCOL['?']) + '"/></g>');
+      out.push('<g class="mk xk' + (selSpot === s.key && !sel ? ' sel' : '') + '" data-k="' + esc(s.key) + '"' + mkT(x, y) + '>' + ring + '<path class="b" d="' + dia(3.4) + '" fill="' + (BCOL[s.b] || BCOL['?']) + '"/></g>');
     }
     $('clMk').innerHTML = out.join('');
     // Trajets des spotters vers les stations entendues (chemins ouverts)
@@ -567,7 +620,7 @@
     const el = s.la != null ? sunEl(s.la, s.lo, now) : 0;
     const st = status(s), d = new Date(s.at);
     box.innerHTML = '<button type="button" class="x" data-x="1" title="Fermer" aria-label="Fermer">✕</button>' +
-      '<h3>' + esc(s.call) + '<small>' + esc(s.prog + (s.ref ? ' ' + s.ref : '')) + '</small></h3>' +
+      '<h3>' + esc(s.call) + '<small>' + esc(plab(s.prog) + (s.ref ? ' ' + s.ref : '')) + '</small></h3>' +
       '<dl>' + (s.rn ? '<dt>Référence</dt><dd>' + esc(s.rn) + '</dd>' : '') +
       '<dt>Pays</dt><dd>' + esc((s.n || '?') + (s.p ? ' (' + s.p + ')' : '') + (s.c ? ' · ' + s.c : '')) + '</dd>' +
       (da ? '<dt>Depuis ' + esc(SRC.home.grid) + '</dt><dd>' + da[0].toLocaleString('fr-BE') + ' km · azimut ' + da[1] + '° (long : ' + ((da[1] + 180) % 360) + '°)</dd>' : '') +
@@ -595,7 +648,7 @@
     const g = mk && !xs ? groups.get(mk.dataset.p) || null : null;
     if (!g && !xs) { tip.hidden = true; return; }
     if (xs) {
-      tip.innerHTML = '<b>' + esc(xs.call) + '</b> ' + fmtK(xs.f) + ' ' + esc(xs.m || '') + '<br><b>' + esc(xs.prog + (xs.ref ? ' ' + xs.ref : '')) + '</b>' +
+      tip.innerHTML = '<b>' + esc(xs.call) + '</b> ' + fmtK(xs.f) + ' ' + esc(xs.m || '') + '<br><b>' + esc(plab(xs.prog) + (xs.ref ? ' ' + xs.ref : '')) + '</b>' +
         (xs.rn ? ' <span class="x">' + esc(xs.rn) + '</span>' : '') + '<br><span class="x">' + esc((xs.n || '') + (xs.c ? ' · ' + xs.c : '')) + '</span>';
     } else {
       const list = g.list.slice().sort((a, b) => b.at - a.at);
@@ -611,6 +664,7 @@
   });
   $('clMk').addEventListener('mouseleave', () => { tip.hidden = true; });
   svg.addEventListener('click', (e) => {
+    if (dragMv) return;
     const mk = e.target.closest('.mk');
     if (!mk) { if (sel || selSpot) { sel = null; selSpot = null; redraw(); } return; }
     if (mk.dataset.k) { sel = null; selSpot = mk.dataset.k; tip.hidden = true; redraw(); return; }
@@ -752,7 +806,8 @@
   $('clLegend').innerHTML = ['NEW', 'NB', 'NM'].map((k) => '<span><i style="--sc:' + ST[k][1] + '"></i>' + esc(ST[k][0]) + '</span>').join('') +
     '<span><i class="dot" style="--sc:#64748b"></i>Couleur : bande du dernier spot · chiffre : nombre de spots du pays</span>' +
     '<span><i class="dot dia" style="--sc:#4ade80"></i>Programme (POTA, SOTA, WWFF…) : position de la référence</span>' +
-    '<span><i class="dot" style="--sc:#ffe600"></i>Station du club</span>';
+    '<span><i class="dot" style="--sc:#ffe600"></i>Station du club</span>' +
+    '<span>Molette : zoom · glisser : déplacer · double-clic : vue entière</span>';
 
   link();
   drawSpotBox();

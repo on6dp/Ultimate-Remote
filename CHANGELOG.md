@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.84** — Carte DX : zoom à la molette (jusqu'à ×8, autour du pointeur), glisser pour déplacer, double-clic ou ⟲ pour la vue entière ; marqueurs à taille fixe, traits fins ; pastille WWBOTA renommée « BOTA » (bunkers), comme dans le carnet
 - **0.44.83** — Traductions : onglet SWISSLOG WEB et fenêtre **SWISSLOG Web (mon log)** du carnet, carte azimutale de la Carte DX (EN, NL, DE, ES, IT ; « W » à l’ouest en anglais, néerlandais et allemand) ; aide française et anglaise : autres carnets de SWISSLOG Web, SWISSLOG Web (mon log), carte azimutale ; page de présentation (4 langues) : carte azimutale, DXpéditions, SWISSLOG Web dans les deux sens, commutateur d’antennes.
 - **0.44.82** — Carte DX : côtes et frontières plus lisibles sur le fond sombre ; pastille Programmes « Sans programme » (le DX du cluster seul) ; la case Skimmers cache aussi les spots RBN repris par POTA / WWFF ; W1AW/9WI, W1AW/4SC, K1ABC/1MA… (indicatif américain + n° de zone + État) restent aux États-Unis (AK, HI, PR… : leur entité) au lieu de la Malaisie, du Sri Lanka…
 - **0.44.81** — Page Station : la carte « Commutateur d'antennes » n'est plus verrouillée (réglable aussi avec le jeton, « Administrateur : STATION ») ; le verrou ON6DP / ON4LUC reste pour le jeton, la vitesse et les bits de stop
