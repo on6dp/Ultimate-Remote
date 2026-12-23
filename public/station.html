@@ -80,6 +80,56 @@
     <p class="st-audio-state" id="helperDl" hidden><a href="/outils/assistant-carte-son.zip" download>Télécharger l’assistant carte son</a> (à décompresser, puis double-clic sur installer-carte-son.cmd ; une fois sur ce PC)</p>
   </section>
 
+  <section class="st-card" id="antCard">
+    <h2>Commutateur d’antennes (boîtier externe)</h2>
+    <p class="st-help">Jusqu’à 6 antennes sur un commutateur externe : un bouton par antenne au dashboard (cadre « Antenne ») pour celui qui a la main, jamais pendant une émission.
+      Carte relais USB : par ce navigateur, comme le port du TRX. Carte relais réseau et Antenna Genius : par l’assistant antennes de ce PC (dans « Télécharger l’assistant carte son »).</p>
+    <form class="st-form" id="antForm" onsubmit="return false">
+      <label>Commutateur
+        <select id="antType">
+          <option value="none">Aucun</option>
+          <option value="lcus">Carte relais USB (LCUS, CH340)</option>
+          <option value="http">Carte relais réseau (HTTP : Tasmota, ESP…)</option>
+          <option value="ag">Antenna Genius 4O3A (ou clone)</option>
+        </select>
+      </label>
+      <label data-ant="lcus http ag">Nombre d’antennes
+        <select id="antCount"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select>
+      </label>
+      <label data-ant="lcus">Câblage des relais
+        <select id="antLcusMode" title="1 relais par antenne : le relais n met l’antenne n en service. Binaire : le n° de l’antenne codé sur les relais 1 (1), 2 (2) et 3 (4) — antenne 5 = relais 1 et 3 (entrées BCD d’un commutateur)">
+          <option value="one">1 relais par antenne (relais n = antenne n)</option>
+          <option value="bin">Code binaire sur les relais 1 à 3</option>
+        </select>
+      </label>
+      <label data-ant="http" class="ant-wide">Adresse qui choisit l’antenne : {n} = 1 à 6, {i} = 0 à 5
+        <input id="antUrl" type="text" spellcheck="false" autocomplete="off" maxlength="300" placeholder="http://192.168.1.50/cm?cmnd=Backlog%20Power0%200%3BPower{n}%201"
+          title="Appelée par l’assistant antennes de ce PC (adresse IP du réseau local, en chiffres). Exemple Tasmota : coupe tous les relais puis met le relais n">
+      </label>
+      <label data-ant="http" class="ant-wide">Adresse appelée juste avant (tout couper ; facultatif)
+        <input id="antUrlOff" type="text" spellcheck="false" autocomplete="off" maxlength="300" placeholder="http://192.168.1.50/…">
+      </label>
+      <label data-ant="ag">Adresse IP de l’Antenna Genius
+        <input id="antAgHost" type="text" spellcheck="false" autocomplete="off" maxlength="15" placeholder="192.168.1.40">
+      </label>
+      <label data-ant="ag">Port TCP
+        <input id="antAgPort" type="number" min="1" max="65535" step="1" value="9007">
+      </label>
+      <label data-ant="ag">Port radio du TRX sur l’Antenna Genius
+        <select id="antAgRadio"><option value="1">A</option><option value="2">B</option></select>
+      </label>
+    </form>
+    <div class="st-form ant-names" id="antNames"></div>
+    <div class="st-actions">
+      <button class="key" id="antSave" type="button">Enregistrer le commutateur</button>
+      <button class="key" id="antPortBtn" type="button" data-ant="lcus" title="Port USB de la carte relais (souvent « USB-SERIAL CH340 »), pas celui du TRX">Choisir le port de la carte relais…</button>
+      <button class="key" id="antAgRead" type="button" data-ant="ag" title="Lit les noms des antennes de l’Antenna Genius et l’antenne en service (à vérifier, puis « Enregistrer le commutateur »)">Lire les noms de l’Antenna Genius</button>
+    </div>
+    <p class="st-audio-state" id="tAnt">Commutateur d’antennes : aucun</p>
+    <p class="st-audio-state" id="tAntHelper" hidden></p>
+    <div class="st-actions" id="antTest"></div>
+  </section>
+
   <section class="st-card">
     <h2>Réglages</h2>
     <p id="rigHint"></p>
@@ -114,7 +164,7 @@
         <textarea id="cfgDxcSeq" rows="3" maxlength="800" spellcheck="false" placeholder="3 = ATU&#10;5 = Ant 2" title="N° de la séquence dans Commander (User-defined Controls : 1 à 32) et nom du bouton (20 caractères au plus). Ne proposez pas de séquence qui fait émettre ou change la puissance : le serveur ne peut pas les contrôler."></textarea>
       </label>
     </form>
-    <p class="st-help" id="cfgLock" hidden>🔒 Jeton, vitesse et bits de stop verrouillés (pour éviter une fausse manœuvre). Pour les modifier : « Se déconnecter » en haut, puis se reconnecter avec l’indicatif ON6DP ou ON4LUC et son mot de passe.</p>
+    <p class="st-help" id="cfgLock" hidden>🔒 Jeton, vitesse, bits de stop et commutateur d’antennes verrouillés (pour éviter une fausse manœuvre). Pour les modifier : « Se déconnecter » en haut, puis se reconnecter avec l’indicatif ON6DP ou ON4LUC et son mot de passe.</p>
     <div class="st-actions">
       <button class="key" id="btnSave" type="button">Enregistrer et reconnecter</button>
     </div>
@@ -150,6 +200,11 @@
     if (!a.edit) {
       for (const id of ['cfgToken', 'cfgBaud', 'cfgStop', 'cfgDxcPort', 'cfgDxcWatts', 'cfgDxcLag', 'cfgDxcSeq']) {
         const el = document.getElementById(id);
+        el.disabled = true;
+        el.title = 'Verrouillé : seuls ON6DP et ON4LUC, connectés à cette page avec leur indicatif, peuvent le modifier';
+      }
+      // Commutateur d'antennes : réglages verrouillés de même (les boutons d'essai restent)
+      for (const el of document.querySelectorAll('#antForm input, #antForm select, #antNames input, #antSave, #antPortBtn, #antAgRead')) {
         el.disabled = true;
         el.title = 'Verrouillé : seuls ON6DP et ON4LUC, connectés à cette page avec leur indicatif, peuvent le modifier';
       }

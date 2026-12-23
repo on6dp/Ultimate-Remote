@@ -11,7 +11,8 @@ Le plus simple : TOUT INSTALLER D'UN COUP
    3. OmniRig : seulement si un autre logiciel du club en a besoin (la page Station ne l'utilise pas ; OmniRig et
       la page Station ne peuvent pas ouvrir le meme port COM : avec VSPE, chacun son port virtuel).
    4. l'assistant carte son (ci-dessous), 5. le relais DX Commander et DX Commander au demarrage de Windows,
-   6. la page Station au demarrage de Windows (Chrome, reglages anti-coupure), 7. le menu Demarrer "Remote Station"
+   6. l'assistant du commutateur d'antennes (seulement Antenna Genius 4O3A / clone ou carte relais reseau, voir plus bas),
+   7. la page Station au demarrage de Windows (Chrome, reglages anti-coupure), 8. le menu Demarrer "Remote Station"
       (page Station, DX Commander, VSPE, journaux, retrait, ce lisez-moi).
   VSPE, DX Commander ou OmniRig deja installe : le programme demande P = PASSER (garder la version installee) ou
   E = ECRASER (reinstaller par-dessus). VSPE ecrase : sa configuration des ports (autostart.vspe) est gardee de cote
@@ -85,6 +86,22 @@ Relais DX Commander (seulement pour le modele "DX Commander" de la page Station)
   Sequences de Commander en boutons au tableau de bord : page Station, Reglages, "Sequences de Commander" (une par
   ligne : n = nom, ex. "3 = ATU"). Ne proposer aucune sequence qui fait emettre ou change la puissance.
   Pour l'enlever : double-clic sur retirer-dxcommander.cmd.
+Assistant du commutateur d'antennes (seulement pour un commutateur sur le reseau du club)
+  La page Station sait choisir l'une de 6 antennes au plus sur un commutateur externe (carte "Commutateur
+  d'antennes" de la page Station ; boutons au dashboard, cadre "Antenne", pour celui qui a la main, jamais
+  pendant une emission). Trois sortes de commutateur :
+   - carte relais USB "LCUS" (puce CH340) : pilotee par la page Station elle-meme, comme le port du TRX
+     ("Choisir le port de la carte relais") ; PAS besoin de cet assistant ;
+   - Antenna Genius 4O3A, ou un clone qui reprend son protocole (port TCP 9007) ;
+   - carte relais reseau (Tasmota, ESP, carte Ethernet...) : une adresse http:// par changement d'antenne.
+  Pour les deux derniers, Chrome ne peut pas joindre l'appareil lui-meme : l'assistant le fait a sa place.
+  Installation : double-clic sur installer-poste-club.cmd (etape 6) ou sur installer-antennes.cmd (message
+  attendu : "Assistant antennes installe et en marche (version 1).").
+  Il ecoute sur http://127.0.0.1:18097, n'obeit qu'a la page https://remote.op0p.be et ne joint que des adresses
+  IPv4 du reseau local (10.x, 172.16 a 31.x, 192.168.x) ou de ce PC, ecrites en chiffres. Antenna Genius : il
+  refuse de changer d'antenne si l'Antenna Genius voit le TRX en emission.
+  Antivirus : si l'assistant ne demarre pas, ajouter une exception pour C:\ProgramData\RemoteStation\rs-antennes.ps1.
+  Journal : C:\ProgramData\RemoteStation\rs-antennes.log. Pour l'enlever : double-clic sur retirer-antennes.cmd.
 Si la page Station constate 45 s d'entree son muette (TRX en reception), elle relance seule la carte son
 (une fois toutes les 10 minutes au plus) et previent sur le dashboard.
 

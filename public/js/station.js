@@ -307,6 +307,7 @@
         }
         core.wsOpened();
         dxcSeqSend(); // modèle DX Commander : boutons des séquences de Commander pour le tableau de bord
+        antSendCfg(); // commutateur d'antennes : noms et antenne en service pour le cadre « Antenne » du dashboard
         if (aud.ctx) ws.send(JSON.stringify({ t: 'audio_state', active: true }));
         txOutSent = ''; sendTxOut();
         try { ws.send(JSON.stringify({ t: 'ping', ts: Date.now() })); } catch (e) {} // première mesure de l'horloge
@@ -326,6 +327,8 @@
         drawAudio();
       } else if (m.t === 'switch') {
         switchModel(m.model, m.by);
+      } else if (m.t === 'antsw_set') {
+        antOnSet(m);
       } else if (m.t === 'audio_reset') {
         audioReset(m.by || '?');
       } else if (m.t === 'time_sync') {
@@ -1568,6 +1571,370 @@
       reopenRemembered();
     }
   });
+
+  // ------------------------------------------------------------ commutateur d'antennes (boîtier externe, 6 antennes au plus)
+  // Réglé ici, sur le PC du club : type de commutateur, noms des antennes, antennes de réception seule. Le dashboard montre
+  // un bouton par antenne (cadre « Antenne ») ; celui qui a la main choisit, jamais pendant une émission (le serveur le
+  // vérifie, cette page aussi). Le serveur bloque l'émission pendant le changement et après un changement raté.
+  // - Carte relais USB « LCUS » (puce CH340, 9600 bps ; trame A0 n° état somme) : par Web Serial, comme le port CAT.
+  //   1 relais par antenne (relais n = antenne n), ou code binaire sur 3 relais (antenne 5 = relais 1 et 3).
+  // - Carte relais réseau (HTTP : Tasmota, ESP…) et Antenna Genius 4O3A (ou clone, TCP 9007) : par l'assistant Windows
+  //   rs-antennes.ps1 (http://127.0.0.1:18097) — une page https ne peut ni ouvrir de liaison TCP ni appeler une adresse
+  //   http du réseau local.
+  const ANT_HELPER = 'http://127.0.0.1:18097';
+  const ANT_TYPES = { none: 'aucun', lcus: 'carte relais USB', http: 'carte relais réseau', ag: 'Antenna Genius' };
+  const ANT = { cfg: null, port: null, writer: null, busy: false, cur: 0, err: '', note: '', helper: undefined, lastAgRead: 0 };
+  function antCfgRead() {
+    let c = null;
+    try { c = JSON.parse(store.get('antsw', 'null')); } catch (e) { c = null; }
+    if (!c || typeof c !== 'object') c = {};
+    const names = Array.isArray(c.names) ? c.names : [], rx = Array.isArray(c.rx) ? c.rx : [];
+    const six = [0, 1, 2, 3, 4, 5];
+    return {
+      type: ANT_TYPES[c.type] && c.type !== 'none' ? c.type : 'none',
+      count: Math.min(6, Math.max(2, Math.round(Number(c.count)) || 6)),
+      names: six.map((i) => String(names[i] || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 16) || 'Antenne ' + (i + 1)),
+      rx: six.map((i) => !!rx[i]),
+      lcusMode: c.lcusMode === 'bin' ? 'bin' : 'one',
+      url: String(c.url || '').trim().slice(0, 300),
+      urlOff: String(c.urlOff || '').trim().slice(0, 300),
+      agHost: String(c.agHost || '').trim().slice(0, 15),
+      agPort: Math.round(Number(c.agPort)) >= 1 && Math.round(Number(c.agPort)) <= 65535 ? Math.round(Number(c.agPort)) : 9007,
+      agRadio: Number(c.agRadio) === 2 ? 2 : 1
+    };
+  }
+  ANT.cfg = antCfgRead();
+  ANT.cur = Math.round(Number(store.get('antsw.cur', '0'))) || 0;
+  if (!(ANT.cur >= 1 && ANT.cur <= ANT.cfg.count)) ANT.cur = 0;
+  ANT.err = String(store.get('antsw.err', '')).slice(0, 160); // dernier changement raté (émission bloquée), gardé même après un rechargement
+  const antTxNow = () => !!(core.catKeyed || (core.radio && core.radio.tx) || core.cw);
+  const antOk = (n) => n >= 1 && n <= ANT.cfg.count;
+
+  // ---------- envoi au serveur
+  function antSendCfg() {
+    const c = ANT.cfg;
+    core.sendWs({ t: 'antsw_cfg', type: c.type, count: c.count, names: c.names.slice(0, c.count), rx: c.rx.slice(0, c.count), cur: ANT.cur, err: ANT.err, note: ANT.note });
+  }
+  // Position confirmée (ok) ou changement raté : l'erreur est gardée jusqu'au prochain changement réussi
+  function antSendState(id, ok, err, by) {
+    ANT.err = ok ? '' : String(err || 'échec du changement').slice(0, 160);
+    store.set('antsw.err', ANT.err);
+    core.sendWs({ t: 'antsw_state', id: id || 0, ok: !!ok, n: ANT.cur, err: ANT.err, by: by || '', note: ANT.note });
+  }
+  // Information sans changement de position (carte débranchée, assistant absent…) : affichée, n'efface pas une erreur
+  function antNote(t) {
+    if (t === ANT.note) return;
+    ANT.note = t;
+    antDraw();
+    if (ANT.cfg.type !== 'none') core.sendWs({ t: 'antsw_note', note: ANT.note });
+  }
+
+  // ---------- assistant Windows (carte relais réseau, Antenna Genius)
+  async function antHelper(path, body, ms) {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), ms || 6000);
+    let r;
+    try {
+      r = await fetch(ANT_HELPER + path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined, signal: ac.signal, cache: 'no-store' });
+    } catch (e) {
+      ANT.helper = null;
+      throw new Error(e.name === 'AbortError' ? 'l’assistant antennes ne répond pas à temps' : 'assistant antennes absent sur ce PC (installer-antennes.cmd)');
+    } finally { clearTimeout(tm); }
+    const j = await r.json().catch(() => null);
+    if (!j) throw new Error('réponse illisible de l’assistant antennes');
+    return j;
+  }
+  async function antHelperCheck() {
+    if (ANT.cfg.type !== 'http' && ANT.cfg.type !== 'ag') { ANT.helper = null; return antDraw(); }
+    try { const j = await antHelper('/etat', null, 3000); ANT.helper = j && j.ok ? j : null; } catch (e) { ANT.helper = null; }
+    antDraw();
+  }
+
+  // ---------- carte relais USB LCUS (Web Serial)
+  const ANTPORT_KEY = 'antsw.port';
+  async function lcusWrite(ch, on) {
+    const st = on ? 1 : 0;
+    await ANT.writer.write(new Uint8Array([0xa0, ch, st, (0xa0 + ch + st) & 0xff]));
+    await sleep(60); // trames trop rapprochées : certaines cartes en perdent
+  }
+  async function lcusSelect(n) {
+    if (!ANT.writer) throw new Error('carte relais USB pas ouverte (« Choisir le port de la carte relais »)');
+    const c = ANT.cfg;
+    try {
+      if (c.lcusMode === 'bin') {
+        for (let k = 1; k <= 3; k++) await lcusWrite(k, (n >> (k - 1)) & 1);
+      } else {
+        await lcusWrite(n, true); // la nouvelle antenne d'abord : une trame perdue ne laisse jamais le TRX sans antenne
+        for (let k = 1; k <= c.count; k++) if (k !== n) await lcusWrite(k, false);
+      }
+    } catch (e) {
+      await lcusClose();
+      throw new Error('carte relais USB : ' + e.message);
+    }
+  }
+  async function lcusOpen(p) {
+    if (p === port || p === cwPort) { log('Commutateur d’antennes : ce port est celui du TRX ; choisissez celui de la carte relais (USB-SERIAL CH340)', 'st-bad'); return false; }
+    try {
+      await p.open({ baudRate: 9600 });
+      ANT.port = p;
+      ANT.writer = p.writable.getWriter();
+      log('Commutateur d’antennes : carte relais USB ouverte');
+    } catch (e) {
+      log('Commutateur d’antennes : carte relais USB — ' + e.message, 'st-bad');
+      ANT.port = null; ANT.writer = null;
+    }
+    antNote(ANT.writer ? '' : 'carte relais USB pas ouverte sur la page Station');
+    if (ANT.writer && antOk(ANT.cur) && !antTxNow()) {
+      // Carte rebranchée ou PC redémarré : relais au repos → l'antenne en service est remise
+      const n = ANT.cur;
+      try { ANT.busy = true; await lcusSelect(n); log('Commutateur d’antennes : antenne ' + n + ' (' + ANT.cfg.names[n - 1] + ') remise'); antSendState(0, true, '', 'page Station'); }
+      catch (e) { ANT.cur = 0; log('Commutateur d’antennes : ' + e.message, 'st-bad'); antSendState(0, false, e.message); }
+      finally { ANT.busy = false; }
+    }
+    antDraw();
+    return !!ANT.writer;
+  }
+  async function lcusClose() {
+    const p = ANT.port, w = ANT.writer;
+    ANT.port = null; ANT.writer = null;
+    try { if (w) w.releaseLock(); } catch (e) {}
+    try { if (p) await p.close(); } catch (e) {}
+    antDraw();
+  }
+  async function lcusReopen() {
+    if (ANT.cfg.type !== 'lcus' || ANT.port || !('serial' in navigator)) return;
+    let id = null;
+    try { id = JSON.parse(store.get(ANTPORT_KEY, 'null')); } catch (e) { id = null; }
+    if (!id) return antNote('port de la carte relais USB pas encore choisi');
+    const ports = await navigator.serial.getPorts();
+    const same = ports.filter((q) => { const j = (q.getInfo && q.getInfo()) || {}; return j.usbVendorId === id.v && j.usbProductId === id.p; });
+    const p = same[id.n];
+    if (p && p !== port && p !== cwPort) await lcusOpen(p);
+    else antNote('carte relais USB débranchée ?');
+  }
+
+  // ---------- carte relais réseau (HTTP), par l'assistant
+  const antUrl = (t, n) => String(t).replace(/\{n\}/g, String(n)).replace(/\{i\}/g, String(n - 1));
+  async function httpSelect(n) {
+    const c = ANT.cfg;
+    if (!/\{[ni]\}/.test(c.url)) throw new Error('adresse de la carte relais réseau sans {n} ni {i}');
+    const urls = (c.urlOff ? [antUrl(c.urlOff, n)] : []).concat([antUrl(c.url, n)]);
+    const j = await antHelper('/http', { urls }, 9000);
+    if (!j.ok) throw new Error(j.msg || 'la carte relais réseau a refusé');
+  }
+
+  // ---------- Antenna Genius 4O3A (ou clone), par l'assistant
+  async function agSelect(n) {
+    const c = ANT.cfg;
+    const j = await antHelper('/ag', { hote: c.agHost, port: c.agPort, radio: c.agRadio, ant: n }, 9000);
+    if (!j.ok) {
+      const e = new Error(j.msg || 'l’Antenna Genius a refusé');
+      e.cur = Math.round(Number(j.txant));
+      throw e;
+    }
+  }
+  // Position lue sur l'Antenna Genius (manœuvré sur place, ou son mode automatique) : le dashboard suit
+  async function agRead(manual) {
+    const c = ANT.cfg;
+    if (c.type !== 'ag' || ANT.busy || !c.agHost) return null;
+    ANT.lastAgRead = Date.now();
+    let j = null;
+    try { j = await antHelper('/ag/lire', { hote: c.agHost, port: c.agPort, radio: c.agRadio }, 8000); }
+    catch (e) { antNote(e.message); if (manual) log('Antenna Genius : ' + e.message, 'st-bad'); return null; }
+    if (!j.ok) { antNote('Antenna Genius : ' + (j.msg || 'pas de réponse')); if (manual) log('Antenna Genius : ' + (j.msg || 'pas de réponse'), 'st-bad'); return null; }
+    const tx = Math.round(Number(j.txant));
+    if (ANT.busy || !Number.isFinite(tx)) return j;
+    if (tx !== ANT.cur) {
+      ANT.cur = antOk(tx) ? tx : 0;
+      store.set('antsw.cur', String(ANT.cur));
+      log('Antenna Genius : antenne ' + (ANT.cur ? ANT.cur + ' (' + ANT.cfg.names[ANT.cur - 1] + ')' : tx ? tx + ' (au-delà des ' + c.count + ' antennes réglées ici)' : 'aucune') + ' en service');
+      ANT.note = '';
+      antSendState(0, true, '', 'Antenna Genius');
+    } else if (ANT.err) {
+      ANT.note = '';
+      antSendState(0, true, '', 'Antenna Genius'); // position relue sur l'Antenna Genius : plus incertaine
+    } else antNote('');
+    antDraw();
+    return j;
+  }
+
+  // ---------- changement d'antenne
+  async function antSwitch(n) {
+    const c = ANT.cfg;
+    if (c.type === 'none') throw new Error('pas de commutateur réglé sur la page Station');
+    if (!antOk(n)) throw new Error('antenne ' + n + ' inconnue (' + c.count + ' antennes réglées sur la page Station)');
+    if (antTxNow()) throw new Error('TRX en émission : changement refusé');
+    if (ANT.busy) throw new Error('changement déjà en cours');
+    ANT.busy = true;
+    antDraw();
+    try {
+      if (c.type === 'lcus') await lcusSelect(n);
+      else if (c.type === 'http') await httpSelect(n);
+      else await agSelect(n);
+      ANT.cur = n;
+      ANT.note = '';
+    } catch (e) {
+      ANT.cur = c.type === 'ag' && Number.isFinite(e.cur) && antOk(e.cur) ? e.cur : 0; // position incertaine (sauf relue sur l'Antenna Genius)
+      throw e;
+    } finally {
+      store.set('antsw.cur', String(ANT.cur));
+      ANT.busy = false;
+      antDraw();
+    }
+  }
+  function antOnSet(m) {
+    const n = Math.round(Number(m.n));
+    antSwitch(n).then(() => {
+      log('Antenne ' + n + ' (' + ANT.cfg.names[n - 1] + ') choisie par ' + (m.by || '?'));
+      antSendState(m.id, true);
+    }).catch((e) => {
+      log('Commutateur d’antennes : antenne ' + n + ' demandée par ' + (m.by || '?') + ' — ' + e.message, 'st-bad');
+      antSendState(m.id, false, e.message);
+    });
+  }
+
+  // ---------- réglages et affichage
+  function antForm() {
+    const v = (id) => ($(id) ? $(id).value : '');
+    return {
+      type: v('antType'), count: Number(v('antCount')),
+      names: [0, 1, 2, 3, 4, 5].map((i) => v('antName' + i)), rx: [0, 1, 2, 3, 4, 5].map((i) => !!($('antRx' + i) && $('antRx' + i).checked)),
+      lcusMode: v('antLcusMode'), url: v('antUrl'), urlOff: v('antUrlOff'), agHost: v('antAgHost'), agPort: Number(v('antAgPort')), agRadio: Number(v('antAgRadio'))
+    };
+  }
+  function antFill() {
+    const c = ANT.cfg;
+    $('antType').value = c.type;
+    $('antCount').value = String(c.count);
+    $('antLcusMode').value = c.lcusMode;
+    $('antUrl').value = c.url;
+    $('antUrlOff').value = c.urlOff;
+    $('antAgHost').value = c.agHost;
+    $('antAgPort').value = String(c.agPort);
+    $('antAgRadio').value = String(c.agRadio);
+    const box = $('antNames');
+    if (!box.children.length) {
+      for (let i = 0; i < 6; i++) {
+        const l = document.createElement('div');
+        l.className = 'ant-row';
+        l.innerHTML = '<label>Antenne ' + (i + 1) + '<input id="antName' + i + '" type="text" maxlength="16" spellcheck="false" autocomplete="off"></label>' +
+          '<label class="ant-rx" title="Antenne de réception seule (Beverage, boucle…) : le serveur refuse l’émission tant qu’elle est en service"><input id="antRx' + i + '" type="checkbox"> réception seule</label>';
+        box.appendChild(l);
+      }
+    }
+    for (let i = 0; i < 6; i++) { $('antName' + i).value = c.names[i]; $('antRx' + i).checked = c.rx[i]; }
+    antShow();
+  }
+  // Champs selon le type choisi dans le formulaire (avant « Enregistrer »)
+  function antShow() {
+    const t = $('antType').value, n = Number($('antCount').value) || 6;
+    for (const el of document.querySelectorAll('#antCard [data-ant]')) el.hidden = el.dataset.ant.split(' ').indexOf(t) < 0;
+    for (let i = 0; i < 6; i++) { const r = $('antName' + i); if (r) r.closest('.ant-row').hidden = t === 'none' || i >= n; }
+  }
+  function antDraw() {
+    const c = ANT.cfg;
+    const t = $('tAnt');
+    if (!t) return;
+    if (c.type === 'none') t.textContent = 'Commutateur d’antennes : aucun (pas de boutons au dashboard)';
+    else {
+      t.textContent = 'Commutateur : ' + ANT_TYPES[c.type] + ' — ' + (ANT.busy ? 'changement en cours…' : ANT.cur ? 'antenne ' + ANT.cur + ' « ' + c.names[ANT.cur - 1] + ' » en service' + (c.rx[ANT.cur - 1] ? ' (réception seule : émission refusée)' : '') : 'antenne en service inconnue') +
+        (c.type === 'lcus' ? ' — carte relais USB ' + (ANT.writer ? 'ouverte' : 'pas ouverte') : '') + (ANT.note ? ' — ' + ANT.note : '');
+      if (ANT.err && !ANT.busy) t.textContent += ' — dernier changement raté (' + ANT.err + ') : émission bloquée jusqu’à un nouveau choix';
+      t.className = 'st-audio-state' + (ANT.err && !ANT.busy ? ' st-bad' : ANT.note || !ANT.cur ? ' st-warn' : '');
+    }
+    const h = $('tAntHelper');
+    const needHelper = c.type === 'http' || c.type === 'ag';
+    h.hidden = !needHelper;
+    h.textContent = ANT.helper === undefined ? 'Assistant antennes : recherche…' : ANT.helper ? 'Assistant antennes : en marche (version ' + ANT.helper.version + ')'
+      : 'Assistant antennes : pas trouvé sur ce PC — « Télécharger l’assistant carte son » (plus haut), décompresser, double-clic sur installer-poste-club.cmd (ou installer-antennes.cmd)';
+    h.className = 'st-audio-state' + (ANT.helper === null ? ' st-bad' : '');
+    const keys = $('antTest');
+    keys.textContent = '';
+    if (c.type !== 'none') {
+      for (let i = 1; i <= c.count; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'key';
+        b.textContent = i + ' · ' + c.names[i - 1] + (c.rx[i - 1] ? ' (RX)' : '');
+        b.setAttribute('aria-pressed', ANT.cur === i ? 'true' : 'false');
+        b.disabled = ANT.busy;
+        b.title = 'Essai depuis ce PC : passe sur l’antenne ' + i + ' (refusé pendant une émission)';
+        b.addEventListener('click', () => {
+          antSwitch(i).then(() => { log('Antenne ' + i + ' (' + c.names[i - 1] + ') choisie sur la page Station'); antSendState(0, true, '', 'page Station'); })
+            .catch((e) => { log('Commutateur d’antennes : ' + e.message, 'st-bad'); antSendState(0, false, e.message); });
+        });
+        keys.appendChild(b);
+      }
+    }
+  }
+  function antSave() {
+    const f = antForm();
+    if (f.type === 'http' && !/^http:\/\/\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?\/\S*\{[ni]\}/.test(f.url.trim())) {
+      return log('Commutateur d’antennes : adresse de la carte relais réseau à écrire comme http://192.168.1.50/… avec {n} (antenne 1 à 6) ou {i} (0 à 5)', 'st-bad');
+    }
+    if (f.urlOff.trim() && !/^http:\/\/\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?\//.test(f.urlOff.trim())) return log('Commutateur d’antennes : adresse « tout couper » à écrire comme http://192.168.1.50/…', 'st-bad');
+    if (f.type === 'ag' && !/^\d{1,3}(\.\d{1,3}){3}$/.test(f.agHost.trim())) return log('Commutateur d’antennes : adresse IP de l’Antenna Genius à écrire en chiffres (ex. 192.168.1.40)', 'st-bad');
+    const before = ANT.cfg;
+    store.set('antsw', JSON.stringify(f));
+    ANT.cfg = antCfgRead();
+    const c = ANT.cfg;
+    if (c.type !== before.type || (c.type === 'ag' && (c.agHost !== before.agHost || c.agRadio !== before.agRadio)) || (c.type === 'lcus' && c.lcusMode !== before.lcusMode) || !antOk(ANT.cur)) {
+      ANT.cur = 0; // autre commutateur : position pas encore connue
+      store.set('antsw.cur', '0');
+    }
+    ANT.note = '';
+    if (c.type !== 'lcus') lcusClose();
+    log('Commutateur d’antennes enregistré : ' + ANT_TYPES[c.type] + (c.type !== 'none' ? ', ' + c.count + ' antennes' : ''));
+    antFill();
+    antDraw();
+    antSendCfg();
+    antHelperCheck();
+    if (c.type === 'lcus') lcusReopen().catch(() => {});
+    if (c.type === 'ag') agRead(true).catch(() => {});
+  }
+  if ($('antCard')) {
+    antFill();
+    antDraw();
+    $('antType').addEventListener('change', antShow);
+    $('antCount').addEventListener('change', antShow);
+    $('antSave').addEventListener('click', antSave);
+    $('antPortBtn').addEventListener('click', async () => {
+      if (!('serial' in navigator)) return;
+      try {
+        const p = await navigator.serial.requestPort(); // carte LCUS : « USB-SERIAL CH340 »
+        const ports = await navigator.serial.getPorts();
+        if (p === port || p === cwPort) return log('Commutateur d’antennes : c’est un port du TRX ; choisissez celui de la carte relais', 'st-bad');
+        await lcusClose();
+        store.set(ANTPORT_KEY, JSON.stringify(portIdent(p, ports)));
+        await lcusOpen(p);
+      } catch (e) {
+        if (e.name !== 'NotFoundError') log('Commutateur d’antennes : ' + e.message, 'st-bad');
+      }
+    });
+    $('antAgRead').addEventListener('click', async () => {
+      const f = antForm();
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(f.agHost.trim())) return log('Antenna Genius : adresse IP à écrire en chiffres (ex. 192.168.1.40)', 'st-bad');
+      let j = null;
+      try { j = await antHelper('/ag/lire', { hote: f.agHost.trim(), port: f.agPort || 9007, radio: f.agRadio === 2 ? 2 : 1, noms: true }, 8000); }
+      catch (e) { return log('Antenna Genius : ' + e.message, 'st-bad'); }
+      if (!j.ok) return log('Antenna Genius : ' + (j.msg || 'pas de réponse'), 'st-bad');
+      const noms = Array.isArray(j.noms) ? j.noms : [];
+      for (const x of noms) { const i = Math.round(Number(x.n)) - 1; if (i >= 0 && i < 6 && x.nom) $('antName' + i).value = String(x.nom).slice(0, 16); }
+      log('Antenna Genius joint' + (j.prologue ? ' (' + j.prologue + ')' : '') + ' : ' + noms.length + ' antenne' + (noms.length > 1 ? 's' : '') + ' lue' + (noms.length > 1 ? 's' : '') +
+        ' ; port ' + (f.agRadio === 2 ? 'B' : 'A') + ' sur l’antenne ' + (j.txant || 'aucune') + ' — vérifiez les noms puis « Enregistrer le commutateur »');
+    });
+    if ('serial' in navigator) {
+      navigator.serial.addEventListener('disconnect', (e) => { if (ANT.port && e.target === ANT.port) { ANT.port = null; ANT.writer = null; log('Commutateur d’antennes : carte relais USB débranchée', 'st-warn'); antNote('carte relais USB débranchée'); } });
+      navigator.serial.addEventListener('connect', () => setTimeout(() => lcusReopen().catch(() => {}), 2000));
+    }
+    setTimeout(() => { lcusReopen().catch(() => {}); antHelperCheck().then(() => agRead(false)).catch(() => {}); }, 3000);
+    setInterval(() => {
+      if (ANT.cfg.type === 'lcus' && !ANT.port) lcusReopen().catch(() => {});
+      if (ANT.cfg.type === 'http' || ANT.cfg.type === 'ag') antHelperCheck().catch(() => {});
+    }, 60000);
+    setInterval(() => { if (ANT.cfg.type === 'ag' && !ANT.busy && Date.now() - ANT.lastAgRead > 25000) agRead(false).catch(() => {}); }, 5000); // relu toutes les 25 à 30 s
+  }
 
   // ------------------------------------------------------------ garder la station éveillée
   let wake = null;

@@ -1091,7 +1091,7 @@ body.panel-popup .msgs-row { grid-template-columns: 74px minmax(0, 1fr); }
 .ctl-na .ctl-val { color: var(--v2-text-dim); font-weight: 400; font-size: 10px; }
 .ctl-na .btn:disabled { opacity: .35; cursor: not-allowed; }
 /* Cadre Antenne (en haut à gauche) */
-.panel-ant .ctl:not(.ctl-na) .ctl-head { display: none; }
+.panel-ant .ctl:not(.ctl-na):not(.ctl-antsw) .ctl-head { display: none; }
 .panel-ant .ctl-na .ctl-label { display: none; }
 .panel-ant .seg .btn { font-size: 13px; font-weight: 700; padding-block: 7px; }
 .help-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: var(--v2-accent-cyan-bright, #00D4FF); font-weight: 700; }
@@ -4278,3 +4278,18 @@ body.digi-popup .fdp .dg-cols { flex: 1 1 0; min-height: 220px; }
 .fdp .fd-bar select { width: auto; min-width: 0; }
 /* Cascade FreeDATA : bande occupée montrée seulement par les drapeaux de l'échelle (pas de voile sur la cascade) */
 .fdp .dg-mk-rx, .fdp .dg-mk-tx { display: none !important; }
+/* Commutateur d'antennes externe (cadre « Antenne ») : 2 boutons par ligne, n° en petit devant le nom */
+.ctl-antsw { margin-top: 8px; }
+.ctl-antsw[hidden] { display: none; }
+.ctl-antsw .ctl-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.seg-fill.antsw-keys { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel-ant .antsw-keys .btn { white-space: nowrap; text-transform: none; font-size: 12.5px; padding-inline: 6px; text-align: left; }
+.antsw-keys .btn b { display: inline-block; min-width: 1.1em; margin-right: 3px; font-size: 11px; opacity: .7; }
+.panel-ant .antsw-keys .btn { justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; }
+.antsw-keys .btn i { font-style: normal; font-size: 10px; margin-right: 4px; padding: 0 3px; border: 1px solid currentColor; border-radius: 3px; opacity: .8; }
+.antsw-keys .btn.antsw-rx:not([aria-pressed='true']) { color: var(--v2-text-dim); }
+.antsw-keys .btn.antsw-want { border-color: var(--warn, #e3b341); color: var(--warn, #e3b341); animation: antswWant 1s ease-in-out infinite alternate; }
+@keyframes antswWant { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .antsw-keys .btn.antsw-want { animation: none; } }
+.ctl-val.antsw-bad { color: #ff8a80; }
+.ctl-val.antsw-warn { color: var(--warn, #e3b341); }

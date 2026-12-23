@@ -336,6 +336,7 @@ The grey line below the bands is a reminder of useful actions; the message line 
 | Command | What it does |
 |---|---|
 | `ANT 1` / `ANT 2` | Chooses the antenna socket of the SPA-1 amplifier (FTX-1), or ANT 1 / ANT 2 / ANT 3 on the FTDX101. Refused during a transmission. The FTDX10 and IC-7300 do not allow this choice remotely (buttons greyed out). After changing antenna, do a new TUNE. |
+| **Commutateur** (switch): `1 …` to `6 …` (0.44.80) | Only if the club has an **external antenna switch** set on the Station page (relay board, 4O3A Antenna Genius or clone): one button per antenna, with its name; right of « Commutateur », the antenna in use. You need control; refused during a transmission. During the change, the chosen button blinks and transmitting is blocked (one second at most). `RX` before the name = **receive-only** antenna: transmitting is refused while it is in use. « ⚠ en défaut » (faulty): the last change failed (position uncertain); transmitting stays blocked until an antenna is chosen again. After changing antenna, do a new TUNE. |
 
 **RF front end** (the receiver input)
 
@@ -1813,10 +1814,25 @@ The Station page is **reserved for administrators**: the first time it is opened
 | `Activer l'audio` / `Arrêter l'audio` (start / stop audio) | Starts or stops the audio capture; remembered and restarted automatically when the page reloads. |
 | `Relancer la carte son du TRX` (restart the TRX sound card) | Restarts the TRX USB sound card through the helper (below), then restarts the audio. Greyed if the helper is not installed. |
 | « Assistant carte son : … » (sound card helper) | Running, or not installed (with the **Télécharger l'assistant carte son** download link). Checked every minute. |
+| Card **Commutateur d'antennes** (antenna switch, 0.44.80) | External switch with up to 6 antennas (section below): type, number of antennas, names, « réception seule » (receive only), then `Enregistrer le commutateur` (save the switch); a status line and one test button per antenna. 🔒 Settings can only be changed by ON6DP and ON4LUC; the test buttons stay available to all administrators. |
 | **Modèle du TRX** (TRX model) | FTX-1, FTDX10, FTDX101D / MP or IC-7300; administrators also change it remotely (section 17). |
 | **Jeton de la station**, **Vitesse (bps)**, **Bits de stop** (token, speed, stop bits) | 🔒 Only ON6DP and ON4LUC can change them. Speed and stop bits must match the TRX CAT menu (38400 bps and 1 stop bit by default). |
 | `Enregistrer et reconnecter` (save and reconnect) | Keeps the settings in this browser and restarts the link. |
 | **Journal** (log) | Everything that happens: link, port, TRX, audio, transmissions, sound card restarts, remote requests (reload, TRX switch…). |
+
+### Antenna switch (0.44.80)
+
+Up to **6 antennas** on an external switch. The dashboard then shows, in the **Antenne** frame, one button per antenna for the operator in control. The server refuses a change during a transmission, blocks transmitting during the change and after a failed change, and refuses transmitting on an antenna marked « réception seule » (receive only). Each change is written in the activity log.
+
+| Switch | Connection | Settings on the Station page |
+|---|---|---|
+| **USB relay board (LCUS, CH340)** | "LCUS" board with 2 to 8 relays on a USB port of the club PC. Driven by the Station page itself (Web Serial, 9600 bps), like the TRX port: no helper needed. | **Câblage des relais** (relay wiring): « 1 relais par antenne » (relay n puts antenna n in use; the new one first, then the others off) or « Code binaire sur les relais 1 à 3 » (BCD inputs of a switch: antenna 5 = relays 1 and 3). Then `Choisir le port de la carte relais…` (often "USB-SERIAL CH340", never the TRX port). When the board is plugged back or the PC restarts, the page puts the antenna in use back by itself. |
+| **Network relay board** (Tasmota, ESP, Ethernet board…) | On the club network. Called by the **antenna helper** of the club PC. | **Address that chooses the antenna**, http:// with the IP address in digits and `{n}` (1 to 6) or `{i}` (0 to 5); Tasmota example: `http://192.168.1.50/cm?cmnd=Backlog%20Power0%200%3BPower{n}%201` (all relays off, then relay n). Optional: an address called just before (all off). |
+| **4O3A Antenna Genius** (or a clone using its protocol) | On the club network, TCP port 9007. Through the **antenna helper**. | **IP address**, TCP port, **radio port** of the TRX (A or B). `Lire les noms de l'Antenna Genius` reads its antenna names. A choice sets the port to manual (`auto=0 source=MANUAL`) on the chosen antenna (RX and TX). Change refused if the Antenna Genius sees the TRX transmitting. A change made on site (or by its automatic mode) is read again about every 30 s and followed on the dashboard. |
+
+**Antenna helper** (network relay board and Antenna Genius only): an https page can neither open a TCP connection nor call an http address on the local network; this small Windows program does it instead. It is in the zip "Télécharger l'assistant carte son": `installer-poste-club.cmd` (step 6) or `installer-antennes.cmd` → "Assistant antennes installé et en marche (version 1)". It only listens on this PC (`http://127.0.0.1:18097`), only obeys the Station page of remote.op0p.be and only reaches IPv4 addresses of the local network (10.x, 172.16 to 31.x, 192.168.x) written in digits. Log: `C:\ProgramData\RemoteStation\rs-antennes.log`; removal: `retirer-antennes.cmd`. If the antivirus blocks it: exception for `C:\ProgramData\RemoteStation\rs-antennes.ps1`.
+
+The **rotator** (pointing a directional antenna) is not controlled yet.
 
 ### Frozen TRX sound card (no more audio)
 

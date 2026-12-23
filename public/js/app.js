@@ -1272,6 +1272,7 @@
     if (!(R.CONTROL && R.CONTROL.ant)) {
       const cell = document.createElement('div');
       cell.className = 'ctl ctl-na';
+      cell.id = 'antTrxNa';
       cell.title = 'Le ' + (R.NAME || 'TRX') + ' ne permet pas de choisir l’antenne par CAT : le faire sur la face avant (ou un commutateur d’antennes séparé).';
       const h = document.createElement('div');
       h.className = 'ctl-head';
@@ -1282,6 +1283,78 @@
       cell.append(h, grp);
       $(boxes.ant).appendChild(cell);
     }
+    antSwBuild($(boxes.ant));
+  }
+  // Commutateur d'antennes externe (réglé sur la page Station du club) : un bouton par antenne dans le cadre « Antenne »,
+  // pour celui qui a la main, jamais pendant une émission ; antenne de réception seule = émission refusée par le serveur
+  let antSw = null; // { cell, val, grp, key }
+  const antEsc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function antSwBuild(box) {
+    const cell = document.createElement('div');
+    cell.className = 'ctl ctl-antsw';
+    cell.hidden = true;
+    const h = document.createElement('div');
+    h.className = 'ctl-head';
+    const l = document.createElement('span');
+    l.className = 'ctl-label';
+    l.textContent = 'Commutateur';
+    const val = document.createElement('span');
+    val.className = 'ctl-val';
+    h.append(l, val);
+    const grp = document.createElement('div');
+    grp.className = 'seg seg-fill antsw-keys';
+    cell.append(h, grp);
+    box.appendChild(cell);
+    antSw = { cell, val, grp, key: '' };
+  }
+  function antSwDraw(onAir) {
+    if (!antSw) return;
+    const A = st && st.station ? st.antsw : null;
+    antSw.cell.hidden = !A;
+    const na = $('antTrxNa');
+    if (na) na.hidden = !!A; // TRX sans choix d'antenne par CAT : le commutateur externe le remplace
+    if (!A) { antSw.key = ''; return; }
+    const names = Array.isArray(A.names) ? A.names : [];
+    const key = names.join('|') + '#' + (A.rx || []).join(',');
+    if (key !== antSw.key) {
+      antSw.key = key;
+      antSw.grp.textContent = '';
+      names.forEach((nm, i) => {
+        const b = mkBtn('', 'accent');
+        const num = document.createElement('b');
+        num.textContent = String(i + 1);
+        b.appendChild(num);
+        if (A.rx && A.rx[i]) { const rx = document.createElement('i'); rx.textContent = 'RX'; b.appendChild(rx); } // réception seule : toujours visible, même nom coupé
+        b.appendChild(document.createTextNode(nm));
+        b.dataset.n = String(i + 1);
+        b.setAttribute('data-noi18n', ''); // noms choisis au club : pas traduits
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          if (!iControl()) return say('Prenez la main pour changer d’antenne.', 'warn');
+          if (st && ((st.ptt && st.ptt.active) || (st.radio && st.radio.tx))) return say('Pas de changement d’antenne pendant une émission.', 'warn');
+          send({ t: 'ant_set', n: i + 1 });
+        });
+        antSw.grp.appendChild(b);
+      });
+    }
+    const cur = Number(A.cur) || 0, want = Number(A.want) || 0;
+    const off = !iControl() || onAir || !!want;
+    for (const b of antSw.grp.querySelectorAll('button')) {
+      const n = Number(b.dataset.n);
+      b.setAttribute('aria-pressed', n === cur && !want ? 'true' : 'false');
+      b.classList.toggle('antsw-want', n === want);
+      b.classList.toggle('antsw-rx', !!(A.rx && A.rx[n - 1]));
+      b.disabled = off && n !== want;
+      b.title = !iControl() ? 'Prenez la main pour changer d’antenne' : onAir ? 'Pas pendant une émission' : want ? 'Changement d’antenne en cours…' :
+        'Commutateur externe : antenne ' + n + ' « ' + names[n - 1] + ' »' + (A.rx && A.rx[n - 1] ? ' — réception seulement (émission refusée)' : '');
+    }
+    const curName = cur ? names[cur - 1] : '';
+    antSw.val.textContent = want ? '→ ' + want + ' (' + names[want - 1] + ')…' : A.err ? '⚠ en défaut' : cur ? cur + ' · ' + curName : 'inconnue';
+    antSw.val.classList.toggle('antsw-bad', !!A.err && !want);
+    antSw.val.classList.toggle('antsw-warn', !A.err && !want && (!cur || !!A.note));
+    antSw.cell.title = A.err ? 'Dernier changement raté : ' + A.err + ' — émission bloquée jusqu’à un nouveau choix d’antenne' :
+      (cur ? 'Antenne ' + cur + ' « ' + curName + ' » en service' + (A.by ? ' (choisie par ' + A.by + (A.at ? ', ' + new Date(A.at).toLocaleTimeString() : '') + ')' : '') : 'Antenne en service inconnue') +
+      (A.note ? ' — ' + A.note : '');
   }
   let trxSince = 0;
   let lastBand = null, warnBand = null, warnAt = 0; // bande affichée / bande changée en attente d'un TUNE
@@ -1315,6 +1388,7 @@
   }
   function updateControls(r, onAir) {
     dxcSeqDraw(r, onAir);
+    antSwDraw(onAir);
     const blocked = !iControl() || onAir;
     if (!r.connected) trxSince = 0; else if (!trxSince) trxSince = Date.now();
     // Pas de boîte d'accord (ex. FTX-1 sans l'ampli SPA-1) : la radio ne répond pas à la lecture du tuner → on cache TUNER et TUNE
@@ -2000,6 +2074,7 @@
       case 'tune': return [c + 'lance l’accord sur ' + MHZ(e.freq), 'tx'];
       case 'power_limit': return [c + 'puissance ramenée de ' + e.from + ' à ' + e.to + ' W', 'warn'];
       case 'rig_switch': return [c + 'passe sur le ' + (e.name || e.to), 'warn'];
+      case 'antenna': return [(c || (e.by ? '<b>' + antEsc(e.by) + '</b> ' : '')) + (e.n ? 'passe sur l’antenne ' + e.n + (e.name ? ' « ' + antEsc(e.name) + ' »' : '') : 'antenne inconnue'), ''];
       case 'tx_watchdog': return ['Sécurité : ' + (e.reason || 'retour en réception forcé'), 'warn'];
       case 'swr_cut': return [c + 'émission coupée : ' + (e.swr != null ? 'ROS ' + String(e.swr).replace('.', ',') + ':1' : 'HI-SWR signalé par le TRX') + ' sur ' + MHZ(e.freq), 'warn'];
       case 'tune_fail': return [c + 'TUNE sans accord (HI-SWR) sur ' + MHZ(e.freq) + ' : émission bloquée sur cette bande', 'warn'];

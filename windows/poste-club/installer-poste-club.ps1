@@ -4,8 +4,10 @@
 #   3. OmniRig : seulement si un autre logiciel du club en a besoin (la page Station ne l'utilise pas) ;
 #   4. l'assistant « carte son du TRX » (relance de la carte son, mise à l'heure de Windows) ;
 #   5. le relais DX Commander (seulement pour le modèle « DX Commander » de la page Station) et DX Commander au démarrage ;
-#   6. la page Station (Chrome, réglages anti-coupure) au démarrage de Windows ;
-#   7. le menu Démarrer « Remote Station » : programmes, journaux, retrait.
+#   6. l'assistant du commutateur d'antennes (seulement avec un commutateur réseau : Antenna Genius 4O3A ou clone,
+#      carte relais réseau ; la carte relais USB n'en a pas besoin) ;
+#   7. la page Station (Chrome, réglages anti-coupure) au démarrage de Windows ;
+#   8. le menu Démarrer « Remote Station » : programmes, journaux, retrait.
 # VSPE, DX Commander et OmniRig déjà installés : on choisit de PASSER (garder la version installée) ou d'ÉCRASER
 # (réinstaller par-dessus). Leurs programmes d'installation ne sont pas dans ce zip : ils sont cherchés dans ce dossier, son
 # sous-dossier « logiciels » et Téléchargements ; sinon leur page officielle de téléchargement est ouverte.
@@ -256,8 +258,23 @@ if ($cmdr) {
   }
 }
 
-# ---------------------------------------------------------------- 6. page Station
-Titre '6. Page Station (Chrome)'
+# ---------------------------------------------------------------- 6. assistant du commutateur d'antennes
+Titre '6. Assistant du commutateur d''antennes (seulement Antenna Genius 4O3A / clone, ou carte relais réseau)'
+Write-Host '   La carte relais USB n''en a pas besoin (la page Station la pilote elle-même).'
+$antAvant = $null
+try { $antAvant = Invoke-RestMethod -Uri 'http://127.0.0.1:18097/etat' -TimeoutSec 2 } catch { }
+if (Oui 'Installer l''assistant du commutateur d''antennes ?' ([bool]$antAvant)) {
+  $o = Lancer 'installer-antennes.ps1'
+  if ($o -match 'en marche') { Note 'Assistant antennes : en marche' }
+  else {
+    Note 'Assistant antennes : NE RÉPOND PAS — sans doute bloqué par l''antivirus'
+    Write-Host '   Dans l''antivirus : exception pour le dossier C:\ProgramData\RemoteStation\ et pour ce dossier-ci,' -ForegroundColor Yellow
+    Write-Host '   fichier rs-antennes.ps1 à sortir de la quarantaine, puis relancer ce programme.' -ForegroundColor Yellow
+  }
+} else { Note 'Assistant antennes : pas installé' }
+
+# ---------------------------------------------------------------- 7. page Station
+Titre '7. Page Station (Chrome)'
 $nav = $null
 foreach ($k in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe')) {
   try { $v = (Get-ItemProperty -Path $k -ErrorAction Stop).'(default)'; if ($v -and (Test-Path $v)) { $nav = $v; break } } catch { }
@@ -279,14 +296,16 @@ else {
   }
 }
 
-# ---------------------------------------------------------------- 7. menu Démarrer
-Titre '7. Menu Démarrer « Remote Station »'
+# ---------------------------------------------------------------- 8. menu Démarrer
+Titre '8. Menu Démarrer « Remote Station »'
 $np = Join-Path $env:WINDIR 'notepad.exe'
 Raccourci (Join-Path $Menu 'Journal de l''assistant carte son.lnk') $np (Join-Path $Dest 'rs-carte-son.log') 'Journal de l''assistant carte son'
 Raccourci (Join-Path $Menu 'Journal du relais DX Commander.lnk') $np (Join-Path $Dest 'rs-dxcommander.log') 'Journal du relais DX Commander'
+if (Test-Path (Join-Path $Dest 'rs-antennes.ps1')) { Raccourci (Join-Path $Menu 'Journal de l''assistant antennes.lnk') $np (Join-Path $Dest 'rs-antennes.log') 'Journal de l''assistant antennes' }
 Raccourci (Join-Path $Menu 'Installer le PC du club (tout).lnk') (Join-Path $Kit 'installer-poste-club.cmd') '' 'Réinstaller ou compléter le PC du club'
 Raccourci (Join-Path $Menu 'Retirer l''assistant carte son.lnk') (Join-Path $Kit 'retirer-carte-son.cmd') '' 'Retirer l''assistant carte son'
 Raccourci (Join-Path $Menu 'Retirer le relais DX Commander.lnk') (Join-Path $Kit 'retirer-dxcommander.cmd') '' 'Retirer le relais DX Commander'
+if (Test-Path (Join-Path $Dest 'rs-antennes.ps1')) { Raccourci (Join-Path $Menu 'Retirer l''assistant antennes.lnk') (Join-Path $Kit 'retirer-antennes.cmd') '' 'Retirer l''assistant antennes' }
 Raccourci (Join-Path $Menu 'Lisez-moi du PC du club.lnk') $np (Join-Path $Kit 'LISEZMOI.txt') 'Lisez-moi'
 Note ('Menu Démarrer : ' + $Menu)
 
@@ -295,4 +314,5 @@ Write-Host '== Bilan' -ForegroundColor Green
 foreach ($b in $Bilan) { Write-Host (' - ' + $b) }
 Write-Host ''
 Write-Host 'Ensuite : recharger la page Station (Ctrl+F5). Avec VSPE : modèle du TRX et port virtuel ; avec DX Commander :'
-Write-Host 'modèle « DX Commander (DXLab) », puis « Se connecter à DX Commander ».'
+Write-Host 'modèle « DX Commander (DXLab) », puis « Se connecter à DX Commander ». Commutateur d''antennes : carte'
+Write-Host '« Commutateur d''antennes » de la page Station (type, noms, puis « Enregistrer le commutateur »).'

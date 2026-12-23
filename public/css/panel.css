@@ -538,3 +538,12 @@ button, input, select { font: inherit; color: inherit; }
 /* jeton masqué sans être un champ mot de passe */
 #cfgToken.masked { -webkit-text-security: disc; text-security: disc; }
 .st-form input:disabled, .st-form select:disabled { opacity: .5; cursor: not-allowed; }
+
+/* commutateur d'antennes de la page Station */
+#antCard .st-form [hidden], #antCard .st-actions [hidden] { display: none; }
+.st-form .ant-wide { grid-column: 1 / -1; }
+.ant-names { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.ant-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.ant-row[hidden] { display: none; }
+.st-form label.ant-rx { display: flex; align-items: center; gap: 6px; white-space: nowrap; padding-bottom: 8px; font-size: .85rem; color: var(--legend-dim); }
+.st-form label.ant-rx input { width: auto; }

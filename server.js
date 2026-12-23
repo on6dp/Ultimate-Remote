@@ -142,7 +142,7 @@ const ALC_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 70, 100];
 
 // ---------------------------------------------------------------- journal des accès
 // Événements visibles par les membres connectés (sans adresse IP)
-const PUBLIC_EVENTS = ['login', 'logout', 'control_take', 'control_release', 'tx_start', 'tx_stop', 'tune', 'power_limit', 'rig_switch', 'swr_cut', 'tune_fail', 'tx_watchdog',
+const PUBLIC_EVENTS = ['login', 'logout', 'control_take', 'control_release', 'tx_start', 'tx_stop', 'tune', 'power_limit', 'rig_switch', 'swr_cut', 'tune_fail', 'tx_watchdog', 'antenna',
   'station_online', 'station_offline', 'trx_online', 'trx_offline'];
 const recentEvents = [];
 // ---------------------------------------------------------------- WSPR : qui a entendu une balise ? (base publique wspr.live = spots de WSPRnet)
@@ -3250,6 +3250,102 @@ function licenceBandWhy(call, hz) {
 const digiIcom = () => /^ic/.test(rig().ID || '');
 function digiModeOk(md) { return digiIcom() ? /-D$/.test(md || '') : /DATA|USB|PKT|DIG/i.test(md || ''); }
 function digiModeName() { return digiIcom() ? 'USB-D' : 'DATA-U'; }
+// ---------------------------------------------------------------- commutateur d'antennes (boîtier externe, 6 antennes au plus)
+// Réglé sur la page Station du club (type, noms, antennes de réception seule) et piloté par elle (carte relais USB par Web
+// Serial ; carte relais réseau ou Antenna Genius 4O3A par l'assistant Windows rs-antennes.ps1). Le serveur ne fait que
+// relayer le choix de celui qui a la main, jamais pendant une émission, et bloque l'émission pendant le changement,
+// après un changement raté (position incertaine) et sur une antenne de réception seule.
+// station.antsw = { type, count, names[], rx[], cur (1..count, 0 = inconnue), busy: { id, n, at, by, conn } | null, err, note, at, by }
+const ANTSW_TYPES = ['lcus', 'http', 'ag'];
+const ANTSW_WAIT = 9000; // réponse de la page Station attendue (assistant + Antenna Genius : quelques secondes au plus)
+let antswSeq = 0;
+function antswOf() {
+  const A = station && station.antsw;
+  return A && ANTSW_TYPES.indexOf(A.type) >= 0 ? A : null;
+}
+function antswName(A, n) { return n >= 1 && n <= A.count ? A.names[n - 1] : ''; }
+function antswWhy() {
+  const A = antswOf();
+  if (!A) return null;
+  if (A.busy) return 'changement d’antenne en cours : attendez la fin';
+  if (A.err) return 'commutateur d’antennes en défaut (' + A.err + ') : choisissez de nouveau une antenne (cadre « Antenne »)';
+  if (A.cur && A.rx[A.cur - 1]) return 'antenne ' + A.cur + ' « ' + antswName(A, A.cur) + ' » : réception seulement — choisissez une antenne d’émission';
+  return null;
+}
+function antswPublic() {
+  const A = antswOf();
+  if (!A) return null;
+  return { type: A.type, names: A.names, rx: A.rx, cur: A.cur, want: A.busy ? A.busy.n : 0, by: A.busy ? A.busy.by : A.by || '', at: A.at || 0, err: A.err || '', note: A.note || '' };
+}
+// Configuration redite par la page Station (à sa connexion et quand un administrateur l'enregistre au club)
+function antswCfg(m) {
+  const type = ANTSW_TYPES.indexOf(m.type) >= 0 ? m.type : 'none';
+  const count = Math.min(6, Math.max(2, Math.round(Number(m.count)) || (Array.isArray(m.names) ? m.names.length : 0) || 6));
+  const clean = (s, i) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Antenne ' + (i + 1);
+  const names = [], rx = [];
+  for (let i = 0; i < count; i++) { names.push(clean(Array.isArray(m.names) ? m.names[i] : '', i)); rx.push(!!(Array.isArray(m.rx) && m.rx[i])); }
+  const cur = Math.round(Number(m.cur));
+  const old = station.antsw;
+  if (old && old.timer) clearTimeout(old.timer);
+  station.antsw = { type, count, names, rx, cur: cur >= 1 && cur <= count ? cur : 0, busy: null, err: String(m.err || '').slice(0, 160), note: String(m.note || '').slice(0, 200),
+    at: old && old.cur === cur ? old.at : 0, by: old && old.cur === cur ? old.by : '' };
+}
+// Réponse de la page Station à un changement (id du serveur), ou changement fait au club (id 0 : bouton de la page
+// Station, Antenna Genius manœuvré sur place ou par son mode automatique)
+function antswState(m) {
+  const A = antswOf();
+  if (!A) return;
+  const n = Math.round(Number(m.n));
+  const b = A.busy && m.id && m.id === A.busy.id ? A.busy : null;
+  // Réponse arrivée après le délai (ou après une reconnexion de la page) : elle dit quand même où est le commutateur
+  if (m.id && !b && A.busy) return; // un autre changement est en cours : sa propre réponse fera foi
+  if (b) { clearTimeout(A.timer); A.busy = null; }
+  const prev = A.cur;
+  A.cur = n >= 1 && n <= A.count ? n : 0;
+  if (m.ok) {
+    A.err = '';
+    if (b || prev !== A.cur) {
+      A.at = Date.now();
+      A.by = b ? b.by : String(m.by || 'club').replace(/[^\w /.-]/g, '').slice(0, 20);
+      journal('antenna', { call: b ? b.by : undefined, by: b ? undefined : A.by, n: A.cur, name: antswName(A, A.cur) });
+    }
+  } else {
+    A.err = String(m.err || 'échec du changement').replace(/[\u0000-\u001f]/g, ' ').slice(0, 160);
+    journal('antenna_fail', { call: b ? b.by : undefined, want: b ? b.n : n, err: A.err });
+    const to = b && b.conn && b.conn.open !== false ? b.conn : controller;
+    if (to) send(to, { t: 'notice', level: 'error', msg: 'Commutateur d’antennes : ' + A.err + ' — émission bloquée jusqu’à un nouveau choix d’antenne.' });
+  }
+  if (typeof m.note === 'string') A.note = m.note.slice(0, 200);
+  broadcast();
+}
+// Choix d'une antenne au dashboard (celui qui a la main)
+function antswSet(conn, m) {
+  const no = (msg) => send(conn, { t: 'notice', level: 'error', msg: 'Antenne : ' + msg });
+  const A = antswOf();
+  if (!A) return no('pas de commutateur d’antennes réglé sur la page Station du club');
+  if (controller !== conn) return no('prenez d’abord la main');
+  if (ptt.active || radio.tx || cwJob || txw) return no('impossible pendant l’émission');
+  if (ftxPend && ftxPend.state === 'wait' && ftxPend.at - Date.now() < 4000) return no('émission prévue dans moins de 4 s : choisissez l’antenne après');
+  const n = Math.round(Number(m.n));
+  if (!(n >= 1 && n <= A.count)) return no('antenne inconnue');
+  if (A.busy) return no('changement déjà en cours (antenne ' + A.busy.n + ')');
+  if (n === A.cur && !A.err) return;
+  const id = ++antswSeq;
+  A.busy = { id, n, at: Date.now(), by: conn.user.call, conn };
+  A.timer = setTimeout(() => {
+    if (!(station && station.antsw === A && A.busy && A.busy.id === id)) return;
+    A.busy = null;
+    A.cur = 0;
+    A.err = 'pas de réponse de la page Station';
+    journal('antenna_fail', { call: conn.user.call, want: n, err: A.err });
+    if (conn.open !== false) send(conn, { t: 'notice', level: 'error', msg: 'Commutateur d’antennes : pas de réponse de la page Station du club — position inconnue, émission bloquée jusqu’à un nouveau choix d’antenne.' });
+    broadcast();
+  }, ANTSW_WAIT);
+  lastCtrlActivity = Date.now();
+  toStation({ t: 'antsw_set', id, n, by: conn.user.call });
+  broadcast();
+}
+
 function txBlockReason(conn, forTune) {
   return txw ? 'TXW enfoncé (écoute de la fréquence d’émission) : relâchez-le d’abord' :
     cwJob ? 'émission CW en cours : attendez la fin (ou « ■ Arrêter »)' :
@@ -3260,6 +3356,7 @@ function txBlockReason(conn, forTune) {
     !station ? 'station hors ligne' :
     !radio.connected ? 'TRX non connecté' :
     radio.vox ? 'VOX actif au club : coupez-le d’abord' :
+    antswWhy() ? antswWhy() :
     !inTxRange(txFreq()) ? 'fréquence d’émission hors des bandes autorisées' + (radio.txVfo === 1 ? ' (VFO B en SPLIT)' : '') :
     licenceBandWhy(conn.user.call, txFreq()) ? licenceBandWhy(conn.user.call, txFreq()) :
     radio.power == null ? 'puissance du TRX inconnue' :
@@ -3345,6 +3442,8 @@ function publicState() {
     sdrAnt: Number(cfg.sdrAnt) || 2, // antenne du TRX reliée au RX888 : la page SDR passe sur le RX888 quand elle est choisie
     // Modèle DX Commander : boutons des séquences de Commander (n° et nom) proposés par la page Station
     dxcSeq: station && rig().ID === 'dxcommander' && station.dxcSeq && station.dxcSeq.length ? station.dxcSeq : null,
+    // Commutateur d'antennes externe (réglé sur la page Station) : noms, antenne en service, changement en cours ; null sans commutateur
+    antsw: antswPublic(),
     // TRX dont le port série est mémorisé sur le PC du club (changement à distance possible)
     rigPorts: station ? station.ports : {}
   };
@@ -5912,6 +6011,9 @@ function onOperator(conn, m) {
       return broadcast();
     }
 
+    case 'ant_set':
+      return antswSet(conn, m);
+
     case 'release':
       if (controller !== conn) return;
       stopPtt('main libérée');
@@ -6412,6 +6514,9 @@ function onStation(conn, m) {
     broadcast();
     return;
   }
+  if (m.t === 'antsw_cfg') { antswCfg(m); return broadcast(); }
+  if (m.t === 'antsw_state') return antswState(m);
+  if (m.t === 'antsw_note') { const A = antswOf(); if (A && typeof m.note === 'string') { A.note = m.note.slice(0, 200); broadcast(); } return; }
   if (m.t === 'trx_note') {
     // Déroulé d'un changement de côté MAIN / SUB (FTX-1) : affiché à celui qui pilote, gardé dans le journal
     const text = String(m.text || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 500);
