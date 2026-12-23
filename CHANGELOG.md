@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.89** — Aide en ligne en **espagnol** (/help-es, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’italien affiche encore l’aide anglaise.
 - **0.44.88** — Aide en ligne en **allemand** (/help-de, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’espagnol et l’italien affichent encore l’aide anglaise.
 - **0.44.87** — Aide en ligne en **néerlandais** (/help-nl, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’allemand, l’espagnol et l’italien affichent encore l’aide anglaise.
 - **0.44.86** — Page SDR : panneau de droite façon OpenWebRX / KiwiSDR — grande fréquence à taper, bandes, modes (LSB USB CW AM FM DATA + autres), modes numériques (FT8 FT4 FT2 WSPR JT65 MSK144 RTTY JTTY SSTV FreeDV FreeDATA CW : ouvrent les décodeurs de la Remote Station, raccrochés au dashboard), zoom (− + Bande Tout ◎), cascade (noir, contraste, couleurs)
