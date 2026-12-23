@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.86** — Page SDR : panneau de droite façon OpenWebRX / KiwiSDR — grande fréquence à taper, bandes, modes (LSB USB CW AM FM DATA + autres), modes numériques (FT8 FT4 FT2 WSPR JT65 MSK144 RTTY JTTY SSTV FreeDV FreeDATA CW : ouvrent les décodeurs de la Remote Station, raccrochés au dashboard), zoom (− + Bande Tout ◎), cascade (noir, contraste, couleurs)
 - **0.44.85** — Page SDR : molette = zoom autour de la souris, comme KiwiSDR / OpenWebRX (progressif, jusqu'à 1 kHz de large pour le RX888 ; scope du TRX : un SPAN par geste) ; Ctrl + molette = pas d'accord ; DISP › « Molette sur le spectre » pour l'inverse
 - **0.44.84** — Carte DX : zoom à la molette (jusqu'à ×8, autour du pointeur), glisser pour déplacer, double-clic ou ⟲ pour la vue entière ; marqueurs à taille fixe, traits fins ; pastille WWBOTA renommée « BOTA » (bunkers), comme dans le carnet
 - **0.44.83** — Traductions : onglet SWISSLOG WEB et fenêtre **SWISSLOG Web (mon log)** du carnet, carte azimutale de la Carte DX (EN, NL, DE, ES, IT ; « W » à l’ouest en anglais, néerlandais et allemand) ; aide française et anglaise : autres carnets de SWISSLOG Web, SWISSLOG Web (mon log), carte azimutale ; page de présentation (4 langues) : carte azimutale, DXpéditions, SWISSLOG Web dans les deux sens, commutateur d’antennes.

@@ -160,6 +160,25 @@
 .sm-txt { display: block; margin-top: 4px; font-size: 15px; color: #fff; }
 .sd-vol { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #d2dceb; }
 .sd-vol input { flex: 1; }
+/* Panneau façon OpenWebRX / KiwiSDR (0.44.86) : grande fréquence, bande, modes, modes numériques, zoom, cascade */
+.sd-frow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.sd-frow .sd-sel { flex: none; width: 66px; }
+.sd-freq { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; color: #fff; letter-spacing: .02em; line-height: 1.15; cursor: text; font-variant-numeric: tabular-nums;
+  padding: 2px 6px; border: 1px solid #2a3546; border-radius: 8px; background: #05080d; white-space: nowrap; overflow: hidden; }
+.sd-freq:hover { border-color: var(--sdr-acc); }
+.sd-freq .fl-in { width: 100%; font-size: 18px; }
+.sd-sel { min-height: 26px; padding: 2px 6px; border-radius: 8px; border: 1px solid #3a4658; background: #182030; color: #e2ebf6; font-weight: 700; font-size: 11px; }
+.sd-sel.wide { display: block; width: 100%; margin-top: 6px; }
+.sd-sel.on { background: linear-gradient(180deg, #1f5fb8, #123d7a); border-color: #5aa0ff; color: #fff; }
+.sd-sel option { background: #101722; color: #e2ebf6; }
+.sd-grid .sb { font-weight: 700; border-radius: 8px; }
+.sd-grid.dig { grid-template-columns: repeat(3, 1fr); }
+.sd-grid.dig .sb { font-size: 10px; letter-spacing: .02em; }
+.sd-grid.five { grid-template-columns: repeat(5, 1fr); }
+.sd-grid.five .sb { font-size: 12px; }
+.sd-grid .sb:disabled { opacity: .4; cursor: default; }
+.sd-ck { display: flex; align-items: center; gap: 6px; color: #d2dceb; font-weight: 700; font-size: 11px; cursor: pointer; }
+.sd-vol span { min-width: 64px; font-weight: 700; font-size: 11px; }
 
 /* ------------------------------------------------------------ barre d'état (bas, comme SmartSDR) */
 .sdr-status { display: flex; align-items: center; gap: 12px; padding: 3px 10px; background: linear-gradient(180deg, #121925, #0a0f16); border-top: 1px solid #000; color: var(--sdr-dim); font-size: 11px; white-space: nowrap; overflow: hidden; }

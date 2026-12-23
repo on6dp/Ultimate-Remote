@@ -8183,6 +8183,18 @@
     spotQsy,
     /** Ligne DIGI CONFIGURATION de la face avant : afficher cet onglet (et ce mode FT8 / FT4 / FT2) */
     openModePage,
+    /** Page SDR (0.44.86) : mode numérique choisi là-bas → même préparation que le bouton du mode au dashboard (mode du
+     *  TRX, fréquence d'appel de la bande avec la main, onglet et mode FT de la fenêtre) ; la page SDR ouvre la fenêtre */
+    prepModePage(t, m) {
+      if (PAGE_TABS.indexOf(t) < 0 && t !== 'fdv') return false;
+      if (t === 'ftx' && FT_SEG.indexOf(m) >= 0) store.set('ftmode', m);
+      markPicked(t);
+      modeFor(t);
+      if (t !== 'cw' && t !== 'fdv') store.set('ptab', t);
+      if (t === 'ftx' || t === 'msk') store.set('enterqsy', String(Date.now()));
+      if (t === 'rtty') store.set('enterqsyrt', String(Date.now()));
+      return true;
+    },
     modeFor,
     goTab(t, m) {
       if (MODE_TABS.indexOf(t) < 0) return false;

@@ -23,3 +23,16 @@ Molette sur le spectre	Wheel on the spectrum	Muiswiel op het spectrum	Mausrad au
 Zoom (Ctrl : accord)	Zoom (Ctrl: tuning)	Zoom (Ctrl: afstemmen)	Zoom (Strg: Abstimmen)	Zoom (Ctrl: sintonía)	Zoom (Ctrl: sintonia)
 Accord (Ctrl : zoom)	Tuning (Ctrl: zoom)	Afstemmen (Ctrl: zoom)	Abstimmen (Strg: Zoom)	Sintonía (Ctrl: zoom)	Sintonia (Ctrl: zoom)
 Zoom avant (ou molette sur le spectre, autour de la souris)	Zoom in (or wheel on the spectrum, around the pointer)	Inzoomen (of muiswiel op het spectrum, rond de muisaanwijzer)	Hineinzoomen (oder Mausrad auf dem Spektrum, um den Mauszeiger)	Acercar (o rueda sobre el espectro, alrededor del puntero)	Ingrandisci (o rotella sullo spettro, attorno al puntatore)
+# 0.44.86 : page SDR, panneau façon OpenWebRX / KiwiSDR
+Récepteur	Receiver	Ontvanger	Empfänger	Receptor	Ricevitore
+Modes numériques	Digital modes	Digitale modi	Digitale Betriebsarten	Modos digitales	Modi digitali
+Autres modes…	Other modes…	Andere modi…	Weitere Betriebsarten…	Otros modos…	Altri modi…
+Bande…	Band…	Band…	Band…	Banda…	Banda…
+Noir automatique	Automatic black	Automatisch zwart	Automatisches Schwarz	Negro automático	Nero automatico
+Couleurs SmartSDR	SmartSDR colours	SmartSDR-kleuren	SmartSDR-Farben	Colores SmartSDR	Colori SmartSDR
+Couleurs Icom	Icom colours	Icom-kleuren	Icom-Farben	Colores Icom	Colori Icom
+Couleurs feu	Fire colours	Vuurkleuren	Feuerfarben	Colores fuego	Colori fuoco
+Couleurs vertes	Green colours	Groene kleuren	Grüne Farben	Colores verdes	Colori verdi
+Recentrer sur le récepteur	Recentre on the receiver	Opnieuw centreren op de ontvanger	Auf den Empfänger zentrieren	Centrar en el receptor	Ricentra sul ricevitore
+Toute la bande du récepteur	The receiver's whole band	De hele band van de ontvanger	Das ganze Band des Empfängers	Toda la banda del receptor	Tutta la banda del ricevitore
+Toute la plage du RX888	The whole RX888 range	Het hele bereik van de RX888	Der ganze Bereich des RX888	Todo el rango del RX888	Tutta la gamma del RX888

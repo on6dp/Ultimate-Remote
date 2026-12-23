@@ -1246,8 +1246,18 @@
     a.textContent = '';
     const sec = (t) => { const s = el('section', 'sd-sec'); s.appendChild(el('h3', null, t)); a.appendChild(s); return s; };
     const x = actX();
-    // S-mètre du récepteur actif
-    const sm = sec('S-mètre');
+    const sideK = () => (L.act === 'B' && dualRx() ? 'B' : 'A');
+    // Récepteur, comme OpenWebRX / KiwiSDR : grande fréquence (clic : la taper), bande, S-mètre
+    const sm = sec('Récepteur');
+    SIDE.fo = { freq: el('div', 'sd-freq'), edit: false };
+    SIDE.fo.freq.title = 'Clic : taper une fréquence (14.074 ou 14074 ou 14074000), Entrée pour y aller';
+    SIDE.fo.freq.addEventListener('click', () => freqEdit(SIDE.fo, sideK()));
+    SIDE.band = el('select', 'sd-sel'); SIDE.band.setAttribute('aria-label', 'Bande');
+    SIDE.band.appendChild(new Option('Bande…', ''));
+    for (const b of BANDS) { if (R && b[3] > R.FREQ_MAX) continue; if (b[0] === '4' && R && R.BAND_CODES && !R.BAND_CODES['4M']) continue; SIDE.band.appendChild(new Option(b[0] + ' m', b[0])); }
+    SIDE.band.addEventListener('change', () => { const b = BANDS.find((q) => q[0] === SIDE.band.value); if (b) bandGo(sideK(), b); });
+    const fr = el('div', 'sd-frow'); fr.append(SIDE.fo.freq, SIDE.band);
+    sm.appendChild(fr);
     SIDE.smBar = el('div', 'sm-bar'); SIDE.smFill = el('i'); SIDE.smBar.appendChild(SIDE.smFill);
     SIDE.smTxt = el('b', 'sm-txt', '—');
     const sc = el('div', 'sm-scale'); for (const t of ['1', '3', '5', '7', '9', '+20', '+40', '+60']) sc.appendChild(el('span', null, t));
@@ -1257,16 +1267,61 @@
       for (const k of ['A', 'B']) { const b = el('button', 'sb' + ((L.act || 'A') === k ? ' on' : ''), k === 'A' ? 'A · MAIN' : 'B · SUB'); b.type = 'button'; b.addEventListener('click', () => { L.act = k; render(); }); sw.appendChild(b); }
       sm.appendChild(sw);
     }
-    // Mode
-    const ms = sec('Mode');
+    // Modes : les six habituels en boutons (comme OpenWebRX), les autres du TRX dans la liste « Autres »
+    const ms = sec('Modes');
+    const names = ((R && R.MODE_KEYS) || []).map((q) => q[1]);
+    const pick = (...c) => c.find((n) => names.indexOf(n) >= 0);
+    const main = [['LSB', pick('LSB')], ['USB', pick('USB')], ['CW', pick('CW-U', 'CW')], ['AM', pick('AM')], ['FM', pick('FM')], ['DATA', pick('DATA-U', 'USB-D', 'DATA')]].filter((q) => q[1]);
     const mg = el('div', 'sd-grid'); SIDE.modes = [];
-    for (const [, name] of (R && R.MODE_KEYS) || []) { const b = el('button', 'sb', name); b.type = 'button'; b.dataset.m = name; b.addEventListener('click', () => setMode(L.act === 'B' && dualRx() ? 'B' : 'A', name)); mg.appendChild(b); SIDE.modes.push(b); }
+    for (const [lab, name] of main) { const b = el('button', 'sb', lab); b.type = 'button'; b.dataset.m = name; b.title = name; b.addEventListener('click', () => setMode(sideK(), name)); mg.appendChild(b); SIDE.modes.push(b); }
     ms.appendChild(mg);
+    const rest = names.filter((n) => !main.some((q) => q[1] === n));
+    SIDE.modeMore = null;
+    if (rest.length) {
+      SIDE.modeMore = el('select', 'sd-sel wide'); SIDE.modeMore.setAttribute('aria-label', 'Autres modes du TRX');
+      SIDE.modeMore.appendChild(new Option('Autres modes…', ''));
+      for (const n of rest) SIDE.modeMore.appendChild(new Option(n, n));
+      SIDE.modeMore.addEventListener('change', () => { const v = SIDE.modeMore.value; if (v) setMode(sideK(), v); });
+      ms.appendChild(SIDE.modeMore);
+    }
+    // Modes numériques (comme la liste DIG d'OpenWebRX) : décodeurs du dashboard ; avec la main, mode et fréquence d'appel
+    const dg = sec('Modes numériques');
+    const dgg = el('div', 'sd-grid dig');
+    for (const [lab, t, m] of DIGI) {
+      const b = el('button', 'sb', lab); b.type = 'button'; b.dataset.t = t; if (m) b.dataset.dm = m;
+      b.title = lab + ' : ouvre le décodeur (fenêtre des modes numériques du dashboard)' + (t === 'ftx' || t === 'msk' || t === 'rtty' ? ' ; avec la main, le TRX va sur la fréquence ' + lab + ' de la bande' : '');
+      b.addEventListener('click', () => openDigi(t, m, lab));
+      dgg.appendChild(b);
+    }
+    dg.appendChild(dgg);
+    // Zoom, comme KiwiSDR : − + bande, tout, recentrer sur le récepteur
+    const zs = sec('Zoom');
+    const zg = el('div', 'sd-grid five'); SIDE.zb = {};
+    for (const [k, lab, tip] of [['out', '−', 'Zoom arrière (largeur × 2)'], ['in', '+', 'Zoom avant (largeur ÷ 2) ; la molette sur le spectre zoome aussi'], ['band', 'Bande', 'Toute la bande du récepteur'], ['all', 'Tout', 'Toute la plage du RX888'], ['vfo', '◎', 'Recentrer sur le récepteur']]) {
+      const b = el('button', 'sb', lab); b.type = 'button'; b.title = tip; SIDE.zb[k] = b;
+      b.addEventListener('click', () => sideZoom(k));
+      zg.appendChild(b);
+    }
+    zs.appendChild(zg);
     // Filtre : Icom FIL1 / FIL2 / FIL3, largeur (IC-7760) et PBT CLR ; Yaesu : largeurs toutes prêtes (comme SmartSDR)
     const fs = sec('Filtre');
     SIDE.fil = el('div', 'sd-grid'); SIDE.filInfo = el('p', 'sd-info');
     fs.append(SIDE.fil, SIDE.filInfo);
     SIDE.filKey = '';
+    // Cascade, comme OpenWebRX : noir (min) et contraste (max), automatique, couleurs (les mêmes réglages que DISP)
+    const cs = sec('Cascade');
+    const rngS = (lab, v, a, b2, stp, fn) => { const r = el('input'); r.type = 'range'; r.min = a; r.max = b2; r.step = stp; r.value = v; r.addEventListener('input', () => fn(Number(r.value))); const l = el('label', 'sd-vol'); l.append(el('span', null, lab), r); cs.appendChild(l); return r; };
+    const abl = el('label', 'sd-ck'); SIDE.wfAuto = el('input'); SIDE.wfAuto.type = 'checkbox'; SIDE.wfAuto.checked = L.autoBlack;
+    SIDE.wfAuto.addEventListener('change', () => { L.autoBlack = SIDE.wfAuto.checked; store.set('rs.sdr.ab', L.autoBlack ? '1' : '0'); });
+    abl.append(SIDE.wfAuto, el('span', null, 'Noir automatique'));
+    cs.appendChild(abl);
+    SIDE.wfBlack = rngS('Noir', L.black, 0, 60, 1, (v) => { L.black = v; L.autoBlack = false; SIDE.wfAuto.checked = false; store.set('rs.sdr.black', String(v)); store.set('rs.sdr.ab', '0'); });
+    SIDE.wfGain = rngS('Contraste', L.gain, 40, 300, 5, (v) => { L.gain = v; store.set('rs.sdr.gain', String(v)); });
+    SIDE.wfPal = el('select', 'sd-sel wide'); SIDE.wfPal.setAttribute('aria-label', 'Couleurs de la cascade');
+    for (const [v, t] of [['flex', 'Couleurs SmartSDR'], ['icom', 'Couleurs Icom'], ['fire', 'Couleurs feu'], ['green', 'Couleurs vertes'], ['gray', 'Gris']]) SIDE.wfPal.appendChild(new Option(t, v));
+    SIDE.wfPal.value = L.pal;
+    SIDE.wfPal.addEventListener('change', () => { L.pal = SIDE.wfPal.value; store.set('rs.sdr.pal', L.pal); });
+    cs.appendChild(SIDE.wfPal);
     // Audio
     const au = sec('Audio');
     const vol = el('input'); vol.type = 'range'; vol.min = 0; vol.max = 200; vol.value = store.get('rs.vol', '100'); vol.id = 'listenVol';
@@ -1275,6 +1330,48 @@
     SIDE.listen = el('button', 'sb wide', '🔊 Écouter le TRX'); SIDE.listen.type = 'button'; SIDE.listen.addEventListener('click', () => (L.listening ? stopListen() : startListen()));
     au.append(SIDE.listen, lab);
     void x;
+  }
+  // Panorama du récepteur actif (deux panoramas : celui du VFO B quand B est actif)
+  const sidePan = () => pans.find((q) => slotOf(q) === (twoSdr() && actX() ? 1 : 0)) || pans[0] || null;
+  function sideZoom(k) {
+    const p = sidePan();
+    if (!p) return;
+    if (k === 'in') return zoom(p, 0.5);
+    if (k === 'out') return zoom(p, 2);
+    if (p.kind !== 'sdr') return;
+    const s = S(), kk = panSlice(p) || (actX() ? 'B' : 'A'), f = kk === 'B' ? s.freqB : s.freq, w = slotOf(p);
+    if (k === 'vfo') { if (f) follow(true, f, kk); return; }
+    const v = k === 'all' ? coverage() : bandView(f);
+    if (v) { setView(v.lo, v.hi, false, w); saveView(w); }
+  }
+  // Modes numériques : [nom, onglet de la fenêtre des modes numériques, mode FT]
+  const DIGI = [['FT8', 'ftx', 'FT8'], ['FT4', 'ftx', 'FT4'], ['FT2', 'ftx', 'FT2'], ['WSPR', 'wspr'], ['JT65', 'jt65'], ['MSK144', 'msk'],
+    ['RTTY', 'rtty'], ['JTTY', 'jtty'], ['SSTV', 'sstv'], ['FreeDV', 'fdv'], ['FreeDATA', 'fdata'], ['CW', 'cw']];
+  // Dashboard qui a ouvert cette page (bouton 📡 SDR) : ses décodeurs servent ici (même connexion, même main)
+  function dashWin() {
+    let w = window.opener;
+    for (let i = 0; i < 4 && w; i++) { try { if (!w.closed && w.RSHOST && w.RSDIGI && w.RSDIGI.prepModePage) return w; w = w.opener; } catch (e) { return null; } }
+    return null;
+  }
+  function openDigi(t, m, lab) {
+    const d = dashWin();
+    if (!d) return say('Décodeur ' + lab + ' : ouvrez cette page SDR depuis le dashboard (bouton 📡 SDR) — les décodeurs des modes numériques tournent dans le dashboard.', 'warn', 9000);
+    // Comme le bouton du mode au dashboard : mode du TRX, fréquence d'appel de la bande (avec la main), onglet de la fenêtre
+    try { d.RSDIGI.prepModePage(t, m); } catch (e) { /* dashboard plus ancien */ }
+    // La fenêtre ouverte d'ici se raccroche au dashboard comme si lui l'avait ouverte (window.opener.RSHOST)
+    window.RSHOST = d.RSHOST;
+    const pg = t === 'cw' ? ['/cw.html', 'rs-cwpage', 1240, 860] : t === 'fdv' ? ['/fdv.html', 'rs-fdvpage', 1240, 900] : ['/digi.html', 'rs-digi', 1200, 860];
+    let w = null;
+    try { w = window.open('', pg[1], 'width=' + pg[2] + ',height=' + pg[3]); } catch (e) { w = null; }
+    if (!w) return say('Fenêtre bloquée par le navigateur : autorisez les fenêtres pop-up pour ce site.', 'warn', 8000);
+    let open = false;
+    try { open = w.location.href !== 'about:blank' && !!w.document.body; } catch (e) { open = false; }
+    if (open) {
+      // Déjà ouverte (par le dashboard ou par cette page) : elle passe sur ce mode
+      try { if (w.RSDIGI && w.RSDIGI.goTab) w.RSDIGI.goTab(t, m); } catch (e) { /* page CW / FreeDV : pas d'onglets */ }
+    } else w.location.href = pg[0];
+    try { w.focus(); } catch (e) { /* */ }
+    say(lab + ' : décodeur ouvert' + (iControl() || shared() ? '' : ' (sans la main, le TRX ne change ni de mode ni de fréquence)') + '.', '', 5000);
   }
   function drawSide() {
     buildSide();
@@ -1288,6 +1385,16 @@
       SIDE.smTxt.textContent = (R.smeterLabel ? R.smeterLabel(raw) : '') + '  ' + Math.round(-73 + db) + ' dBm';
     } else { SIDE.smTxt.textContent = '—'; SIDE.smFill.style.width = '0'; }
     for (const b of SIDE.modes) b.classList.toggle('on', b.dataset.m === md);
+    if (SIDE.modeMore) { const o = Array.from(SIDE.modeMore.options).some((q) => q.value === md); SIDE.modeMore.value = o ? md : ''; SIDE.modeMore.classList.toggle('on', o); }
+    const fNow = x ? s.freqB : s.freq;
+    if (!SIDE.fo.edit) SIDE.fo.freq.textContent = fNow ? fmtF(fNow) : '—';
+    if (document.activeElement !== SIDE.band) { const cb = fNow && bandOf(fNow); SIDE.band.value = cb && Array.from(SIDE.band.options).some((q) => q.value === cb[0]) ? cb[0] : ''; }
+    const rxv = source() === 'sdr' || source() === 'sim';
+    for (const k of ['band', 'all', 'vfo']) SIDE.zb[k].disabled = !rxv;
+    if (document.activeElement !== SIDE.wfBlack) SIDE.wfBlack.value = L.black;
+    if (document.activeElement !== SIDE.wfGain) SIDE.wfGain.value = L.gain;
+    SIDE.wfAuto.checked = L.autoBlack;
+    if (document.activeElement !== SIDE.wfPal) SIDE.wfPal.value = L.pal;
     // Filtres (refaits quand le mode ou le TRX change)
     const fk = (R ? R.ID : '') + '|' + md + '|' + x;
     if (fk !== SIDE.filKey) {
