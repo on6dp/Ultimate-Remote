@@ -854,11 +854,12 @@ The spectrum comes from one of two **sources**:
 |---|---|
 | **Click** on the spectrum or waterfall | The passband moves under the mouse (in CW: the signal right on frequency). |
 | **Click a spot** (callsign at the top of the spectrum) | The rig tunes to the DX cluster spot. |
-| **Wheel** (or ← → keys) | Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10. |
+| **Wheel** | Zoom around the pointer, like KiwiSDR and OpenWebRX (0.44.85): up = narrower, down to 1 kHz wide (RX888); rig scope: next / previous SPAN. Below ~5 kHz the picture is enlarged without more detail (one FFT point ≈ 61 Hz, 30 Hz with `--fft-max 21`). `DISP` › « Molette sur le spectre » (wheel on the spectrum): « Accord » (tuning) for the reverse. |
+| **Ctrl + wheel** (or ← → keys) | Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10. |
 | **Drag** the background | RX888: moves the view along the band (the frequency does not change). Rig scope: continuous tuning. |
 | **Drag a receiver line** | Continuous tuning. |
 | **Drag an edge** of the passband (spectrum or waterfall) | Widens or narrows the filter; **Shift**: both edges together. |
-| **Ctrl + wheel**, `+` `−` buttons | Zoom (RX888) or rig scope SPAN. |
+| `+` `−` buttons | Zoom (RX888, width halved or doubled) or rig scope SPAN. |
 | **Right-hand scale** (RX888, dBFS) | Drag up / down; wheel: range; double-click: automatic. |
 | Grey bar between spectrum and waterfall | Drag: their heights. |
 

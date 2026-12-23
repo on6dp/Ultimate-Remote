@@ -841,11 +841,12 @@ Certaines n'existent que sur un TRX : elles sont grisées ou absentes sur les au
   <tr><th>Geste</th><th>Ce que ça fait</th></tr>
   <tr><td><b>Clic</b> sur le spectre ou la cascade</td><td>La bande passante se place sous la souris (en CW : le signal pile sur la fréquence).</td></tr>
   <tr><td><b>Clic sur un spot</b> (indicatif en haut du spectre)</td><td>Le TRX s'accorde sur le spot du DX cluster.</td></tr>
-  <tr><td><b>Molette</b> (ou flèches ← →)</td><td>Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10.</td></tr>
+  <tr><td><b>Molette</b></td><td>Zoom autour de la souris, comme KiwiSDR et OpenWebRX (0.44.85) : vers le haut = plus étroit, jusqu'à 1 kHz de large (RX888) ; scope du TRX : SPAN suivant / précédent. Sous ~5 kHz, l'image est agrandie sans plus de détail (un point de FFT ≈ 61 Hz, 30 Hz avec <code>--fft-max 21</code>). <span class="k">DISP</span> › « Molette sur le spectre » : « Accord » pour l'inverse.</td></tr>
+  <tr><td><b>Ctrl + molette</b> (ou flèches ← →)</td><td>Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10.</td></tr>
   <tr><td><b>Glisser</b> le fond</td><td>RX888 : déplace la vue dans la bande (la fréquence ne change pas). Scope du TRX : accord continu.</td></tr>
   <tr><td><b>Glisser le trait</b> d'un récepteur</td><td>Accord continu.</td></tr>
   <tr><td><b>Tirer un bord</b> de la bande passante (spectre ou cascade)</td><td>Élargit ou rétrécit le filtre ; <b>Maj</b> : les deux bords ensemble.</td></tr>
-  <tr><td><b>Ctrl + molette</b>, boutons <span class="k">+</span> <span class="k">−</span></td><td>Zoom (RX888) ou SPAN du scope du TRX.</td></tr>
+  <tr><td>Boutons <span class="k">+</span> <span class="k">−</span></td><td>Zoom (RX888, largeur divisée ou multipliée par 2) ou SPAN du scope du TRX.</td></tr>
   <tr><td><b>Échelle de droite</b> (RX888, en dBFS)</td><td>Glisser vers le haut / le bas ; molette : plage ; double-clic : automatique.</td></tr>
   <tr><td>Bande grise entre spectre et cascade</td><td>Glisser : leurs hauteurs.</td></tr>
 </table>

@@ -2,7 +2,8 @@
  * sdr.js — page SDR (/sdr), à la manière de SmartSDR (Flex).
  *
  * Panadapter (spectre) et cascade, un drapeau par récepteur du TRX (« slice » : lettre, antenne, largeur, TX, fréquence),
- * bande passante grisée, clic ou glisser pour accorder le TRX, molette pour le pas d'accord, spots du DX cluster.
+ * bande passante grisée, clic ou glisser pour accorder le TRX, molette : zoom autour de la souris comme KiwiSDR / OpenWebRX
+ * (Ctrl + molette : pas d'accord ; inversable dans DISP), spots du DX cluster.
  * Deux sources :
  *   - le scope du TRX (IC-7300, IC-7760 : courbe envoyée par le CI-V, relayée par la page Station) ;
  *   - le récepteur SDR de la station (RX888 MkII par SDR++ et l'agent SDR) : 0 à 60 MHz, vue choisie par la page
@@ -45,6 +46,7 @@
     spots: store.get('rs.sdr.spots', '1') === '1',
     edges: store.get('rs.sdr.edges', '1') === '1',
     step: store.get('rs.sdr.step', 'auto'),
+    wheel: store.get('rs.sdr.wheel', 'zoom'),          // molette sur le spectre : zoom (KiwiSDR, OpenWebRX) ou accord ; Ctrl : l'autre
     wfSec: Number(store.get('rs.sdr.wfsec', '60')),     // durée de la cascade (s)
     dbAuto: store.get('rs.sdr.dba', '1') === '1',
     dbTop: Number(store.get('rs.sdr.dbt', '-40')),    // haut de l'échelle (dBFS), échelle manuelle
@@ -406,7 +408,7 @@
     // Colonne de boutons de gauche (comme SmartSDR) : zoom, bande, antenne, affichage, source
     const strip = el('nav', 'pan-strip');
     const btn = (t, tip, fn, cls) => { const b = el('button', 'ps' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.title = tip; b.addEventListener('click', (ev) => { ev.stopPropagation(); fn(b, ev); }); strip.appendChild(b); return b; };
-    btn('+', 'Zoom avant (Ctrl + molette sur le spectre)', () => zoom(p, 0.5));
+    btn('+', 'Zoom avant (ou molette sur le spectre, autour de la souris)', () => zoom(p, 0.5));
     btn('−', 'Zoom arrière', () => zoom(p, 2));
     btn('BAND', 'Bandes', (b) => flyToggle(p, 'band', b));
     btn('ANT', 'Antenne du récepteur', (b) => flyToggle(p, 'ant', b));
@@ -852,10 +854,26 @@
     b.addEventListener('pointercancel', () => { p.drag = null; });
     b.addEventListener('wheel', (ev) => {
       ev.preventDefault();
-      if (ev.ctrlKey) { const r = b.getBoundingClientRect(); return zoom(p, ev.deltaY < 0 ? 0.7 : 1.4, ev.clientX - r.left); }
+      // Comme KiwiSDR / OpenWebRX : molette = zoom autour de la souris, Ctrl + molette = pas d'accord (DISP : l'inverse)
+      if ((L.wheel !== 'tune') !== ev.ctrlKey) return wheelZoom(p, ev, b);
       const k = panSlice(p) || (L.act === 'B' && dualRx() ? 'B' : 'A');
       wheelTune(k, ev);
     }, { passive: false });
+  }
+  // Zoom à la molette : progressif (un cran ≈ 30 %, pavé tactile en douceur) ; scope du TRX : un cran de SPAN par geste
+  let wzAcc = 0, wzAt = 0;
+  function wheelZoom(p, ev, b) {
+    const dy = ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaMode === 2 ? ev.deltaY * 300 : ev.deltaY;
+    if (!dy) return;
+    if (p.kind === 'trx') {
+      wzAcc += dy;
+      if (Math.abs(wzAcc) < 50 || Date.now() - wzAt < 250) return;
+      zoom(p, wzAcc < 0 ? 0.5 : 2);
+      wzAcc = 0; wzAt = Date.now();
+      return;
+    }
+    const r = b.getBoundingClientRect();
+    zoom(p, Math.pow(1.0035, clamp(dy, -400, 400)), ev.clientX - r.left, true);
   }
   function wheelTune(k, ev) {
     const s = S(), f = k === 'B' ? s.freqB : s.freq;
@@ -928,14 +946,14 @@
   // w : 0 = panorama du haut (VFO A ou le seul), 1 = panorama du VFO B
   function setView(lo, hi, live, w) {
     w = w ? 1 : 0;
-    const cv = coverage(), maxS = cv.hi - cv.lo, minS = 5000;
+    const cv = coverage(), maxS = cv.hi - cv.lo, minS = 1000; // 1 kHz de large au plus près (comme KiwiSDR)
     let span = clamp(hi - lo, minS, maxS), c = (lo + hi) / 2;
     c = clamp(c, cv.lo + span / 2, cv.hi - span / 2);
     const nv = L.vw[w] = { lo: Math.round(c - span / 2), hi: Math.round(c + span / 2) };
     for (const p of pans) if (p.kind === 'sdr' && slotOf(p) === w && p.frame) { const fr = p.frame; p.frame = null; p.show = resample(fr, nv, p.W, p); p.frame = fr; drawSpec(p); }
     sdrViewSend(!live);
   }
-  function zoom(p, k, xAt) {
+  function zoom(p, k, xAt, live) {
     if (p.kind === 'trx') {
       // Scope du TRX : SPAN suivant / précédent (CENTER) ; en FIX, l'EDGE se règle dans DISP
       const x = p.side ? 'B' : '', s = S(), id = RIG() && RIG().CONTROL['scSpan' + x] ? 'scSpan' + x : 'scSpan';
@@ -948,7 +966,7 @@
     const v = viewOf(p), span = v.hi - v.lo, w = slotOf(p);
     const fAt = xAt != null ? fOf(p, xAt) : (() => { const ps = panSlice(p), pb = pbOf(ps ? (ps === 'B' ? 'B' : '') : actX()); return pb && pb.f > v.lo && pb.f < v.hi ? pb.f : (v.lo + v.hi) / 2; })();
     const t = (fAt - v.lo) / span, ns = span * k;
-    setView(fAt - t * ns, fAt + (1 - t) * ns, false, w);
+    setView(fAt - t * ns, fAt + (1 - t) * ns, !!live, w); // live (molette) : vue envoyée à l'agent quand la molette s'arrête
     saveView(w);
   }
   // La slice sort de la vue (accord, bande) : la vue la suit (RX888), comme SmartSDR
@@ -1168,6 +1186,7 @@
       row('Pic (peak hold)', chk(L.peak, (v) => { L.peak = v; store.set('rs.sdr.peak', v ? '1' : '0'); for (const q of pans) q.peak = null; }));
       row('Spots du DX cluster', chk(L.spots, (v) => { L.spots = v; store.set('rs.sdr.spots', v ? '1' : '0'); render(); }));
       row('Bords des bandes', chk(L.edges, (v) => { L.edges = v; store.set('rs.sdr.edges', v ? '1' : '0'); render(); }));
+      row('Molette sur le spectre', sel([['zoom', 'Zoom (Ctrl : accord)'], ['tune', 'Accord (Ctrl : zoom)']], L.wheel, (v) => { L.wheel = v; store.set('rs.sdr.wheel', v); }));
       row('Pas d’accord', sel([['auto', 'AUTO'], ['1', '1 Hz'], ['10', '10 Hz'], ['50', '50 Hz'], ['100', '100 Hz'], ['500', '500 Hz'], ['1000', '1 kHz'], ['5000', '5 kHz']], L.step, (v) => { L.step = v; store.set('rs.sdr.step', v); }));
       if (p.kind === 'sdr') {
         if (dualRx()) row('Un panorama par VFO (A en haut, B en bas)', chk(L.two, (v) => { L.two = v; store.set('rs.sdr.two', v ? '1' : '0'); flyClose(); render(); }));

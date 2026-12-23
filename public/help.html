@@ -833,11 +833,12 @@ Some exist on only one TRX: they are greyed out or absent on the others. When a 
   <tr><th>Gesture</th><th>What it does</th></tr>
   <tr><td><b>Click</b> on the spectrum or waterfall</td><td>The passband moves under the mouse (in CW: the signal right on frequency).</td></tr>
   <tr><td><b>Click a spot</b> (callsign at the top of the spectrum)</td><td>The rig tunes to the DX cluster spot.</td></tr>
-  <tr><td><b>Wheel</b> (or ← → keys)</td><td>Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10.</td></tr>
+  <tr><td><b>Wheel</b></td><td>Zoom around the pointer, like KiwiSDR and OpenWebRX (0.44.85): up = narrower, down to 1 kHz wide (RX888); rig scope: next / previous SPAN. Below ~5 kHz the picture is enlarged without more detail (one FFT point ≈ 61 Hz, 30 Hz with <code>--fft-max 21</code>). <span class="k">DISP</span> › « Molette sur le spectre » (wheel on the spectrum): « Accord » (tuning) for the reverse.</td></tr>
+  <tr><td><b>Ctrl + wheel</b> (or ← → keys)</td><td>Tuning step (AUTO: 10 Hz in CW / RTTY / DATA, 100 Hz in SSB); Shift: × 10.</td></tr>
   <tr><td><b>Drag</b> the background</td><td>RX888: moves the view along the band (the frequency does not change). Rig scope: continuous tuning.</td></tr>
   <tr><td><b>Drag a receiver line</b></td><td>Continuous tuning.</td></tr>
   <tr><td><b>Drag an edge</b> of the passband (spectrum or waterfall)</td><td>Widens or narrows the filter; <b>Shift</b>: both edges together.</td></tr>
-  <tr><td><b>Ctrl + wheel</b>, <span class="k">+</span> <span class="k">−</span> buttons</td><td>Zoom (RX888) or rig scope SPAN.</td></tr>
+  <tr><td><span class="k">+</span> <span class="k">−</span> buttons</td><td>Zoom (RX888, width halved or doubled) or rig scope SPAN.</td></tr>
   <tr><td><b>Right-hand scale</b> (RX888, dBFS)</td><td>Drag up / down; wheel: range; double-click: automatic.</td></tr>
   <tr><td>Grey bar between spectrum and waterfall</td><td>Drag: their heights.</td></tr>
 </table>

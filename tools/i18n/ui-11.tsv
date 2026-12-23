@@ -18,3 +18,8 @@ Commutateur d’antennes : pas de réponse de la page Station du club — positi
 Azimutale	Azimuthal	Azimutaal	Azimutal	Azimutal	Azimutale
 # 0.44.82 : Carte DX, pastille des spots sans programme
 Sans programme	No programme	Zonder programma	Ohne Programm	Sin programa	Senza programma
+# 0.44.85 : page SDR, molette
+Molette sur le spectre	Wheel on the spectrum	Muiswiel op het spectrum	Mausrad auf dem Spektrum	Rueda sobre el espectro	Rotella sullo spettro
+Zoom (Ctrl : accord)	Zoom (Ctrl: tuning)	Zoom (Ctrl: afstemmen)	Zoom (Strg: Abstimmen)	Zoom (Ctrl: sintonía)	Zoom (Ctrl: sintonia)
+Accord (Ctrl : zoom)	Tuning (Ctrl: zoom)	Afstemmen (Ctrl: zoom)	Abstimmen (Strg: Zoom)	Sintonía (Ctrl: zoom)	Sintonia (Ctrl: zoom)
+Zoom avant (ou molette sur le spectre, autour de la souris)	Zoom in (or wheel on the spectrum, around the pointer)	Inzoomen (of muiswiel op het spectrum, rond de muisaanwijzer)	Hineinzoomen (oder Mausrad auf dem Spektrum, um den Mauszeiger)	Acercar (o rueda sobre el espectro, alrededor del puntero)	Ingrandisci (o rotella sullo spettro, attorno al puntatore)

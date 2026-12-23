@@ -5,7 +5,7 @@
 This guide is for the people who run Ultimate Remote: the server (VPS), the club PC and the members' accounts.
 Members have the **user manual** ([USER-MANUAL.md](USER-MANUAL.md), also in the dashboard, **HELP** button).
 
-**Version described: 0.44.84.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
+**Version described: 0.44.85.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
 
 ---
 
@@ -567,6 +567,7 @@ How it works: WebSocket links on `/ws` (HTTPS 443, nginx unchanged), always from
 - **Synchro tab → Smoothness** (0.42.54): blocking of the server loop (> 0.4 s, checked every 250 ms; > 2 s also in the service journal: "Serveur bloqué x s") and gap between two station audio frames (> 0.4 s), maximum over the last 2 minutes; plus duration of the `worked` computation and logbook size. Decoder (`lib/digi-worker.js`): a burst of late frames (server or link blocked then catching up) no longer moves the audio clock; a delay is taken into account only if it lasts 2 s (real gap), immediate realignment if the audio is early. "⟳ Set the time" also sends `reset` to the decoder (clock, 150 ms delay, DT history).
 - **MONI badge** (0.42.75): TRX with a toggle `moni` command (IC-7300, IC-7760) — MONI badge (orange = on) in the dashboard's VFO A row, repeated in the TRX DIGI / RTTY / CW pages; click = ON / OFF.
 - **TQSL 8: duplicates and logbook written earlier** (0.42.97): TQSL also writes "MY_GRIDSQUARE: …" when the location is right; `tqslResult(…, locatorEnvoyé)` only reports a location mismatch if that locator differs from the one sent, otherwise 8 = duplicates (already on LoTW), marked as sent. `run()` writes the logbook (`flush`) right after the upload, before reading the confirmations: a restart during a long read no longer loses the "sent" marks.
+- **SDR page: wheel = zoom, like KiwiSDR / OpenWebRX** (0.44.85): the wheel on the spectrum or waterfall zooms around the pointer (progressive, down to 1 kHz wide for the RX888; rig scope: one SPAN per gesture); Ctrl + wheel = tuning step; DISP › « Molette sur le spectre » to go back to the old way. Below ~5 kHz, no more detail than the agent's FFT points (≈ 61 Hz; 30 Hz with --fft-max 21).
 - **DX Map zoom, BOTA chip** (0.44.84): mouse wheel on the world map (up to ×8, around the pointer), drag to move it, double-click or ⟲ for the whole view; dots, diamonds and star keep their size, thin lines. The WWBOTA chip is called "BOTA" (bunkers), as in the logbook.
 - **Translations and help** (0.44.83): SWISSLOG WEB tab and "SWISSLOG Web (mon log)" window of the logbook, azimuthal map translated (EN, NL, DE, ES, IT); French and English help updated (other SWISSLOG Web logbooks, SWISSLOG Web (mon log), azimuthal map); presentation page (4 languages): azimuthal map, DXpeditions, two-way SWISSLOG Web, antenna switch.
 - **More readable DX Map, W1AW/9WI in the United States** (0.44.82): lighter coastlines and borders on the dark background; Programs chip « Sans programme » (cluster DX only); the Skimmers box also hides RBN spots relayed by POTA / WWFF; a US call followed by a call area digit and a state (W1AW/9WI, W1AW/4SC, K1ABC/1MA) stays in the United States (AK, HI, PR…: their entity) instead of Malaysia, Sri Lanka…

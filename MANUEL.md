@@ -863,11 +863,12 @@ Le spectre vient de l'une de ces deux **sources** :
 |---|---|
 | **Clic** sur le spectre ou la cascade | La bande passante se place sous la souris (en CW : le signal pile sur la fréquence). |
 | **Clic sur un spot** (indicatif en haut du spectre) | Le TRX s'accorde sur le spot du DX cluster. |
-| **Molette** (ou flèches ← →) | Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10. |
+| **Molette** | Zoom autour de la souris, comme KiwiSDR et OpenWebRX (0.44.85) : vers le haut = plus étroit, jusqu'à 1 kHz de large (RX888) ; scope du TRX : SPAN suivant / précédent. Sous ~5 kHz, l'image est agrandie sans plus de détail (un point de FFT ≈ 61 Hz, 30 Hz avec `--fft-max 21`). `DISP` › « Molette sur le spectre » : « Accord » pour l'inverse. |
+| **Ctrl + molette** (ou flèches ← →) | Pas d'accord (AUTO : 10 Hz en CW / RTTY / DATA, 100 Hz en SSB) ; Maj : × 10. |
 | **Glisser** le fond | RX888 : déplace la vue dans la bande (la fréquence ne change pas). Scope du TRX : accord continu. |
 | **Glisser le trait** d'un récepteur | Accord continu. |
 | **Tirer un bord** de la bande passante (spectre ou cascade) | Élargit ou rétrécit le filtre ; **Maj** : les deux bords ensemble. |
-| **Ctrl + molette**, boutons `+` `−` | Zoom (RX888) ou SPAN du scope du TRX. |
+| Boutons `+` `−` | Zoom (RX888, largeur divisée ou multipliée par 2) ou SPAN du scope du TRX. |
 | **Échelle de droite** (RX888, en dBFS) | Glisser vers le haut / le bas ; molette : plage ; double-clic : automatique. |
 | Bande grise entre spectre et cascade | Glisser : leurs hauteurs. |
 
