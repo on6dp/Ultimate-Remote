@@ -1826,7 +1826,7 @@ La page Station est **réservée aux administrateurs** : à la première ouvertu
 | `Activer l'audio` / `Arrêter l'audio` | Démarre ou arrête la capture du son ; retenu et relancé tout seul au rechargement de la page. |
 | `Relancer la carte son du TRX` | Redémarre la carte son USB du TRX par l'assistant (ci-dessous), puis relance l'audio. Grisé si l'assistant n'est pas installé. |
 | « Assistant carte son : … » | En marche, ou non installé (avec le lien **Télécharger l'assistant carte son**). Vérifié toutes les minutes. |
-| Carte **Commutateur d'antennes** (0.44.80) | Commutateur externe de 6 antennes au plus (section ci-dessous) : type, nombre d'antennes, noms, « réception seule », puis `Enregistrer le commutateur` ; une ligne d'état et un bouton d'essai par antenne. 🔒 Réglages modifiables seulement par ON6DP et ON4LUC ; les boutons d'essai restent pour tous les administrateurs. |
+| Carte **Commutateur d'antennes** (0.44.80) | Commutateur externe de 6 antennes au plus (section ci-dessous) : type, nombre d'antennes, noms, « réception seule », puis `Enregistrer le commutateur` ; une ligne d'état et un bouton d'essai par antenne. Réglable par tout administrateur de la page Station, même connecté avec le jeton (« Administrateur : STATION ») ; pas de verrou (0.44.81). |
 | **Modèle du TRX** | FTX-1, FTDX10, FTDX101D / MP ou IC-7300 ; les administrateurs le changent aussi à distance (section 17). |
 | **Jeton de la station**, **Vitesse (bps)**, **Bits de stop** | 🔒 Modifiables seulement par ON6DP et ON4LUC. La vitesse et les bits de stop doivent être ceux du menu CAT du TRX (38400 bps et 1 bit de stop par défaut). |
 | `Enregistrer et reconnecter` | Garde les réglages dans ce navigateur et relance la liaison. |

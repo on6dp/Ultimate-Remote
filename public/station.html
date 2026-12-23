@@ -164,7 +164,7 @@
         <textarea id="cfgDxcSeq" rows="3" maxlength="800" spellcheck="false" placeholder="3 = ATU&#10;5 = Ant 2" title="N° de la séquence dans Commander (User-defined Controls : 1 à 32) et nom du bouton (20 caractères au plus). Ne proposez pas de séquence qui fait émettre ou change la puissance : le serveur ne peut pas les contrôler."></textarea>
       </label>
     </form>
-    <p class="st-help" id="cfgLock" hidden>🔒 Jeton, vitesse, bits de stop et commutateur d’antennes verrouillés (pour éviter une fausse manœuvre). Pour les modifier : « Se déconnecter » en haut, puis se reconnecter avec l’indicatif ON6DP ou ON4LUC et son mot de passe.</p>
+    <p class="st-help" id="cfgLock" hidden>🔒 Jeton, vitesse et bits de stop verrouillés (pour éviter une fausse manœuvre). Pour les modifier : « Se déconnecter » en haut, puis se reconnecter avec l’indicatif ON6DP ou ON4LUC et son mot de passe.</p>
     <div class="st-actions">
       <button class="key" id="btnSave" type="button">Enregistrer et reconnecter</button>
     </div>
@@ -203,11 +203,7 @@
         el.disabled = true;
         el.title = 'Verrouillé : seuls ON6DP et ON4LUC, connectés à cette page avec leur indicatif, peuvent le modifier';
       }
-      // Commutateur d'antennes : réglages verrouillés de même (les boutons d'essai restent)
-      for (const el of document.querySelectorAll('#antForm input, #antForm select, #antNames input, #antSave, #antPortBtn, #antAgRead')) {
-        el.disabled = true;
-        el.title = 'Verrouillé : seuls ON6DP et ON4LUC, connectés à cette page avec leur indicatif, peuvent le modifier';
-      }
+      // Commutateur d'antennes : PAS verrouillé (réglable par tout administrateur de cette page, jeton STATION compris)
       const n = document.getElementById('cfgLock');
       n.hidden = false;
     }
