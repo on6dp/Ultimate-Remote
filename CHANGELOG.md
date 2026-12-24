@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.90** — Aide en ligne en **italien** (/help-it, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’aide existe maintenant dans les six langues de l’interface (FR, EN, NL, DE, ES, IT).
 - **0.44.89** — Aide en ligne en **espagnol** (/help-es, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’italien affiche encore l’aide anglaise.
 - **0.44.88** — Aide en ligne en **allemand** (/help-de, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’espagnol et l’italien affichent encore l’aide anglaise.
 - **0.44.87** — Aide en ligne en **néerlandais** (/help-nl, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’allemand, l’espagnol et l’italien affichent encore l’aide anglaise.
