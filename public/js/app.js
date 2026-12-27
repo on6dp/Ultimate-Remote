@@ -2889,15 +2889,14 @@
     // Cadre du titre : le nom de l'application (« Ultimate Remote ») et la version (ni le lieu ni l'heure locale)
     $('clubName').textContent = brand;
     if ($('clubPlace')) $('clubPlace').textContent = '';
+    // Cadre de connexion : « Welcome to » puis le nom de l'application (plus les indicatifs de la station)
     const lt = $('loginTitle');
     lt.textContent = '';
-    if (i.stationCall) {
-      const c = document.createElement('span');
-      c.className = 'login-call';
-      c.textContent = i.stationCall;
-      lt.append(c, document.createElement('br'));
-    }
-    lt.append(document.createTextNode(i.brand || 'Ultimate Remote'));
+    const c = document.createElement('span');
+    c.className = 'login-call';
+    c.dataset.noi18n = '';
+    c.textContent = 'Welcome to';
+    lt.append(c, document.createElement('br'), document.createTextNode(i.brand || 'Ultimate Remote'));
   }).catch(() => {});
   // Navigateur : Chrome ou Edge exigés (détection simple ; Brave, Opera… se présentent comme Chrome)
   (() => {

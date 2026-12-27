@@ -457,7 +457,7 @@ window.RS_I18N_UI = [
 ["Entrée", "Input", "Ingang", "Eingang", "Entrada", "Ingresso"],
 ["Niveau micro", "Mic level", "Microniveau", "Mikropegel", "Nivel del micro", "Livello microfono"],
 ["Puissance", "Power", "Vermogen", "Leistung", "Potencia", "Potenza"],
-["Connectez-vous avec votre indicatif et le mot de passe reçu du club.", "Log in with your callsign and the password you received from the club.", "Meld u aan met uw roepnaam en het wachtwoord van de club.", "Melden Sie sich mit Ihrem Rufzeichen und dem Passwort des Clubs an.", "Inicie sesión con su indicativo y la contraseña recibida del club.", "Accedete con il vostro nominativo e la password ricevuta dal club."],
+["Connectez-vous avec votre indicatif et le mot de passe reçu.", "Log in with your callsign and the password you received.", "Meld u aan met uw roepnaam en het ontvangen wachtwoord.", "Melden Sie sich mit Ihrem Rufzeichen und dem erhaltenen Passwort an.", "Inicie sesión con su indicativo y la contraseña recibida.", "Accedete con il vostro nominativo e la password ricevuta."],
 ["Mot de passe", "Password", "Wachtwoord", "Passwort", "Contraseña", "Password"],
 ["Se connecter", "Log in", "Aanmelden", "Anmelden", "Iniciar sesión", "Accedi"],
 ["Message aux connectés", "Message to connected users", "Bericht aan aangemelde gebruikers", "Nachricht an angemeldete Benutzer", "Mensaje a los conectados", "Messaggio ai connessi"],

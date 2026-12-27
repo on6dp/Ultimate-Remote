@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.91** — Cadre de connexion : titre « **Welcome to ULTIMATE REMOTE** » à la place des indicatifs de la station (ON5VL / OR0L) ; phrase « Connectez-vous avec votre indicatif et le mot de passe reçu. » (sans « du club »), traduite dans les six langues de l’interface.
 - **0.44.90** — Aide en ligne en **italien** (/help-it, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’aide existe maintenant dans les six langues de l’interface (FR, EN, NL, DE, ES, IT).
 - **0.44.89** — Aide en ligne en **espagnol** (/help-es, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’italien affiche encore l’aide anglaise.
 - **0.44.88** — Aide en ligne en **allemand** (/help-de, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’espagnol et l’italien affichent encore l’aide anglaise.
