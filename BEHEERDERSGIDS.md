@@ -5,7 +5,7 @@
 Deze gids is bedoeld voor wie Ultimate Remote beheert: de server (VPS), de club-pc en de accounts van de leden.
 De leden hebben de **gebruikershandleiding** ([USER-MANUAL.md](USER-MANUAL.md), in het Engels, ook in het dashboard, knop **HELP**).
 
-**Beschreven versie: 0.44.91.** De volledige geschiedenis staat in [CHANGELOG.md](CHANGELOG.md) (in het Frans).
+**Beschreven versie: 0.44.92.** De volledige geschiedenis staat in [CHANGELOG.md](CHANGELOG.md) (in het Frans).
 
 ---
 
@@ -567,6 +567,7 @@ Werking: WebSocket-verbindingen op `/ws` (HTTPS 443, nginx ongewijzigd), altijd 
 - **Tabblad Synchro → Vlotheid** (0.42.54): blokkering van de serverlus (> 0,4 s, controle om de 250 ms; > 2 s ook in het journaal van de dienst: "Serveur bloqué x s") en gat tussen twee audioframes van het station (> 0,4 s), maximum van de laatste 2 minuten; plus duur van de berekening `worked` en grootte van het logboek. Decoder (`lib/digi-worker.js`): een reeks laattijdige frames (server of verbinding geblokkeerd en daarna inhalen) verschuift de klok van de audio niet meer; een vertraging telt pas mee als ze 2 s duurt (echt gat), onmiddellijke bijstelling als de audio voorloopt. "⟳ Tijd instellen" stuurt ook `reset` naar de decoder (klok, vertraging 150 ms, geschiedenis van de DT's).
 - **MONI-badge** (0.42.75): TRX met een omschakelcommando `moni` (IC-7300, IC-7760) — badge MONI (oranje = aan) in de rij van VFO A van het dashboard, overgenomen in de pagina's TRX DIGI / RTTY / CW; klik = ON / OFF.
 - **TQSL 8: dubbels en logboek vroeger geschreven** (0.42.97): TQSL schrijft ook "MY_GRIDSQUARE: …" als de plaats juist is; `tqslResult(…, locatorEnvoyé)` spreekt alleen van een plaatsverschil als die locator verschilt van de verstuurde, anders 8 = dubbels (al op LoTW), als verzonden genoteerd. `run()` schrijft het logboek (`flush`) meteen na het verzenden, vóór het lezen van de bevestigingen: een herstart tijdens een lange lezing doet de markeringen "verzonden" niet meer verloren gaan.
+- **PSK31 / PSK63 / PSK125 en tag `<LOGQSO>`** (0.44.92): op de RTTY-pagina biedt de snelhedenlijst PSK31, PSK63 en PSK125 (BPSK, ontvangst met AFC en zenden, lib/psk.js); dezelfde macro’s, QSO’s gelogd als PSK31 / 63 / 125 en getoond in het LOG-kader van de pagina. Nieuwe macrotag `<LOGQSO>`: QSO meteen gelogd, zonder formulier. Niets in te stellen op de server.
 - **Aanmeldvenster** (0.44.91): titel « Welcome to ULTIMATE REMOTE » in plaats van de roepnamen van het station (ON5VL / OR0L); « Meld u aan met uw roepnaam en het ontvangen wachtwoord. » (niet meer « van de club »), in de zes talen.
 - **Online hulp in het Nederlands, Duits, Spaans en Italiaans** (0.44.87 tot 0.44.90): /help-nl, /help-de, /help-es, /help-it.
 - **SDR-pagina: paneel zoals OpenWebRX / KiwiSDR** (0.44.86): grote frequentie om te typen en bandenlijst, modi (LSB USB CW AM FM DATA + andere), **digitale modi** (FT8 FT4 FT2 WSPR JT65 MSK144 RTTY JTTY SSTV FreeDV FreeDATA CW: openen de decoders van de Remote Station, gekoppeld aan het dashboard dat de SDR-pagina opende — `RSDIGI.prepModePage` bereidt modus en aanroepfrequentie voor zoals de knop van het dashboard), zoom (− + Band Alles ◎), waterval (zwart, contrast, kleuren).

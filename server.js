@@ -904,15 +904,18 @@ function cwCfg(r) {
   if (!(f >= 200 && f <= 2800) || !Number.isFinite(squelch)) return null;
   return { f, bw, squelch, key: [f, bw, squelch].join('/') };
 }
+const PSK_OF = { 31.25: 31, 62.5: 63, 125: 125 };
 // Réglages RTTY d'un membre (chacun peut suivre un signal différent) → clé du démodulateur
 function rttyCfg(r) {
   if (!r || typeof r !== 'object') return null;
   const f = Math.round(Number(r.f));
   const shift = [170, 200, 425, 850].indexOf(Number(r.shift)) >= 0 ? Number(r.shift) : 170;
-  const baud = [45.45, 50, 75, 100].indexOf(Number(r.baud)) >= 0 ? Number(r.baud) : 45.45;
+  // Vitesses 31,25 / 62,5 / 125 : PSK31, PSK63, PSK125 (lib/psk.js) sur la même page, à la place du RTTY
+  const baud = [45.45, 50, 75, 100, 31.25, 62.5, 125].indexOf(Number(r.baud)) >= 0 ? Number(r.baud) : 45.45;
   const squelch = Math.max(4, Math.min(25, Math.round(Number(r.squelch) || 9)));
   if (!(f >= 200 && f <= 3900)) return null;
   const c = { f, shift, baud, rev: !!r.rev, squelch };
+  if (PSK_OF[baud]) c.psk = PSK_OF[baud];
   c.key = [f, shift, baud, c.rev ? 1 : 0, squelch].join('/');
   return c;
 }
@@ -4606,6 +4609,7 @@ function seqCfg(conn, m) {
 // Pas de créneau : le serveur fabrique le signal (RTTY : AFSK ; JTTY : codeur de WSJT-X, lib/bin/jttygen),
 // l'envoie à la page Station, puis met le TRX en émission dès que la page l'a reçu ; retour en réception à la fin.
 const RTTY_GEN = require('./lib/rtty.js').generate;
+const PSK_GEN = require('./lib/psk.js').generate;
 const SSTV_ENC = require('./public/js/sstv.js');
 /** Durée maximale d'une émission SSTV (s) : réglage, sans dépasser le chien de garde de la page Station. */
 function sstvMaxSeconds() {
@@ -4703,9 +4707,10 @@ async function audioRequest(conn, m) {
       }
     } else if (mode === 'RTTY') {
       const shift = [170, 200, 425, 850].indexOf(Number(m.shift)) >= 0 ? Number(m.shift) : 170;
-      const baud = [45.45, 50, 75, 100].indexOf(Number(m.baud)) >= 0 ? Number(m.baud) : 45.45;
+      const baud = [45.45, 50, 75, 100, 31.25, 62.5, 125].indexOf(Number(m.baud)) >= 0 ? Number(m.baud) : 45.45;
       // Début de ligne propre chez le correspondant : retour chariot + saut de ligne avant le texte
-      const w = RTTY_GEN('\n' + text + ' ', { f: f0, shift, baud, rev: !!m.rev, rate: AUDIO_RATE });
+      const w = PSK_OF[baud] ? PSK_GEN('\n' + text + ' ', { f: f0, psk: PSK_OF[baud], rate: AUDIO_RATE })
+        : RTTY_GEN('\n' + text + ' ', { f: f0, shift, baud, rev: !!m.rev, rate: AUDIO_RATE });
       charMs = w.charMs ? w.charMs.slice(1, 1 + text.length) : null;
       pcm = new Int16Array(w.length);
       const ramp = Math.round(AUDIO_RATE * 0.005);
@@ -5659,7 +5664,9 @@ function onOperator(conn, m) {
       const mode = String(m.mode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
       const id = String(m.contest || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40);
       const lim = Math.max(1, Math.min(1000, Number(m.limit) || 300));
-      const all = mode ? book.qsos.filter((q) => String(q.mode || '').toUpperCase() === mode && (id ? q.contest_id === id : !q.contest_id)) : [];
+      // (page RTTY : les QSO PSK31 / 63 / 125 faits sur cette page y sont aussi)
+      const isMode = (q) => { const x = String(q.mode || '').toUpperCase(); return x === mode || (mode === 'RTTY' && x === 'PSK'); };
+      const all = mode ? book.qsos.filter((q) => isMode(q) && (id ? q.contest_id === id : !q.contest_id)) : [];
       const items = all.slice(-lim).reverse().map((q) => ({
         id: q.id, call: q.call, band: q.band, d: q.qso_date, t: q.time_on, freq: q.freq, rs: q.rst_sent || '', rr: q.rst_rcvd || '',
         stx: q.stx_string || q.stx || '', srx: q.srx_string || q.srx || '', name: q.name || '', qth: q.qth || '', grid: q.gridsquare || '',

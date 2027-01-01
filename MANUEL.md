@@ -1350,6 +1350,7 @@ QO-100 est un satellite géostationnaire qu'on atteint en 2,4 GHz avec un conver
 | `<INCR>` | passe au numéro suivant | `<ZT>` / `<ZD>` | heure / date UTC |
 | `<TX>` | en tête : émission immédiate au clic | `<RX>` | retour en réception à la fin (toujours fait) |
 | `<LOG>` | ouvre la fiche « Enregistrer le QSO » |  |  |
+| `<LOGQSO>` | enregistre le QSO tout de suite, sans fiche (RTTY / PSK ; ailleurs comme `<LOG>`) |  |  |
 
 <a id="logs"></a>
 ## 14. Logbooks (carnet de trafic)

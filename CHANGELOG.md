@@ -2,6 +2,7 @@
 
 ## v0.15 — FT2
 
+- **0.44.92** — **PSK31, PSK63 et PSK125** (BPSK, varicode) en réception et en émission, sur la page RTTY : à choisir en bas de la liste des vitesses ; décodeur écrit pour Ultimate Remote (`lib/psk.js` : recherche de la fréquence à ± 0,9 fois la rapidité puis AFC, horloge sur l’enveloppe, silencieux à hystérésis), mêmes macros et même émission que le RTTY, QSO notés PSK31 / PSK63 / PSK125 (ADIF MODE PSK + SUBMODE) et montrés dans le cadre LOG de la page. Texte émis en majuscules, comme en RTTY. Nouvelle balise de macro **`<LOGQSO>`** (idée de FTFlow) : le QSO est enregistré tout de suite, sans fiche, avec la ligne du QSO de la page RTTY / PSK ; jamais émise. Essayé en simulation (PSK31 lisible jusqu’à environ −8 dB dans 2,5 kHz), pas encore sur l’air.
 - **0.44.91** — Cadre de connexion : titre « **Welcome to ULTIMATE REMOTE** » à la place des indicatifs de la station (ON5VL / OR0L) ; phrase « Connectez-vous avec votre indicatif et le mot de passe reçu. » (sans « du club »), traduite dans les six langues de l’interface.
 - **0.44.90** — Aide en ligne en **italien** (/help-it, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’aide existe maintenant dans les six langues de l’interface (FR, EN, NL, DE, ES, IT).
 - **0.44.89** — Aide en ligne en **espagnol** (/help-es, complète : traduite de l’aide anglaise, mise à jour avec tools/i18n/doc.js) ; l’italien affiche encore l’aide anglaise.

@@ -5,7 +5,7 @@
 Ce guide s'adresse aux personnes qui gèrent Ultimate Remote : le serveur (VPS), le PC du club et les comptes des membres.
 Les membres, eux, ont le **manuel d'utilisation** ([MANUEL.md](MANUEL.md), aussi dans le dashboard, bouton **HELP**).
 
-**Version décrite : 0.44.91.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+**Version décrite : 0.44.92.** L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -567,6 +567,7 @@ Fonctionnement : liaisons WebSocket sur `/ws` (HTTPS 443, nginx inchangé), touj
 - **Onglet Synchro → Fluidité** (0.42.54) : blocage de la boucle du serveur (> 0,4 s, contrôle toutes les 250 ms ; > 2 s aussi dans le journal du service : « Serveur bloqué x s ») et trou entre deux trames audio de la station (> 0,4 s), maximum des 2 dernières minutes ; plus durée du calcul `worked` et taille du carnet. Décodeur (`lib/digi-worker.js`) : une rafale de trames en retard (serveur ou liaison bloqués puis rattrapage) ne déplace plus l'horloge de l'audio ; un retard n'est pris en compte que s'il dure 2 s (vrai trou), recalage immédiat si l'audio est en avance. « ⟳ Mettre à l'heure » envoie aussi `reset` au décodeur (horloge, délai 150 ms, historique des DT).
 - **Badge MONI** (0.42.75) : TRX avec une commande `moni` à bascule (IC-7300, IC-7760) — badge MONI (orange = en service) dans la rangée du VFO A du dashboard, repris dans les pages TRX DIGI / RTTY / CW ; clic = ON / OFF.
 - **TQSL 8 : doublons et carnet écrit plus tôt** (0.42.97) : TQSL écrit aussi « MY_GRIDSQUARE: … » quand le lieu est bon ; `tqslResult(…, locatorEnvoyé)` ne parle d'écart de lieu que si ce locator diffère de celui envoyé, sinon 8 = doublons (déjà sur LoTW), noté envoyé. `run()` écrit le carnet (`flush`) juste après l'envoi, avant la lecture des confirmations : un redémarrage pendant une longue lecture ne fait plus perdre les marques « envoyé ».
+- **PSK31 / PSK63 / PSK125 et balise `<LOGQSO>`** (0.44.92) : sur la page RTTY, la liste des vitesses propose PSK31, PSK63 et PSK125 (BPSK, réception avec AFC et émission, lib/psk.js) ; mêmes macros, QSO notés PSK31 / 63 / 125 et montrés dans le cadre LOG de la page. Nouvelle balise de macro `<LOGQSO>` : QSO enregistré tout de suite, sans fiche. Rien à régler sur le serveur.
 - **Cadre de connexion** (0.44.91) : titre « Welcome to ULTIMATE REMOTE » à la place des indicatifs de la station (ON5VL / OR0L) ; « Connectez-vous avec votre indicatif et le mot de passe reçu. » (sans « du club »), dans les six langues.
 - **Aide en ligne en néerlandais, allemand, espagnol et italien** (0.44.87 à 0.44.90) : /help-nl, /help-de, /help-es, /help-it.
 - **Page SDR : panneau façon OpenWebRX / KiwiSDR** (0.44.86) : grande fréquence à taper et liste des bandes, modes (LSB USB CW AM FM DATA + autres), **modes numériques** (FT8 FT4 FT2 WSPR JT65 MSK144 RTTY JTTY SSTV FreeDV FreeDATA CW : ouvrent les décodeurs de la Remote Station, raccrochés au dashboard qui a ouvert la page SDR — `RSDIGI.prepModePage` prépare mode et fréquence d'appel comme le bouton du dashboard), zoom (− + Bande Tout ◎), cascade (noir, contraste, couleurs).

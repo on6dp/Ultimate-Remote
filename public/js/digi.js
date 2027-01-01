@@ -541,7 +541,7 @@
         <div class="dg-h rt-hd">
           <span class="rt-name" id="rtNameA">VFO-A</span><span class="rt-rf" id="rtRf"></span><span class="rt-sig" id="rtSig"></span>
           <select id="rtShift" aria-label="Shift (VFO-A)"><option value="170">170 Hz</option><option value="200">200 Hz</option><option value="425">425 Hz</option><option value="850">850 Hz</option></select>
-          <select id="rtBaud" aria-label="Vitesse (VFO-A)"><option value="45.45">45,45 Bd</option><option value="50">50 Bd</option><option value="75">75 Bd</option><option value="100">100 Bd</option></select>
+          <select id="rtBaud" aria-label="Vitesse (VFO-A)"><option value="45.45">45,45 Bd</option><option value="50">50 Bd</option><option value="75">75 Bd</option><option value="100">100 Bd</option><option value="31.25" data-noi18n>PSK31</option><option value="62.5" data-noi18n>PSK63</option><option value="125" data-noi18n>PSK125</option></select>
           <button class="dg-mini" type="button" id="rtRev" aria-pressed="false" title="Échange Mark et Space (signal reçu « à l'envers »)">Inversé</button>
           <label class="rt-sq" title="Seuil de contraste Mark/Space : plus haut = moins de caractères au hasard sur le bruit">Silencieux
             <input type="range" id="rtSq" min="4" max="25" step="1" aria-label="Silencieux (VFO-A)"><output id="rtSqV">12</output></label>
@@ -564,7 +564,7 @@
         <div class="dg-h rt-hd">
           <span class="rt-name" id="rtNameB">VFO-B</span><button class="dg-mini rt-2off" type="button" id="rt2Off" hidden title="Masquer A2 (2e décodeur) : le LOG RTTY reprend toute la colonne de droite. Le rallumer : bouton DUAL DÉCODEURS de l’en-tête du VFO-A.">✕ MASQUER</button><span class="rt-rf" id="rtRfB"></span><span class="rt-sig" id="rtSigB"></span>
           <select id="rtShiftB" aria-label="Shift (VFO-B)"><option value="170">170 Hz</option><option value="200">200 Hz</option><option value="425">425 Hz</option><option value="850">850 Hz</option></select>
-          <select id="rtBaudB" aria-label="Vitesse (VFO-B)"><option value="45.45">45,45 Bd</option><option value="50">50 Bd</option><option value="75">75 Bd</option><option value="100">100 Bd</option></select>
+          <select id="rtBaudB" aria-label="Vitesse (VFO-B)"><option value="45.45">45,45 Bd</option><option value="50">50 Bd</option><option value="75">75 Bd</option><option value="100">100 Bd</option><option value="31.25" data-noi18n>PSK31</option><option value="62.5" data-noi18n>PSK63</option><option value="125" data-noi18n>PSK125</option></select>
           <button class="dg-mini" type="button" id="rtRevB" aria-pressed="false" title="Échange Mark et Space (signal reçu « à l'envers »)">Inversé</button>
           <label class="rt-sq" title="Seuil de contraste Mark/Space : plus haut = moins de caractères au hasard sur le bruit">Silencieux
             <input type="range" id="rtSqB" min="4" max="25" step="1" aria-label="Silencieux (VFO-B)"><output id="rtSqVB">12</output></label>
@@ -2041,11 +2041,13 @@
   // ------------------------------------------------------------------ RTTY
   const RTTY_DIAL = [['80 m', 3590], ['40 m', 7040], ['30 m', 10142], ['20 m', 14085], ['17 m', 18101], ['15 m', 21085], ['12 m', 24910], ['10 m', 28085]];
   // Deux décodeurs RTTY indépendants : rts[0] = A (VFO-A, à gauche), rts[1] = B (VFO-B, à droite)
+  // PSK31 / PSK63 / PSK125 : choisis comme « vitesse » de la page RTTY (31,25 / 62,5 / 125 Bd) ; nom du mode au carnet
+  const rtPsk = (r) => ({ 31.25: 'PSK31', 62.5: 'PSK63', 125: 'PSK125' })[r && r.baud] || '';
   const rtLoad = (key, f0) => {
     let o = {};
     try { o = JSON.parse(store.get(key, '{}')) || {}; } catch (e) { o = {}; }
     return { f: Number(o.f) || f0, shift: [170, 200, 425, 850].indexOf(o.shift) >= 0 ? o.shift : 170,
-      baud: [45.45, 50, 75, 100].indexOf(o.baud) >= 0 ? o.baud : 45.45, rev: !!o.rev,
+      baud: [45.45, 50, 75, 100, 31.25, 62.5, 125].indexOf(o.baud) >= 0 ? o.baud : 45.45, rev: !!o.rev,
       // Silencieux 9 dB : signaux plus faibles décodés (≈ −6 dB dans 3 kHz) au prix de quelques caractères sur le bruit ;
       // l'ancien réglage par défaut (12) passe à 9 une fois
       squelch: !o.squelch || (Number(o.squelch) === 12 && store.get('rtsq9', '') !== '1') ? 9 : Number(o.squelch) };
@@ -2247,7 +2249,7 @@
   const TAGS = [
     ['#Émission', ''],
     ['<TX>', 'émission immédiate au clic (sinon : texte ajouté à la zone d’écriture)'], ['<RX>', 'retour en réception à la fin (toujours fait)'],
-    ['<LOG>', 'ouvre la fiche du QSO pour l’enregistrer dans le carnet'], ['<CLRLOG>', 'efface le correspondant (nouveau QSO)'],
+    ['<LOG>', 'ouvre la fiche du QSO pour l’enregistrer dans le carnet'], ['<LOGQSO>', 'enregistre le QSO tout de suite, sans fiche (RTTY / PSK)'], ['<CLRLOG>', 'efface le correspondant (nouveau QSO)'],
     ['#Station', ''],
     ['<MYCALL>', 'indicatif émis (TX call)'], ['<OPCALL>', 'votre indicatif (opérateur)'], ['<MYNAME>', 'votre prénom (champ Prénom de la ligne Contest)'],
     ['<MYLOC>', 'locator de la station'], ['<MYLOC4>', 'locator de la station, 4 caractères'], ['<MYQTH>', 'QTH de la station'],
@@ -2278,7 +2280,7 @@
   function rttyMarks(c, w, r, mkM, mkS, cols, letter) {
     // Couleurs foncées et saturées : restent visibles sur un écran très lumineux
     const C = cols || ['rgba(230, 170, 0, .6)', '#E0A800', 'rgba(0, 102, 255, .55)', '#0066FF'];
-    const half = r.shift / 2;
+    const half = rtPsk(r) ? 0 : r.shift / 2; // PSK : une seule porteuse, large comme la rapidité
     const fm = r.rev ? r.f - half : r.f + half;
     const fs = r.rev ? r.f + half : r.f - half;
     const bw = Math.max(20, r.baud);
@@ -3594,7 +3596,7 @@
     const t0 = Number(dx.t0) ? new Date(Number(dx.t0)) : d;
     let out = String(t)
       .replace(/<EXCH>|<XOUT>/g, macroCtx === 'CW' ? cwcExch() : rtcExch())
-      .replace(/<TX>|<RX>|<LOG>|<CLRLOG>|<DECR>/gi, '')
+      .replace(/<TX>|<RX>|<LOG>|<LOGQSO>|<CLRLOG>|<DECR>/gi, '')
       .replace(/<MYRST>/g, up(dx.rstRx) || '599')
       .replace(/<MYNAME>/g, up(store.get('rtcname', '')) || 'NOM')
       .replace(/<MYLOC4>/g, String(myGrid || '').slice(0, 4).toUpperCase())
@@ -3637,6 +3639,10 @@
   function initRtty() {
     rts.slice(0, 2).forEach((r, ch) => {
       const sfx = RT_SFX[ch];
+      // PSK31 / 63 / 125 (choisi dans la liste des vitesses) : ni shift ni inversion
+      const pskUi = () => { const p = !!rtPsk({ baud: Number($('rtBaud' + sfx).value) }); $('rtShift' + sfx).disabled = p; $('rtRev' + sfx).disabled = p; };
+      pskUi();
+      $('rtBaud' + sfx).addEventListener('change', pskUi);
       $('rtShift' + sfx).value = String(r.shift);
       $('rtBaud' + sfx).value = String(r.baud);
       $('rtRev' + sfx).setAttribute('aria-pressed', String(r.rev));
@@ -6676,14 +6682,17 @@
   // Maj+clic : toujours ajouter à la zone (pour composer un message avant « Émettre »).
   function useMacro(mode, t, ins) {
     if (mode === 'CW') {
-      if (/<LOG>/i.test(t) && !ins) setTimeout(() => logQso(), 0);
+      if (/<LOG(QSO)?>/i.test(t) && !ins) setTimeout(() => logQso(), 0);
       if (ins || !/<TX>/i.test(t)) return insertCw(t);
       if (/<CALL>|\{CALL\}/.test(t) && !String(dx.call || '').trim()) {
         return api && api.say('Pas de correspondant : double-cliquez d’abord sur son indicatif (ou tapez-le dans « Correspondant »).', 'warn');
       }
       return cwSend(cwText(t, true), false);
     }
-    if (/<LOG>/i.test(t) && !ins) setTimeout(() => logQso(), 0);
+    // <LOGQSO> (comme <logQso> de FTFlow) : QSO enregistré tout de suite, sans fiche, avec la ligne du QSO de la page
+    // RTTY / PSK ; ailleurs, et pour <LOG>, la fiche du QSO s'ouvre. La balise n'est jamais émise.
+    if (/<LOGQSO>/i.test(t) && !ins && mode === 'RTTY') setTimeout(() => rtQuickLog(), 0);
+    else if (/<LOG(QSO)?>/i.test(t) && !ins) setTimeout(() => logQso(), 0);
     // Macro « TX » seule (sans texte) : émission du texte tapé ; « RX » seule : retour en réception (arrêt de l'émission)
     const bare = String(t).replace(/<TX>|<RX>/gi, '').trim();
     if (!ins && !bare && /<RX>/i.test(t) && !/<TX>/i.test(t)) {
@@ -6750,7 +6759,7 @@
     const t0 = Number(dx.t0) && end - Number(dx.t0) < 3 * 3600 * 1000 && end - Number(dx.t0) >= 0 ? new Date(Number(dx.t0)) : end;
     const ymd = (x) => x.getUTCFullYear() + p2(x.getUTCMonth() + 1) + p2(x.getUTCDate());
     const hms = (x) => p2(x.getUTCHours()) + p2(x.getUTCMinutes()) + p2(x.getUTCSeconds());
-    const qso = { call, qso_date: ymd(t0), time_on: hms(t0), time_off: hms(end), freq: Math.round(hz) / 1e6, mode: 'RTTY',
+    const qso = { call, qso_date: ymd(t0), time_on: hms(t0), time_off: hms(end), freq: Math.round(hz) / 1e6, mode: rtPsk(rts[rtTx]) || 'RTTY',
       rst_sent: String($('rtRst').value || '599').trim(), rst_rcvd: String($('rtRstRx').value || '599').trim(),
       name: rtcOn() ? dx.name || '' : String($('rtName').value || '').trim(), qth: rtcOn() ? dx.qth || '' : String($('rtQth').value || '').trim(),
       gridsquare: String(dx.grid || '').toUpperCase(), tx_pwr: r.power ? String(Math.round(r.power)) : '', station: myCall };

@@ -1341,6 +1341,7 @@ QO-100 is a geostationary satellite reached on 2.4 GHz with an up-converter. The
 | `<INCR>` | moves to the next serial number | `<ZT>` / `<ZD>` | UTC time / date |
 | `<TX>` | at the start: transmit at once on click | `<RX>` | back to receive at the end (always done) |
 | `<LOG>` | opens the « Enregistrer le QSO » form |  |  |
+| `<LOGQSO>` | logs the QSO at once, without the form (RTTY / PSK; elsewhere like `<LOG>`) |  |  |
 
 <a id="logs"></a>
 ## 14. Logbooks (station logbook)

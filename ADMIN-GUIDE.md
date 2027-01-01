@@ -5,7 +5,7 @@
 This guide is for the people who run Ultimate Remote: the server (VPS), the club PC and the members' accounts.
 Members have the **user manual** ([USER-MANUAL.md](USER-MANUAL.md), also in the dashboard, **HELP** button).
 
-**Version described: 0.44.91.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
+**Version described: 0.44.92.** The full history is in [CHANGELOG.md](CHANGELOG.md) (in French).
 
 ---
 
@@ -567,6 +567,7 @@ How it works: WebSocket links on `/ws` (HTTPS 443, nginx unchanged), always from
 - **Synchro tab → Smoothness** (0.42.54): blocking of the server loop (> 0.4 s, checked every 250 ms; > 2 s also in the service journal: "Serveur bloqué x s") and gap between two station audio frames (> 0.4 s), maximum over the last 2 minutes; plus duration of the `worked` computation and logbook size. Decoder (`lib/digi-worker.js`): a burst of late frames (server or link blocked then catching up) no longer moves the audio clock; a delay is taken into account only if it lasts 2 s (real gap), immediate realignment if the audio is early. "⟳ Set the time" also sends `reset` to the decoder (clock, 150 ms delay, DT history).
 - **MONI badge** (0.42.75): TRX with a toggle `moni` command (IC-7300, IC-7760) — MONI badge (orange = on) in the dashboard's VFO A row, repeated in the TRX DIGI / RTTY / CW pages; click = ON / OFF.
 - **TQSL 8: duplicates and logbook written earlier** (0.42.97): TQSL also writes "MY_GRIDSQUARE: …" when the location is right; `tqslResult(…, locatorEnvoyé)` only reports a location mismatch if that locator differs from the one sent, otherwise 8 = duplicates (already on LoTW), marked as sent. `run()` writes the logbook (`flush`) right after the upload, before reading the confirmations: a restart during a long read no longer loses the "sent" marks.
+- **PSK31 / PSK63 / PSK125 and `<LOGQSO>` tag** (0.44.92): on the RTTY page the speed list offers PSK31, PSK63 and PSK125 (BPSK, receive with AFC and transmit, lib/psk.js); same macros, QSOs logged as PSK31 / 63 / 125 and shown in the page’s LOG box. New macro tag `<LOGQSO>`: QSO logged at once, without the form. Nothing to set on the server.
 - **Login box** (0.44.91): title « Welcome to ULTIMATE REMOTE » instead of the station callsigns (ON5VL / OR0L); « Log in with your callsign and the password you received. » (no longer « from the club »), in all six languages.
 - **Online help in Dutch, German, Spanish and Italian** (0.44.87 to 0.44.90): /help-nl, /help-de, /help-es, /help-it.
 - **SDR page: OpenWebRX / KiwiSDR-style panel** (0.44.86): large frequency to type and band list, modes (LSB USB CW AM FM DATA + others), **digital modes** (FT8 FT4 FT2 WSPR JT65 MSK144 RTTY JTTY SSTV FreeDV FreeDATA CW: open the Remote Station decoders, attached to the dashboard that opened the SDR page — `RSDIGI.prepModePage` prepares mode and calling frequency like the dashboard button), zoom (− + Band All ◎), waterfall (black, contrast, colours).
